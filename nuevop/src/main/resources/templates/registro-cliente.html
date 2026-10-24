@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crear cuenta - Natural Time</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/customer-design.css?v=1" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="customer-page auth-page bg-light" th:data-flash-error="${error}" data-flash-error-title="No se pudo crear la cuenta">
+<div class="container login-container">
+    <div class="card login-card rounded-0 border-1 shadow-sm p-4 login-card-wide">
+        <div class="text-center my-4">
+            <div class="text-success mb-2 icon-3rem"><i class="bi bi-person-plus"></i></div>
+            <h3 class="fw-bold text-dark m-0 text-14">Crear cuenta</h3>
+            <p class="text-muted small mt-1">Compra desde el catalogo y revisa tus pedidos.</p>
+        </div>
+
+        <form th:action="@{/registro-cliente}" method="post">
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <label class="form-label fw-bold small text-muted">Nombre completo</label>
+                    <input name="nombre" th:value="${nombre}" class="form-control bg-light border-0 rounded-0" maxlength="120" required>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label fw-bold small text-muted">DNI / RUC</label>
+                    <input name="documento" th:value="${documento}" class="form-control bg-light border-0 rounded-0" maxlength="11" inputmode="numeric" pattern="[0-9]{8}|[0-9]{11}" required>
+                </div>
+                <div class="col-md-7">
+                    <label class="form-label fw-bold small text-muted">Correo</label>
+                    <input name="correo" th:value="${correo}" type="email" class="form-control bg-light border-0 rounded-0" maxlength="150" required>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label fw-bold small text-muted">Celular</label>
+                    <input name="celular" th:value="${celular}" class="form-control bg-light border-0 rounded-0" maxlength="9" inputmode="numeric" pattern="9[0-9]{8}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-bold small text-muted">Direccion</label>
+                    <input name="direccion" th:value="${direccion}" class="form-control bg-light border-0 rounded-0" maxlength="250">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-bold small text-muted">Clave</label>
+                    <input name="clave" type="password" class="form-control bg-light border-0 rounded-0" minlength="4" required>
+                </div>
+            </div>
+            <button class="btn btn-dark rounded-0 fw-bold w-100 py-2 mt-4">
+                <i class="bi bi-check2-circle me-2"></i>Crear cuenta
+            </button>
+            <a th:href="@{/login}" class="btn btn-outline-dark rounded-0 fw-bold w-100 py-2 mt-3">Ya tengo cuenta</a>
+            <a th:href="@{/catalogo}" class="btn btn-link text-muted w-100 mt-2">Volver al catalogo</a>
+        </form>
+    </div>
+</div>
+<script th:src="@{/js/flash-messages.js}"></script>
+</body>
+</html>

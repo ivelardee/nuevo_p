@@ -1,0 +1,169 @@
+.inventory-shell { max-width: 1180px; margin: 0 auto; }
+.metric-card { border: 0; border-radius: 6px; box-shadow: 0 2px 12px rgba(15, 23, 42, .07); }
+.inventory-table th { font-size: 12px; color: #475569; white-space: nowrap; }
+.inventory-table td { vertical-align: middle; }
+.status-pill { min-width: 38px; border-radius: 999px; font-weight: 700; }
+.toolbar-input { max-width: 320px; }
+.movement-total { font-size: 18px; font-weight: 800; color: #059669; }
+.inventory-modal .modal-dialog { max-width: min(760px, calc(100% - 24px)); }
+.inventory-history-modal .modal-dialog { max-width: min(1240px, calc(100% - 24px)); }
+.inventory-modal .modal-content, .inventory-history-modal .modal-content {
+    border: 0; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, .24);
+}
+.inventory-modal .modal-header, .inventory-history-modal .modal-header {
+    padding: 18px 22px; color: #fff; background: #20262c; border: 0;
+}
+.inventory-modal .btn-close, .inventory-history-modal .btn-close { filter: invert(1); opacity: .75; }
+.inventory-modal .modal-body, .inventory-history-modal .modal-body { padding: 22px; background: #f7f9fb; }
+.inventory-modal .modal-footer, .inventory-history-modal .modal-footer {
+    padding: 14px 22px; background: #fff; border-top: 1px solid #e8edf2;
+}
+.movement-icon {
+    width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center;
+    flex: 0 0 auto; font-size: 22px; background: rgba(255,255,255,.12);
+}
+.movement-context {
+    padding: 14px 16px; border: 1px solid #e4eaf0; border-left: 4px solid #198754;
+    border-radius: 8px; background: #fff;
+}
+.movement-context.salida { border-left-color: #dc3545; }
+.form-section {
+    height: 100%; padding: 18px; border: 1px solid #e4eaf0; border-radius: 8px; background: #fff;
+}
+.form-section-title {
+    margin-bottom: 14px; color: #334155; font-size: .78rem; font-weight: 800;
+    letter-spacing: .06em; text-transform: uppercase;
+}
+.inventory-modal .form-control, .inventory-modal .form-select {
+    min-height: 44px; border-color: #d9e0e7; border-radius: 6px;
+}
+.inventory-modal textarea.form-control { min-height: 118px; }
+.history-toolbar {
+    padding: 14px 16px; border: 1px solid #e4eaf0; border-radius: 8px; background: #fff;
+}
+.history-summary { min-width: 130px; padding: 8px 12px; border-radius: 7px; background: #f1f5f9; }
+.history-summary strong { display: block; font-size: 1.05rem; }
+.history-table-wrap {
+    max-height: 52vh; overflow: auto; border: 1px solid #e4eaf0; border-radius: 8px; background: #fff;
+}
+.history-table { min-width: 1050px; margin: 0; }
+.history-table thead th {
+    position: sticky; top: 0; z-index: 2; padding: 12px 10px; color: #475569;
+    background: #f1f5f9; white-space: nowrap;
+}
+.history-table td { padding: 11px 10px; }
+.stock-change { white-space: nowrap; font-weight: 700; color: #334155; }
+.inventory-modal .modal-dialog { max-width: min(820px, calc(100% - 24px)); }
+.inventory-history-modal .modal-dialog { max-width: min(1280px, calc(100% - 24px)); }
+.inventory-modal .modal-dialog, .inventory-history-modal .modal-dialog {
+    height: calc(100vh - 24px); margin: 12px auto;
+}
+.inventory-modal .modal-content, .inventory-history-modal .modal-content {
+    max-height: 100%; display: flex; flex-direction: column;
+    border: 1px solid rgba(148, 163, 184, .22); border-radius: 18px;
+    box-shadow: 0 28px 90px rgba(15, 23, 42, .28);
+}
+.inventory-modal .modal-header, .inventory-history-modal .modal-header {
+    padding: 20px 24px; background: linear-gradient(135deg, #172027 0%, #25313a 100%);
+}
+.inventory-modal .btn-close, .inventory-history-modal .btn-close {
+    padding: 10px; border-radius: 50%; background-color: rgba(255,255,255,.08);
+}
+.inventory-modal .modal-body, .inventory-history-modal .modal-body {
+    min-height: 0; padding: 20px 24px; overflow-y: auto; background: #f5f7fa;
+}
+.inventory-modal .modal-footer, .inventory-history-modal .modal-footer { padding: 16px 24px; }
+.inventory-modal .modal-header, .inventory-modal .modal-footer,
+.inventory-history-modal .modal-header, .inventory-history-modal .modal-footer { flex: 0 0 auto; }
+.inventory-modal .modal-footer .btn, .inventory-history-modal .modal-footer .btn {
+    min-height: 42px; border-radius: 8px; font-weight: 600;
+}
+.movement-icon {
+    width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.13); border-radius: 13px;
+    background: rgba(255,255,255,.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+.movement-context {
+    padding: 16px 18px; border-left-width: 5px; border-radius: 12px;
+    background: linear-gradient(135deg, #fff 0%, #f4fbf7 100%);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .05);
+}
+.movement-context.salida { background: linear-gradient(135deg, #fff 0%, #fff6f6 100%); }
+.movement-product-name { color: #172027; font-size: 1.08rem; }
+.form-section {
+    padding: 20px; border-radius: 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, .045);
+}
+.form-section-title { display: flex; align-items: center; gap: 7px; margin-bottom: 17px; }
+.form-section-title i {
+    width: 26px; height: 26px; display: inline-grid; place-items: center;
+    border-radius: 7px; color: #087a42; background: #e9f7ef;
+}
+.inventory-modal .form-control, .inventory-modal .form-select {
+    min-height: 46px; border-radius: 8px; background-color: #fbfcfd;
+}
+.inventory-modal .form-control:focus, .inventory-modal .form-select:focus {
+    border-color: #56a77d; background: #fff; box-shadow: 0 0 0 .2rem rgba(8, 122, 66, .1);
+}
+.inventory-modal textarea.form-control { min-height: 126px; resize: vertical; }
+.quantity-field { position: relative; }
+.quantity-field .form-control { padding-right: 72px; font-size: 1.12rem; font-weight: 700; }
+.quantity-field::after {
+    content: "unds."; position: absolute; right: 14px; bottom: 13px;
+    color: #64748b; font-size: .82rem; font-weight: 700;
+}
+.history-toolbar {
+    padding: 16px; border-radius: 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, .045);
+}
+.history-summary {
+    min-width: 142px; padding: 11px 13px; border: 1px solid #e7ecf1;
+    border-radius: 10px; background: #f8fafc;
+}
+.history-summary-icon {
+    width: 34px; height: 34px; display: grid; place-items: center; flex: 0 0 auto;
+    border-radius: 9px; color: #334155; background: #e9eef4;
+}
+.history-summary.entry .history-summary-icon { color: #087a42; background: #e8f7ef; }
+.history-summary.exit .history-summary-icon { color: #c62828; background: #fff0f0; }
+.history-summary strong { font-size: 1.15rem; line-height: 1.1; }
+.history-table-wrap {
+    max-height: 55vh; border-radius: 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, .045);
+}
+.history-table { min-width: 1080px; }
+.history-table thead th {
+    padding: 13px 12px; border-bottom: 1px solid #dce3ea; background: #eef3f7;
+    font-size: .74rem; letter-spacing: .035em; text-transform: uppercase;
+}
+.history-table td { padding: 12px; border-color: #edf1f4; }
+.history-table tbody tr:hover { background: #f8fbf9; }
+.movement-type-badge { min-width: 76px; padding: 7px 9px; border-radius: 999px; }
+.movement-reason { color: #334155; font-weight: 600; }
+.movement-observation { max-width: 220px; color: #64748b; }
+@media (max-width: 767.98px) {
+    .inventory-modal .modal-body, .inventory-history-modal .modal-body { padding: 14px; }
+    .inventory-modal .modal-dialog, .inventory-history-modal .modal-dialog {
+        margin: 10px auto; max-width: calc(100% - 20px);
+    }
+    .inventory-modal .modal-header, .inventory-history-modal .modal-header { padding: 16px; }
+    .form-section { padding: 16px; }
+    .inventory-modal .modal-footer .btn { flex: 1; }
+    .history-summary { min-width: calc(50% - 4px); flex: 1; }
+    .history-toolbar-actions { width: 100%; }
+    .history-toolbar-actions .btn { flex: 1; }
+}
+@media (max-height: 760px) and (min-width: 768px) {
+    .inventory-modal .modal-header, .inventory-history-modal .modal-header { padding: 14px 20px; }
+    .inventory-modal .modal-body, .inventory-history-modal .modal-body { padding: 14px 20px; }
+    .inventory-modal .modal-footer, .inventory-history-modal .modal-footer { padding: 10px 20px; }
+    .movement-context { padding: 11px 14px; margin-bottom: 12px !important; }
+    .form-section { padding: 14px 16px; }
+    .form-section-title { margin-bottom: 11px; }
+    .inventory-modal textarea.form-control { min-height: 86px; }
+    .inventory-modal .form-control, .inventory-modal .form-select { min-height: 42px; }
+}
+@media print {
+    body * { visibility: hidden; }
+    #modalMovimientos, #modalMovimientos * { visibility: visible; }
+    #modalMovimientos { position: absolute; inset: 0; }
+    .modal, .modal-dialog, .modal-content { display: block !important; box-shadow: none !important; }
+    .modal-footer, .btn-close { display: none !important; }
+}

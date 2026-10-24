@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Usuarios - Natural Time</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/dashboard.css}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/module-content.css?v=2" rel="stylesheet">
+<link href="/css/admin-design.css?v=2" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="module-page bg-light" th:data-flash-error="${errorMensaje}" th:data-flash-success="${success}" data-flash-success-title="Exito">
+    <div class="d-flex app-min-vh">
+        <div th:replace="~{index :: navbar}"></div>
+
+        <main class="module-content flex-grow-1 p-4 app-main">
+            <th:block th:with="tituloModulo='Cuentas de acceso',grupoModulo='Personal',descripcionModulo='Administra las cuentas y el acceso de tu equipo al sistema.',iconoModulo='bi-people'"><div th:replace="~{index :: userheader}"></div></th:block>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold m-0"><i class="bi bi-people me-2"></i>Gestión de Usuarios</h4>
+                <button type="button" class="btn btn-dark rounded-0 fw-bold px-4 py-2" th:if="${permisoUsuarioCrear}" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario" data-click-action="prepararNuevoUsuario">
+                    <i class="bi bi-plus-lg me-2"></i> Nuevo Usuario
+                </button>
+            </div>
+
+            <div class="mb-4">
+                <div class="input-group rounded-0">
+                    <span class="input-group-text border-0 bg-white rounded-0"><i class="bi bi-search"></i></span>
+                    <input type="text" id="searchInputUsuarios" class="form-control rounded-0 border-0" placeholder="Buscar por nombre, usuario, correo o celular..." data-keyup-action="filtrarUsuarios">
+                </div>
+            </div>
+
+            <div class="card card-custom border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 table-hover">
+                        <thead class="table-light text-uppercase fs-7 tracking-wider">
+                            <tr>
+                                <th class="ps-3">ID</th>
+                                <th class="ps-3">Nombre Completo</th>
+                                <th>Usuario</th>
+                                <th>Correo Electrónico</th>
+                                <th>Celular</th>
+                                <th class="text-center">Perfil / Rol</th>
+                                <th class="text-center">Estado</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u : ${usuarios}">
+                                <td class="ps-3 fw-bold text-muted" th:text="${u.id}">1</td>
+                                <td class="ps-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-40">
+                                            <img class="avatar-cover-muted" th:if="${u.foto}" 
+                                                 th:src="@{/imagenes/usuarios/ID_{id}/{foto}(id=${u.id},foto=${u.foto})}" 
+                                                 alt="Foto de ${u.nombre}" 
+                                                >
+                                            <div class="avatar-placeholder-muted" th:unless="${u.foto}" 
+                                                >
+                                                <i class="bi bi-person-fill muted-user-icon"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark" th:text="${u.nombre}">Nombre</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-secondary font-monospace" th:text="${u.usuario}">admin</td>
+                                <td th:text="${u.correo}">correo@acceso.com</td>
+                                <td th:text="${u.celular != null && !u.celular.isEmpty() ? u.celular : '---'}">999999999</td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border rounded-pill px-3 py-2 fw-bold" th:text="${u.perfil?.nombre ?: 'Sin Perfil'}">Administrador</span>
+                                </td>
+                                <td class="text-center">
+                                    <span th:if="${u.activo}" class="badge bg-success px-3 py-2 fw-bold">Activo</span>
+                                    <span th:unless="${u.activo}" class="badge bg-danger px-3 py-2 fw-bold">Inactivo</span>
+                                </td>
+                                <td class="text-center">
+                                    <!-- Mostrar badge de Admin Protegido si es super admin -->
+                                    <div th:if="${u.esSuperAdmin}" class="mb-2">
+                                        <span class="badge bg-danger rounded-0 px-3 py-2">
+                                            <i class="bi bi-shield-lock-fill me-1"></i> Administrador Protegido
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- Solo mostrar botones si NO es super admin -->
+                                    <div th:unless="${u.esSuperAdmin}" class="btn-group gap-1">
+                                        <a th:if="${permisoUsuarioEditar} and ${u.activo}" href="javascript:void(0)" class="btn btn-sm btn-outline-warning rounded-0 btn-desactivar-usuario" title="Desactivar" th:data-usuario-id="${u.id}">
+                                            <i class="bi bi-pause-circle"></i>
+                                        </a>
+                                        <a th:if="${permisoUsuarioEditar} and !${u.activo}" href="javascript:void(0)" class="btn btn-sm btn-outline-success rounded-0 btn-activar-usuario" title="Activar" th:data-usuario-id="${u.id}">
+                                            <i class="bi bi-play-circle"></i>
+                                        </a>
+                                        <a th:if="${permisoUsuarioEditar}" th:href="@{/usuarios/editar/{id}(id=${u.id})}" class="btn btn-sm btn-outline-secondary rounded-0" title="Editar Usuario">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <a th:if="${permisoUsuarioEliminar}" href="javascript:void(0)" class="btn btn-sm btn-outline-danger rounded-0 btn-eliminar-usuario" th:data-usuario-id="${u.id}" title="Eliminar Usuario">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                    
+                                    <!-- Mostrar texto si no tiene permisos y es admin -->
+                                    <div th:if="${u.esSuperAdmin}" class="small text-muted mt-1">
+                                        <i class="bi bi-info-circle"></i> No se puede modificar
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(usuarios)}">
+                                <td colspan="8" class="text-center text-muted py-5">
+                                    <i class="bi bi-people display-4 d-block mb-2 text-secondary"></i> No hay usuarios registrados.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: Nuevo Usuario / Editar Usuario -->
+    <div class="modal fade" id="modalNuevoUsuario" tabindex="-1" aria-labelledby="modalNuevoUsuarioLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-0 border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white border-0 rounded-0">
+                    <h5 class="modal-title fw-bold" id="modalNuevoUsuarioLabel">
+                        <i class="bi bi-plus-circle me-2"></i> Nuevo Usuario
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar ventana"></button>
+                </div>
+                <form th:action="@{/usuarios/guardar}" th:object="${formUsuario}" method="post" id="formNuevoUsuario" enctype="multipart/form-data" data-disable-on-submit>
+                    <input type="hidden" th:field="*{id}" id="usuarioId">
+                    <input type="hidden" th:field="*{esSuperAdmin}" id="esSuperAdmin">
+                    
+                    <!-- Mensaje de advertencia para edición de admin (protegido) -->
+                    <div th:if="${formUsuario.id != null and formUsuario.esSuperAdmin}" class="alert alert-danger mx-3 mt-3 mb-0">
+                        <i class="bi bi-shield-lock-fill me-2"></i>
+                        <strong>Cuenta Protegida:</strong> El administrador del sistema no puede ser modificado.
+                    </div>
+                    
+                    <div class="modal-body" th:classappend="${formUsuario.id != null and formUsuario.esSuperAdmin} ? 'bg-light' : ''">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Nombre Completo</label>
+                                    <input type="text" th:field="*{nombre}" class="form-control rounded-0 border-0 bg-light" placeholder="Nombre completo" maxlength="120" autocomplete="name" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9 ]+" title="Solo se permiten letras, números y espacios." required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Usuario (Username)</label>
+                                    <input type="text" th:field="*{usuario}" class="form-control rounded-0 border-0 bg-light" placeholder="Username único" maxlength="50" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9]+" title="Solo se permiten letras y números, sin espacios." required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Correo Electrónico</label>
+                                    <input type="email" th:field="*{correo}" class="form-control rounded-0 border-0 bg-light" placeholder="correo@ejemplo.com" maxlength="150" autocomplete="email" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Celular</label>
+                                    <input type="tel" th:field="*{celular}" class="form-control rounded-0 border-0 bg-light" placeholder="999999999" maxlength="9" inputmode="numeric" pattern="9[0-9]{8}" autocomplete="tel">
+                                    <small class="text-muted">Opcional. Se usara para recibir el codigo de verificacion.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Perfil / Rol</label>
+                                    <select th:field="*{perfil.id}" class="form-select rounded-0 border-0 bg-light" required>
+                                        <option value="" disabled selected>-- Seleccionar Perfil --</option>
+                                        <option th:each="p : ${perfiles}" th:value="${p.id}" th:text="${p.nombre}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Almacén o sucursal asignada</label>
+                                    <select th:field="*{ubicacionInventario.id}" class="form-select rounded-0 border bg-light" required>
+                                        <option value="">-- Seleccionar ubicación --</option>
+                                        <option th:each="u : ${ubicacionesInventario}" th:value="${u.id}" th:text="${(u.tipo.name() == 'ALMACEN_GENERAL' ? 'ALMACÉN · ' : 'SUCURSAL · ') + u.nombre}"></option>
+                                    </select>
+                                    <small class="text-muted">Define dónde realizará operaciones este usuario.</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Contraseña</label>
+                            <div class="input-group">
+                                <input type="password" name="clave" id="claveUsuario" class="form-control rounded-0 border-0 bg-light" placeholder="Contraseña" autocomplete="new-password" th:attr="required=${formUsuario.id == null ? true : false}">
+                                <button class="btn btn-light border-0 bg-light rounded-0" type="button" data-click-action="togglePasswordVisibility">
+                                    <i class="bi bi-eye-slash"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted" th:if="${formUsuario.id != null}">Dejar en blanco para mantener la contraseña actual</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Foto de Perfil</label>
+                            <input type="file" id="inputFoto" accept="image/png,image/jpeg,image/webp" class="form-control rounded-0 border-0 bg-light" data-change-action="capturarFoto" th:attr="required=${formUsuario.id == null ? true : false}">
+                            <small class="text-muted" th:if="${formUsuario.id == null}">La foto es obligatoria para nuevos usuarios.</small>
+                            <small class="text-muted" th:if="${formUsuario.id != null}">Selecciona una imagen para cambiar la foto actual.</small>
+                            <div id="previewFoto" class="mt-3" data-hidden-initial="true">
+                                <img class="preview-image" id="imagenPreview" src="" alt="Preview">
+                            </div>
+                        </div>
+                        
+                        <input type="hidden" id="fotoBase64" name="fotoBase64" value="">
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-secondary rounded-0" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-dark rounded-0 fw-bold" id="btnGuardarUsuario">
+                            <i class="bi bi-save me-2"></i>Guardar Usuario
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/dashboard.js}"></script>
+    <script th:src="@{/js/usuarios.js}"></script>
+    <script th:src="@{/js/usuarios-inline.js}"></script>
+<script th:src="@{/js/flash-messages.js}"></script>
+<script th:src="@{/js/html-actions.js}"></script>
+</body>
+</html>

@@ -1,0 +1,656 @@
+[
+  {
+    "id": "menu",
+    "titulo": "Menú y pie de página",
+    "descripcion": "Nombres de los enlaces superiores, título del navegador y encabezados del pie.",
+    "campos": [
+      {
+        "clave": "paginaTitulo",
+        "etiqueta": "Título del navegador (después del nombre de tu empresa)",
+        "valorPredeterminado": "Tu bienestar, cada día",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "navInicio",
+        "etiqueta": "Menú: inicio",
+        "valorPredeterminado": "INICIO",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "navCatalogo",
+        "etiqueta": "Menú: catálogo",
+        "valorPredeterminado": "CATÁLOGO",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "navNosotros",
+        "etiqueta": "Menú: nosotros",
+        "valorPredeterminado": "Nosotros",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "navBienestar",
+        "etiqueta": "Menú: bienestar",
+        "valorPredeterminado": "Bienestar",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "navVideos",
+        "etiqueta": "Menú: videos",
+        "valorPredeterminado": "Videos",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "pieContacto",
+        "etiqueta": "Encabezado de contacto",
+        "valorPredeterminado": "Contacto",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "pieRedes",
+        "etiqueta": "Encabezado de redes",
+        "valorPredeterminado": "Síguenos",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "saltarContenido",
+        "etiqueta": "Enlace para saltar al contenido",
+        "valorPredeterminado": "Saltar al contenido",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "accesoProductos",
+        "etiqueta": "Acceso al catálogo",
+        "valorPredeterminado": "Explorar productos",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "accesoLogin",
+        "etiqueta": "Acceso de usuario",
+        "valorPredeterminado": "Iniciar sesión",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "accesoRegistro",
+        "etiqueta": "Registro de usuario",
+        "valorPredeterminado": "Crear cuenta",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "accesoPedidos",
+        "etiqueta": "Acceso a pedidos",
+        "valorPredeterminado": "Mis pedidos",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "accesoSalir",
+        "etiqueta": "Cerrar sesión",
+        "valorPredeterminado": "Cerrar sesión",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      }
+    ]
+  },
+  {
+    "id": "presentacion",
+    "titulo": "Presentación principal",
+    "descripcion": "El primer mensaje que verán tus visitantes y los textos del carrusel.",
+    "campos": [
+      {
+        "clave": "heroAntetitulo",
+        "etiqueta": "Antetítulo",
+        "valorPredeterminado": "NATURAL TIME · BIENESTAR COTIDIANO",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "heroTitulo",
+        "etiqueta": "Título principal",
+        "valorPredeterminado": "Lo natural empieza",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "heroEnfasis",
+        "etiqueta": "Parte destacada del título",
+        "valorPredeterminado": "con tus hábitos.",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "heroDescripcion",
+        "etiqueta": "Descripción",
+        "valorPredeterminado": "Encuentra productos naturales, conoce nuestra propuesta y descubre ideas para cuidar de ti, un día a la vez.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      },
+      {
+        "clave": "heroBoton",
+        "etiqueta": "Botón al catálogo",
+        "valorPredeterminado": "Explorar catálogo",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "heroSecundario",
+        "etiqueta": "Enlace a Nosotros",
+        "valorPredeterminado": "Conoce Natural Time",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "heroNota",
+        "etiqueta": "Nota bajo los botones",
+        "valorPredeterminado": "Información con fuentes. Decisiones conscientes.",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "arteAntetitulo",
+        "etiqueta": "Ilustración sin slides: antetítulo",
+        "valorPredeterminado": "VUELVE A LO ESENCIAL",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "arteTitulo",
+        "etiqueta": "Ilustración sin slides: título",
+        "valorPredeterminado": "Más equilibrio. Más tú.",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "arteSello",
+        "etiqueta": "Ilustración sin slides: sello",
+        "valorPredeterminado": "Naturaleza en tu día a día",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "slidesAntetitulo",
+        "etiqueta": "Antetítulo de campañas",
+        "valorPredeterminado": "NOVEDADES NATURAL TIME",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "slidesBoton",
+        "etiqueta": "Texto de botón cuando el slide no tiene uno",
+        "valorPredeterminado": "Explorar catálogo",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "slidesSinTitulo",
+        "etiqueta": "Descripción de imagen sin título",
+        "valorPredeterminado": "Novedades de Natural Time",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      }
+    ]
+  },
+  {
+    "id": "beneficios",
+    "titulo": "Beneficios",
+    "descripcion": "Los tres mensajes que aparecen debajo de la presentación.",
+    "campos": [
+      {
+        "clave": "beneficio1Titulo",
+        "etiqueta": "Primer beneficio: título",
+        "valorPredeterminado": "Explora a tu ritmo",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "beneficio1Texto",
+        "etiqueta": "Primer beneficio: descripción",
+        "valorPredeterminado": "Un catálogo para encontrar tus favoritos.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      },
+      {
+        "clave": "beneficio2Titulo",
+        "etiqueta": "Segundo beneficio: título",
+        "valorPredeterminado": "Infórmate mejor",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "beneficio2Texto",
+        "etiqueta": "Segundo beneficio: descripción",
+        "valorPredeterminado": "Contenido respaldado por fuentes confiables.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      },
+      {
+        "clave": "beneficio3Titulo",
+        "etiqueta": "Tercer beneficio: título",
+        "valorPredeterminado": "Conecta con nosotros",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "beneficio3Texto",
+        "etiqueta": "Tercer beneficio: descripción",
+        "valorPredeterminado": "Conoce la empresa detrás de tus productos.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      }
+    ]
+  },
+  {
+    "id": "nosotros",
+    "titulo": "Nosotros",
+    "descripcion": "Encabezados y textos que acompañan la presentación de tu empresa.",
+    "campos": [
+      {
+        "clave": "nosotrosAntetitulo",
+        "etiqueta": "Antetítulo",
+        "valorPredeterminado": "NUESTRA ESENCIA",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "nosotrosTitulo",
+        "etiqueta": "Título",
+        "valorPredeterminado": "Una forma más natural de vivir cada día.",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "nosotrosTexto",
+        "etiqueta": "Texto complementario",
+        "valorPredeterminado": "Conoce nuestra selección de productos y consulta sus características antes de elegir.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      },
+      {
+        "clave": "nosotrosEnlace",
+        "etiqueta": "Enlace al catálogo",
+        "valorPredeterminado": "Encuentra tu próximo favorito",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      }
+    ]
+  },
+  {
+    "id": "bienestar",
+    "titulo": "Bienestar",
+    "descripcion": "Presentación de la sección y aviso al pie de las tarjetas.",
+    "campos": [
+      {
+        "clave": "bienestarAntetitulo",
+        "etiqueta": "Antetítulo",
+        "valorPredeterminado": "APRENDE · INCORPORA · REPITE",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "bienestarTitulo",
+        "etiqueta": "Título",
+        "valorPredeterminado": "El bienestar está en lo cotidiano.",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "bienestarIntroduccion",
+        "etiqueta": "Introducción",
+        "valorPredeterminado": "Pequeñas decisiones que cuentan. Información basada en recomendaciones de la OMS.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      },
+      {
+        "clave": "bienestarAviso",
+        "etiqueta": "Aviso informativo",
+        "valorPredeterminado": "Contenido educativo general. Las necesidades individuales pueden variar; no sustituye una consulta profesional ni atribuye beneficios médicos a nuestros productos.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      }
+    ]
+  },
+  {
+    "id": "tarjeta1",
+    "titulo": "Bienestar · tarjeta 1",
+    "descripcion": "Edita el contenido y la fuente de esta tarjeta.",
+    "campos": [
+      {
+        "clave": "tarjeta1Etiqueta",
+        "etiqueta": "Etiqueta",
+        "valorPredeterminado": "ALIMENTACIÓN",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta1Valor",
+        "etiqueta": "Dato destacado",
+        "valorPredeterminado": "400",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta1Unidad",
+        "etiqueta": "Unidad o complemento",
+        "valorPredeterminado": "g al día",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta1Titulo",
+        "etiqueta": "Título",
+        "valorPredeterminado": "Dale color a tu plato",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta1Texto",
+        "etiqueta": "Descripción",
+        "valorPredeterminado": "La OMS recomienda al menos 400 g diarios de frutas y verduras para mayores de 10 años.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta1Fuente",
+        "etiqueta": "Texto del enlace a la fuente",
+        "valorPredeterminado": "Fuente: OMS · Dieta sana",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta1Url",
+        "etiqueta": "Dirección de la fuente",
+        "valorPredeterminado": "https://www.who.int/es/health-topics/healthy-diet",
+        "maximo": 1000,
+        "multilinea": false,
+        "tipo": "url"
+      }
+    ]
+  },
+  {
+    "id": "tarjeta2",
+    "titulo": "Bienestar · tarjeta 2",
+    "descripcion": "Edita el contenido y la fuente de esta tarjeta.",
+    "campos": [
+      {
+        "clave": "tarjeta2Etiqueta",
+        "etiqueta": "Etiqueta",
+        "valorPredeterminado": "MOVIMIENTO",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta2Valor",
+        "etiqueta": "Dato destacado",
+        "valorPredeterminado": "150–300",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta2Unidad",
+        "etiqueta": "Unidad o complemento",
+        "valorPredeterminado": "min",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta2Titulo",
+        "etiqueta": "Título",
+        "valorPredeterminado": "Haz espacio para moverte",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta2Texto",
+        "etiqueta": "Descripción",
+        "valorPredeterminado": "En adultos, la recomendación es de 150 a 300 minutos semanales de actividad aeróbica moderada.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta2Fuente",
+        "etiqueta": "Texto del enlace a la fuente",
+        "valorPredeterminado": "Fuente: directrices de la OMS",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta2Url",
+        "etiqueta": "Dirección de la fuente",
+        "valorPredeterminado": "https://www.ncbi.nlm.nih.gov/books/NBK581975/",
+        "maximo": 1000,
+        "multilinea": false,
+        "tipo": "url"
+      }
+    ]
+  },
+  {
+    "id": "tarjeta3",
+    "titulo": "Bienestar · tarjeta 3",
+    "descripcion": "Edita el contenido y la fuente de esta tarjeta.",
+    "campos": [
+      {
+        "clave": "tarjeta3Etiqueta",
+        "etiqueta": "Etiqueta",
+        "valorPredeterminado": "VARIEDAD",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta3Valor",
+        "etiqueta": "Dato destacado",
+        "valorPredeterminado": "Cada",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta3Unidad",
+        "etiqueta": "Unidad o complemento",
+        "valorPredeterminado": "día",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta3Titulo",
+        "etiqueta": "Título",
+        "valorPredeterminado": "Combina diferentes alimentos",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta3Texto",
+        "etiqueta": "Descripción",
+        "valorPredeterminado": "Incluye frutas, verduras, legumbres y cereales integrales como parte de una alimentación variada.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta3Fuente",
+        "etiqueta": "Texto del enlace a la fuente",
+        "valorPredeterminado": "Fuente: OMS · Dieta sana",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "tarjeta3Url",
+        "etiqueta": "Dirección de la fuente",
+        "valorPredeterminado": "https://www.who.int/es/health-topics/healthy-diet",
+        "maximo": 1000,
+        "multilinea": false,
+        "tipo": "url"
+      }
+    ]
+  },
+  {
+    "id": "videos",
+    "titulo": "Sección de videos",
+    "descripcion": "Títulos de sección y mensajes que aparecen cuando aún no hay videos.",
+    "campos": [
+      {
+        "clave": "videosAntetitulo",
+        "etiqueta": "Antetítulo",
+        "valorPredeterminado": "NATURAL TIME EN VIDEO",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "videosTitulo",
+        "etiqueta": "Título",
+        "valorPredeterminado": "Ideas para tu día a día.",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "videosVacioTitulo",
+        "etiqueta": "Sin videos: título",
+        "valorPredeterminado": "Un espacio para aprender y compartir",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "videosVacioTexto",
+        "etiqueta": "Sin videos: descripción",
+        "valorPredeterminado": "Pronto encontrarás aquí videos de Natural Time: novedades, nuestra empresa e ideas para tu rutina.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      },
+      {
+        "clave": "videosEtiqueta",
+        "etiqueta": "Etiqueta de cada video",
+        "valorPredeterminado": "COMUNIDAD NATURAL TIME",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "videosAdministrar",
+        "etiqueta": "Enlace de administración",
+        "valorPredeterminado": "Administrar contenido",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "videosNoCompatible",
+        "etiqueta": "Mensaje si el navegador no reproduce video",
+        "valorPredeterminado": "Tu navegador no permite reproducir este video.",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      }
+    ]
+  },
+  {
+    "id": "cierre",
+    "titulo": "Bloque final",
+    "descripcion": "La invitación a visitar el catálogo al final de la portada.",
+    "campos": [
+      {
+        "clave": "cierreAntetitulo",
+        "etiqueta": "Antetítulo",
+        "valorPredeterminado": "TU SIGUIENTE PASO",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "cierreTitulo",
+        "etiqueta": "Título",
+        "valorPredeterminado": "Encuentra algo para ti.",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      },
+      {
+        "clave": "cierreTexto",
+        "etiqueta": "Descripción",
+        "valorPredeterminado": "Descubre todo lo que tenemos en nuestro catálogo.",
+        "maximo": 2000,
+        "multilinea": true,
+        "tipo": "text"
+      },
+      {
+        "clave": "cierreBoton",
+        "etiqueta": "Botón al catálogo",
+        "valorPredeterminado": "Ver productos",
+        "maximo": 240,
+        "multilinea": false,
+        "tipo": "text"
+      }
+    ]
+  }
+]

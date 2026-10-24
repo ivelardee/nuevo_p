@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"><body>
+    <header class="catalogo-header" th:fragment="encabezado(esInicio)" th:with="catalogoAutenticado=${session.usuarioLogeado != null}">
+        <div class="catalogo-header__inner">
+            <a class="brand" th:href="@{/inicio}">
+                <img th:if="${logoConfig != null and logoDisponible == true and not #strings.isEmpty(logoConfig.rutaLogo)}"
+                     th:src="${logoConfig.rutaLogo}"
+                     alt="Logo"
+                     class="brand__logo">
+                <img th:unless="${logoConfig != null and logoDisponible == true and not #strings.isEmpty(logoConfig.rutaLogo)}" src="/imagenes/marca-original.png" alt="Logo" class="brand__logo">
+                <span class="brand__fallback"><span th:text="${not #strings.isEmpty(logoConfig.nombreEmpresa) ? logoConfig.nombreEmpresa : 'Natural Time'}">Natural Time</span></span>
+            </a>
+            <span class="brand-divider"></span>
+            <a href="/inicio" class="catalogo-label" data-public-section="inicio" th:aria-current="${esInicio ? 'page' : null}" th:text="${textosInicio != null ? textosInicio['navInicio'] : 'INICIO'}">INICIO</a><a href="/catalogo" class="catalogo-label" data-public-section="catalogo" th:aria-current="${!esInicio ? 'page' : null}" th:text="${textosInicio != null ? textosInicio['navCatalogo'] : 'CATÁLOGO'}">CATÁLOGO</a><a href="/inicio#nosotros" class="public-nav-link" data-public-section="nosotros" th:text="${textosInicio != null ? textosInicio['navNosotros'] : 'Nosotros'}">Nosotros</a><a href="/inicio#bienestar" class="public-nav-link" data-public-section="bienestar" th:text="${textosInicio != null ? textosInicio['navBienestar'] : 'Bienestar'}">Bienestar</a><a href="/inicio#videos" class="public-nav-link" data-public-section="videos" th:text="${textosInicio != null ? textosInicio['navVideos'] : 'Videos'}">Videos</a>
+            <span class="catalogo-slogan" th:if="${logoConfig.slogan != null and logoConfig.slogan != ''}" th:text="${logoConfig.slogan}"></span>
+            <div class="catalogo-actions">
+                <a th:if="${esInicio}" href="/catalogo" class="icon-btn" title="Explorar productos" th:title="${textosInicio != null ? textosInicio['accesoProductos'] : 'Explorar productos'}" th:aria-label="${textosInicio['accesoProductos']}"><i class="bi bi-bag"></i></a>
+                <a th:unless="${catalogoAutenticado}" th:href="@{/login(redirect='/catalogo')}" class="icon-btn" title="Iniciar sesion" th:title="${textosInicio != null ? textosInicio['accesoLogin'] : 'Iniciar sesion'}"><i class="bi bi-person"></i></a>
+                <a th:unless="${catalogoAutenticado}" th:href="@{/registro-cliente}" class="icon-btn" title="Crear cuenta" th:title="${textosInicio != null ? textosInicio['accesoRegistro'] : 'Crear cuenta'}"><i class="bi bi-person-plus"></i></a>
+                <a th:if="${catalogoAutenticado and session.usuarioLogeado != null and session.usuarioLogeado.cliente != null}" th:href="@{/mis-pedidos}" class="icon-btn" title="Mis pedidos" th:title="${textosInicio != null ? textosInicio['accesoPedidos'] : 'Mis pedidos'}"><i class="bi bi-receipt"></i></a>
+                <a th:if="${logoConfig.whatsapp != null and logoConfig.whatsapp != ''}" th:href="'https://wa.me/' + ${logoConfig.whatsapp}" target="_blank" rel="noopener" class="icon-btn" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                <button th:if="${!esInicio}" type="button" class="icon-btn" id="openCartButton" title="Carrito"
+                        data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-controls="cartOffcanvas">
+                    <i class="bi bi-cart3"></i>
+                    <span id="cartCount" class="cart-count" th:text="${carritoCantidad}">0</span>
+                </button>
+                <button th:if="${!esInicio}" type="button" class="icon-btn" id="openFavoritesButton" title="Favoritos"
+                        data-bs-toggle="offcanvas" data-bs-target="#favoritesOffcanvas" aria-controls="favoritesOffcanvas">
+                    <i class="bi bi-heart-fill"></i>
+                </button>
+                <a th:if="${catalogoAutenticado}" th:href="@{/logout}" class="icon-btn" title="Cerrar sesion" th:title="${textosInicio != null ? textosInicio['accesoSalir'] : 'Cerrar sesion'}"><i class="bi bi-box-arrow-right"></i></a>
+            </div>
+        </div>
+    </header>
+    <footer class="catalog-footer" th:fragment="pie">
+        <div class="catalog-footer__inner">
+            <div class="catalog-footer__brand">
+                <img th:if="${logoConfig != null and logoDisponible == true and not #strings.isEmpty(logoConfig.rutaLogo)}" th:src="${logoConfig.rutaLogo}" alt="Logo">
+                <img th:unless="${logoConfig != null and logoDisponible == true and not #strings.isEmpty(logoConfig.rutaLogo)}" src="/imagenes/marca-original.png" alt="Logo">
+                <strong th:text="${logoConfig.nombreEmpresa}">Empresa</strong>
+                <p th:if="${logoConfig.slogan != null}" th:text="${logoConfig.slogan}"></p>
+            </div>
+            <div class="catalog-footer__contact">
+                <h6 th:text="${textosInicio != null ? textosInicio['pieContacto'] : 'Contacto'}">Contacto</h6>
+                <a th:if="${logoConfig.telefono != null and logoConfig.telefono != ''}" th:href="'tel:' + ${logoConfig.telefono}"><i class="bi bi-telephone"></i><span th:text="${logoConfig.telefono}"></span></a>
+                <a th:if="${logoConfig.correo != null and logoConfig.correo != ''}" th:href="'mailto:' + ${logoConfig.correo}"><i class="bi bi-envelope"></i><span th:text="${logoConfig.correo}"></span></a>
+                <span th:if="${logoConfig.direccion != null and logoConfig.direccion != ''}"><i class="bi bi-geo-alt"></i><span th:text="${logoConfig.direccion}"></span></span>
+            </div>
+            <div class="catalog-footer__socials">
+                <h6 th:text="${textosInicio != null ? textosInicio['pieRedes'] : 'Síguenos'}">Síguenos</h6><div>
+                <a th:if="${logoConfig.whatsapp != null and logoConfig.whatsapp != ''}" th:href="'https://wa.me/' + ${logoConfig.whatsapp}" target="_blank" rel="noopener" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                <a th:if="${logoConfig.facebook != null and logoConfig.facebook != ''}" th:href="${logoConfig.facebook}" target="_blank" rel="noopener" title="Facebook"><i class="bi bi-facebook"></i></a>
+                <a th:if="${logoConfig.instagram != null and logoConfig.instagram != ''}" th:href="${logoConfig.instagram}" target="_blank" rel="noopener" title="Instagram"><i class="bi bi-instagram"></i></a>
+                <a th:if="${logoConfig.tiktok != null and logoConfig.tiktok != ''}" th:href="${logoConfig.tiktok}" target="_blank" rel="noopener" title="TikTok"><i class="bi bi-tiktok"></i></a>
+                <a th:if="${logoConfig.youtube != null and logoConfig.youtube != ''}" th:href="${logoConfig.youtube}" target="_blank" rel="noopener" title="YouTube"><i class="bi bi-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body></html>

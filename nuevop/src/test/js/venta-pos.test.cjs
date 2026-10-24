@@ -1,0 +1,45 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const elements = new Map(), ready = [], warnings = [];
+function element(id) {
+ if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',textContent:'',handlers:{},addEventListener(name,fn){this.handlers[name]=fn;},focus(){this.focused=true;}});
+ return elements.get(id);
+}
+const context=vm.createContext({console,document:{getElementById:element,addEventListener(name,fn){if(name==='DOMContentLoaded')ready.push(fn);}},Swal:{fire(...args){warnings.push(args);}}});
+vm.runInContext(fs.readFileSync('src/main/resources/static/js/venta-listar.js','utf8'),context);
+vm.runInContext(`actualizarTablaProductos=()=>{};actualizarTotal=()=>{};productosDisponibles=[{id:1,nombre:'A',codigoBarras:'00123',stock:2},{id:2,nombre:'B',codigoBarras:'00999',stock:3}];`,context);
+Object.defineProperty(element('productoSelect'),'selectedOptions',{get(){return [{textContent:this.value==='1'?'A':'B',getAttribute(name){return {'data-precio':'5','data-stock':element('productoSelect').value==='1'?'2':'3','data-promo':'0','data-promo-nombre':''}[name];}}];}});
+ready.find(fn => fn.toString().includes("getElementById('lectorBarras')"))();
+function scan(code){const input=element('lectorBarras');input.value=code;let prevented=false;input.handlers.keydown({key:'Enter',target:input,preventDefault(){prevented=true;}});assert.equal(prevented,true);assert.equal(input.value,'');}
+scan('00123');scan('00999');scan('00123');
+assert.equal(vm.runInContext('productosAgregados.length',context),2);
+assert.equal(vm.runInContext('productosAgregados[0].cantidad',context),2);
+scan('00123');assert.equal(vm.runInContext('productosAgregados[0].cantidad',context),2);assert.equal(warnings.length,1);
+scan('NO-EXISTE');assert.match(element('lectorMensaje').textContent,/no registrado/);
+console.log('OK: lector conserva ceros iniciales, separa productos, acumula cantidades y respeta stock.');
+const storage = new Map();
+context.sessionStorage = {setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k),removeItem:k=>storage.delete(k)};
+element('cajaActiva').value='7';
+element('codigoCupon').value='CONVENIO15';
+vm.runInContext('guardarPasoVenta()',context);
+const draft=JSON.parse(storage.get('venta-paso'));
+assert.equal(draft.caja,'7');
+assert.equal(draft.productos.length,2);
+assert.equal(draft.productos[0].cantidad,2);
+assert.equal(draft.campos.codigoCupon,'CONVENIO15');
+assert.equal(Object.hasOwn(draft.campos,'claveDescuento'),false);
+vm.runInContext('productosAgregados=[{id:1,precio:12,cantidad:3,ofertaCantidad:3,ofertaPrecio:32}];',context);
+element('tipoDescuento').value='NINGUNO';element('valorDescuento').value='0';
+assert.equal(vm.runInContext('calcularResumenVenta().total',context),32);
+vm.runInContext('productosAgregados[0].cantidad=4;',context);
+assert.equal(vm.runInContext('calcularResumenVenta().total',context),44);
+vm.runInContext('productosAgregados[0].cantidad=6;',context);
+assert.equal(vm.runInContext('calcularResumenVenta().total',context),64);
+element('tipoDescuento').value='PORCENTAJE';element('valorDescuento').value='10';
+assert.equal(vm.runInContext('calcularResumenVenta().total',context),57.6);
+element('tipoDescuento').value='NINGUNO';element('valorDescuento').value='0';
+vm.runInContext(`productosAgregados=[{id:10,nombre:'MACA NEGRA',precio:13,cantidad:3,ofertaCantidad:3,ofertaPrecio:31.79}];productosDisponibles=[{id:10,precio:13,precioPromocional:13,ofertaCantidad:3,ofertaPrecio:32,stock:100}];sincronizarPreciosCarrito();`,context);
+assert.equal(vm.runInContext('calcularResumenVenta().total',context),32);
+assert.equal(vm.runInContext('productosAgregados[0].cantidad',context),3);
+console.log('OK: navegación conserva productos, cantidades, caja y cupón sin almacenar la clave de autorización.');

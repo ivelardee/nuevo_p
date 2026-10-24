@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title th:text="${(logoConfig.nombreEmpresa ?: 'Natural Time') + ' · ' + textosInicio['paginaTitulo']}">Natural Time</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/catalogo.css?v=3"><link rel="stylesheet" href="/css/customer-design.css?v=4"><link rel="stylesheet" href="/css/inicio.css?v=3">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="customer-page home-page" th:data-primary="${logoConfig.colorPrimario}" th:data-accent="${logoConfig.colorSecundario}">
+<a class="skip" href="#principal" th:text="${textosInicio['saltarContenido']}"></a>
+<header th:replace="~{publico-fragmentos :: encabezado(true)}"></header>
+<main id="principal">
+    <section class="hero wrap">
+        <div>
+            <span class="eyebrow" th:text="${textosInicio['heroAntetitulo']}"></span>
+            <h1><span th:text="${textosInicio['heroTitulo']}"></span><br><em th:text="${textosInicio['heroEnfasis']}"></em></h1>
+            <p th:text="${textosInicio['heroDescripcion']}"></p>
+            <div class="actions"><a class="button" href="/catalogo"><span th:text="${textosInicio['heroBoton']}"></span><span aria-hidden="true">↗</span></a><a class="text-link" href="#nosotros"><span th:text="${textosInicio['heroSecundario']}"></span> <span aria-hidden="true">→</span></a></div>
+            <div class="hero-note"><span class="dot"></span><span th:text="${textosInicio['heroNota']}"></span></div>
+        </div>
+        <div th:if="${#lists.isEmpty(sliders)}" class="hero-art" aria-hidden="true"><div class="art-ring"></div><div class="leaf leaf-one"></div><div class="leaf leaf-two"></div><div class="leaf leaf-three"></div><div class="art-caption"><span th:text="${textosInicio['arteAntetitulo']}"></span><strong th:text="${textosInicio['arteTitulo']}"></strong></div><div class="art-stamp" th:text="${textosInicio['arteSello']}"></div></div>
+        <section class="home-slides" th:unless="${#lists.isEmpty(sliders)}" aria-roledescription="carrusel" th:aria-label="${textosInicio['slidesAntetitulo']}">
+            <article class="home-slide" th:each="slide, iter : ${sliders}" th:hidden="${!iter.first}" role="group" aria-roledescription="diapositiva" th:aria-label="${(iter.index + 1) + ' / ' + #lists.size(sliders)}">
+                <img class="home-slide-image" th:src="${slide.rutaImagen}" th:alt="${not #strings.isEmpty(slide.titulo) ? slide.titulo : textosInicio['slidesSinTitulo']}" th:loading="${iter.first ? 'eager' : 'lazy'}">
+                <div class="home-slide-copy"><span class="eyebrow" th:text="${textosInicio['slidesAntetitulo']}"></span><h2 th:if="${not #strings.isEmpty(slide.titulo)}" th:text="${slide.titulo}"></h2><p th:if="${not #strings.isEmpty(slide.descripcion)}" th:text="${slide.descripcion}"></p><a class="text-link" th:href="${not #strings.isEmpty(slide.enlace) ? slide.enlace : '/catalogo'}" th:text="${not #strings.isEmpty(slide.textoBoton) ? slide.textoBoton : textosInicio['slidesBoton']}"></a></div>
+            </article>
+            <div class="home-slide-controls" th:if="${#lists.size(sliders) > 1}"><button type="button" data-slide-step="-1" aria-label="Anterior">←</button><span id="slidePosition" aria-live="polite" aria-atomic="true" th:text="${'1 / ' + #lists.size(sliders)}"></span><button type="button" data-slide-step="1" aria-label="Siguiente">→</button></div>
+        </section>
+    </section>
+    <div class="principles wrap"><div th:each="numero : ${#numbers.sequence(1,3)}"><span th:text="${'0' + numero}"></span><strong th:text="${textosInicio['beneficio' + numero + 'Titulo']}"></strong><p th:text="${textosInicio['beneficio' + numero + 'Texto']}"></p></div></div>
+    <section class="section wrap about" id="nosotros">
+        <div><span class="eyebrow" th:text="${textosInicio['nosotrosAntetitulo']}"></span><h2 th:text="${textosInicio['nosotrosTitulo']}"></h2></div>
+        <div><p class="lead" th:text="${contenido.empresa}"></p><div class="about-bottom"><p th:text="${textosInicio['nosotrosTexto']}"></p><a class="text-link" href="/catalogo"><span th:text="${textosInicio['nosotrosEnlace']}"></span> <span aria-hidden="true">↗</span></a></div></div>
+    </section>
+    <section class="wellness" id="bienestar"><div class="wrap section">
+        <div class="section-heading"><div><span class="eyebrow" th:text="${textosInicio['bienestarAntetitulo']}"></span><h2 th:text="${textosInicio['bienestarTitulo']}"></h2></div><p th:text="${textosInicio['bienestarIntroduccion']}"></p></div>
+        <div class="cards"><article class="tip" th:each="numero : ${#numbers.sequence(1,3)}"><span class="tag" th:text="${textosInicio['tarjeta' + numero + 'Etiqueta']}"></span><div class="fact"><span th:text="${textosInicio['tarjeta' + numero + 'Valor']}"></span> <small th:text="${textosInicio['tarjeta' + numero + 'Unidad']}"></small></div><h3 th:text="${textosInicio['tarjeta' + numero + 'Titulo']}"></h3><p th:text="${textosInicio['tarjeta' + numero + 'Texto']}"></p><a th:if="${not #strings.isEmpty(textosInicio['tarjeta' + numero + 'Url'])}" th:href="${textosInicio['tarjeta' + numero + 'Url']}" target="_blank" rel="noopener"><span th:text="${textosInicio['tarjeta' + numero + 'Fuente']}"></span> <span aria-hidden="true">↗</span></a></article></div>
+        <p class="disclaimer" th:text="${textosInicio['bienestarAviso']}"></p>
+    </div></section>
+    <section class="section wrap" id="videos">
+        <div class="section-heading"><div><span class="eyebrow" th:text="${textosInicio['videosAntetitulo']}"></span><h2 th:text="${textosInicio['videosTitulo']}"></h2></div><a th:if="${gestionar}" class="button outline" href="/configuracion/gestion#pagina-publica"><span th:text="${textosInicio['videosAdministrar']}"></span> <span aria-hidden="true">↗</span></a></div>
+        <div class="video-empty" th:if="${#lists.isEmpty(contenido.videos)}"><span class="play" aria-hidden="true">▷</span><div><h3 th:text="${textosInicio['videosVacioTitulo']}"></h3><p th:text="${textosInicio['videosVacioTexto']}"></p></div></div>
+        <div class="video-grid" th:unless="${#lists.isEmpty(contenido.videos)}"><article class="video-card" th:each="video : ${contenido.videos}"><video controls preload="metadata" playsinline th:aria-label="${video.titulo}" th:src="@{/media/inicio/{nombre}(nombre=${video.archivo})}" th:text="${textosInicio['videosNoCompatible']}"></video><div><span class="eyebrow" th:text="${textosInicio['videosEtiqueta']}"></span><h3 th:text="${video.titulo}"></h3><p th:text="${video.descripcion}"></p></div></article></div>
+    </section>
+    <section class="cta wrap"><div><span class="eyebrow" th:text="${textosInicio['cierreAntetitulo']}"></span><h2 th:text="${textosInicio['cierreTitulo']}"></h2><p th:text="${textosInicio['cierreTexto']}"></p></div><a class="button cream" href="/catalogo"><span th:text="${textosInicio['cierreBoton']}"></span> <span aria-hidden="true">↗</span></a></section>
+</main>
+<footer th:replace="~{publico-fragmentos :: pie}"></footer><script src="/js/inicio.js?v=3"></script>
+</body></html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar Venta - Natural Time</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/dashboard.css}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link th:href=@{/css/venta-editar.css} rel=stylesheet>
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/module-content.css?v=3" rel="stylesheet">
+<link href="/css/admin-design.css?v=2" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="module-page bg-light" th:data-venta-id="${venta.id}">
+    <div class="d-flex app-min-vh">
+        <div th:replace="~{index :: navbar}"></div>
+
+        <main class="module-content flex-grow-1 p-4 app-main">
+            <th:block th:with="tituloModulo='Editar venta',grupoModulo='Ventas',descripcionModulo='Revisa y actualiza los datos de la operación.',iconoModulo='bi-pencil-square'"><div th:replace="~{index :: userheader}"></div></th:block>
+
+            <div class="container-fluid mt-4">
+                <div class="card shadow-sm border-0 rounded-0">
+                    <div class="card-header modal-header-custom d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-pencil-square me-2"></i>Editar Venta N° <span th:text="${venta.numeroDocumento}"></span>
+                        </h5>
+                        <a href="/ventas/listar" class="btn btn-sm btn-light">
+                            <i class="bi bi-arrow-left me-1"></i>Volver
+                        </a>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <!-- Info de la Venta -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="card-header-custom p-3 rounded">
+                                    <small class="text-muted d-block">Información de la Venta</small>
+                                    <div class="mt-2">
+                                        <p class="mb-1"><strong>Documento:</strong> <span th:text="${venta.numeroDocumento}"></span></p>
+                                        <p class="mb-1"><strong>Fecha:</strong> <span th:text="${venta.fecha}"></span></p>
+                                        <p class="mb-1"><strong>Hora:</strong> <span th:text="${venta.hora}"></span></p>
+                                        <p class="mb-1"><strong>Estado:</strong> 
+                                            <span class="badge" 
+                                                  th:classappend="${venta.estado == 'COMPLETADA'} ? 'bg-success' : 'bg-warning'">
+                                                <span th:text="${venta.estado}"></span>
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card-header-custom p-3 rounded">
+                                    <small class="text-muted d-block">Cliente</small>
+                                    <div class="mt-2">
+                                        <p class="mb-1"><strong>Nombre:</strong> <span th:text="${venta.nombreCliente}"></span></p>
+                                        <p class="mb-1"><strong>Documento:</strong> <span th:text="${venta.documentoCliente}"></span></p>
+                                        <p class="mb-1"><strong>Forma de Pago:</strong> 
+                                            <span class="badge" 
+                                                  th:classappend="${venta.formaPago == 'CONTADO'} ? 'bg-success' : 'bg-info'">
+                                                <span th:text="${venta.formaPago}"></span>
+                                            </span>
+                                        </p>
+                                        <p class="mb-0"><strong>Total:</strong> <span class="fs-5 fw-bold text-success" th:text="'S/ ' + ${#numbers.formatDecimal(venta.total, 1, 2)}"></span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detalles de la Venta -->
+                        <div class="mb-4">
+                            <h6 class="mb-3">
+                                <i class="bi bi-list-ul me-2"></i>Detalle de Productos
+                            </h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th class="text-center">Cantidad</th>
+                                            <th class="text-end">Precio Unit.</th>
+                                            <th class="text-end">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="detalle : ${detalles}">
+                                            <td>
+                                                <span th:text="${detalle.producto.nombre}"></span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span th:text="${detalle.cantidad}"></span>
+                                            </td>
+                                            <td class="text-end">
+                                                <span th:text="'S/ ' + ${#numbers.formatDecimal(detalle.precioUnitario, 1, 2)}"></span>
+                                            </td>
+                                            <td class="text-end fw-bold">
+                                                <span th:text="'S/ ' + ${#numbers.formatDecimal(detalle.subtotal, 1, 2)}"></span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Mensaje informativo -->
+                        <div class="alert alert-info" role="alert">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Comprobante protegido:</strong> una venta emitida no se elimina ni se modifica directamente.
+                            Consulta el detalle de la nota de venta desde el historial de ventas.
+                        </div>
+
+                        <!-- Botones de acción -->
+                        <div class="d-flex gap-2 justify-content-end mt-4">
+                            <a href="/ventas/listar" class="btn btn-dark rounded-0">
+                                <i class="bi bi-arrow-left me-1"></i>Volver a ventas
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+<script th:src="@{/js/venta-editar.js}"></script>
+<script th:src="@{/js/html-actions.js}"></script>
+</body>
+</html>

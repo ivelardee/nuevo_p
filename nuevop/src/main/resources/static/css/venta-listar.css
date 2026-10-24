@@ -1,0 +1,323 @@
+.estado-completada {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    display: inline-block;
+}
+.estado-pendiente {
+    background-color: #fff3cd;
+    color: #856404;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    display: inline-block;
+}
+.forma-contado {
+    background-color: #28a745;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    display: inline-block;
+}
+.forma-credito {
+    background-color: #ffc107;
+    color: #212529;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    display: inline-block;
+}
+.btn-accion {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 6px;
+}
+.modal-header-custom {
+    background-color: #212529;
+    color: white;
+}
+.badge-estado {
+    font-size: 0.7rem;
+    padding: 5px 10px;
+}
+.table-simulacion {
+    font-size: 0.85rem;
+}
+.table-simulacion th {
+    background-color: #e9ecef;
+}
+.pago-inicial-box {
+    background-color: #e8f5e9;
+    border-left: 4px solid #4caf50;
+}
+.btn-group-acciones {
+    align-items: center;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    gap: 4px;
+    flex-wrap: nowrap !important;
+    justify-content: center;
+    min-width: max-content;
+}
+
+.btn-group-acciones > .btn {
+    display: inline-flex !important;
+    flex: 0 0 32px !important;
+    margin: 0 !important;
+}
+.btn-icon {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.acciones-cell {
+    min-width: 142px;
+    white-space: nowrap;
+}
+
+.cliente-cell {
+    min-width: 0;
+    white-space: normal;
+}
+
+.cliente-nombre {
+    display: block;
+    color: #17212b;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+}
+
+.historial-table-wrap {
+    width: 100%;
+}
+
+.historial-table {
+    width: 100%;
+    min-width: 1380px;
+    table-layout: auto;
+    font-size: .82rem;
+}
+
+.historial-table th,
+.historial-table td {
+    padding: .65rem .4rem;
+    vertical-align: middle;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.historial-table .col-id { width: 60px; }
+.historial-table .col-documento { width: 160px; }
+.historial-table .col-cliente { width: 220px; }
+.historial-table .col-vendedor { width: 200px; }
+.historial-table .col-fecha { width: 120px; }
+.historial-table .col-total { width: 110px; }
+.historial-table .col-forma { width: 120px; }
+.historial-table .col-deuda { width: 110px; }
+.historial-table .col-estado { width: 130px; }
+.historial-table .col-acciones { width: 150px; }
+
+.historial-table td:nth-child(2) {
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.historial-table td:not(:nth-child(3)):not(:nth-child(4)):not([colspan]) {
+    white-space: nowrap;
+}
+
+.historial-table td:nth-child(3),
+.historial-table td:nth-child(4) {
+    min-width: 180px;
+}
+
+.app-modal-content {
+    border-radius: 8px !important;
+    overflow: hidden;
+}
+
+.app-modal-body {
+    max-height: min(76vh, 780px);
+    overflow-y: auto;
+    background: #f8fafb;
+}
+
+.modal-header-custom {
+    min-height: 58px;
+    padding: 14px 22px;
+}
+
+.modal-footer {
+    gap: 8px;
+    padding: 14px 22px 18px;
+    background: #fff;
+    border-top: 1px solid #edf0f2 !important;
+}
+
+#modalNuevaVenta .modal-dialog {
+    max-width: min(1180px, calc(100% - 32px));
+}
+
+#modalDetalleVenta .modal-dialog {
+    max-width: min(980px, calc(100% - 32px));
+}
+
+#modalCuotas .modal-dialog {
+    max-width: min(1080px, calc(100% - 32px));
+}
+
+#modalPagarCuota .modal-dialog {
+    max-width: min(520px, calc(100% - 32px));
+}
+
+.app-section {
+    background: #fff;
+    border: 1px solid #e7ecef;
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.app-section-title {
+    align-items: center;
+    color: #1f2a35;
+    display: flex;
+    font-size: .82rem;
+    font-weight: 800;
+    gap: 8px;
+    letter-spacing: 0;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+}
+
+.app-info-tile {
+    background: #f7f9fb;
+    border: 1px solid #e7ecef;
+    border-radius: 8px;
+    min-height: 82px;
+    padding: 12px 14px;
+}
+
+.client-full-name,
+#nombreCliente {
+    min-height: 42px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.app-modal-body .form-control,
+.app-modal-body .form-select,
+.app-modal-body .input-group-text {
+    border: 1px solid #e3e8ec !important;
+    background-color: #fff !important;
+}
+
+.modal-table-wrap {
+    background: #fff;
+    border: 1px solid #e7ecef;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.payment-amount {
+    align-items: center;
+    background: #edf9f1;
+    border: 1px solid #cfeeda;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 16px;
+}
+
+@media (max-width: 768px) {
+    .app-modal-body {
+        padding: 16px !important;
+    }
+
+    .app-section {
+        padding: 14px;
+    }
+
+    .modal-footer {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .modal-footer .btn {
+        width: 100%;
+    }
+}
+
+#modalNuevaVenta .modal-dialog { max-width: 1500px; width: 96%; }
+.pos-layout { display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(400px,1fr); gap:20px; align-items:start; }
+.pos-tarjetas { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; max-height:60vh; overflow:auto; }
+.pos-tarjeta { border:1px solid #dce5df; background:white; border-radius:12px; padding:12px; text-align:left; display:flex; flex-direction:column; gap:6px; }
+.pos-tarjeta:hover { border-color:#198754; background:#f4fbf7; }
+.pos-tarjeta:disabled { opacity:.5; }
+.pos-tarjeta img { width:100%; height:105px; object-fit:contain; }
+.pos-carrito { position:sticky; top:0; }
+@media(max-width:900px){.pos-layout{grid-template-columns:1fr}.pos-carrito{position:static}}
+
+/* Punto de venta permanente: módulos | productos | carrito. */
+.venta-pos-page main { padding: 18px !important; }
+.venta-pos-page .pos-user-header > div { margin-bottom: 12px !important; padding-bottom: 10px !important; }
+.venta-pos-page .pos-user-header h2, .venta-pos-page .pos-user-header p { display:none; }
+.pos-page-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.pos-page-heading h2 { margin:0; font-size:1.5rem; }
+.venta-pos-page #cajaPanel { display:flex; flex-direction:row; align-items:start; gap:18px; padding:14px 18px; border-radius:12px; }
+.pos-caja-config { flex:1; min-width:0; }
+.pos-caja-config summary { cursor:pointer; color:var(--nt-success); font-weight:600; padding:8px 0; }
+.pos-caja-selector { width:330px; max-width:100%; }
+.pos-caja-selector label { font-size:.8rem; color:#6c757d; }
+.pos-caja-selector #cerrarCaja { font-size:.75rem; padding:3px 8px; }
+#modalNuevaVenta.pos-inline { display:block; position:static; width:100%; }
+#modalNuevaVenta.pos-inline > .modal-dialog { max-width:none; width:100%; margin:0; height:auto; pointer-events:auto; }
+.pos-inline .modal-content { border-radius:0; background:transparent; overflow:visible; box-shadow:none !important; max-height:none; }
+.pos-inline .modal-body { padding:0 !important; overflow:visible; }
+.pos-inline .pos-layout { grid-template-columns:minmax(0,1fr) minmax(340px,390px); align-items:start; gap:18px; }
+.pos-inline .pos-catalogo { border:0; background:transparent; padding:0; }
+.pos-inline .pos-tarjetas { grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); max-height:calc(100vh - 320px); min-height:240px; padding:3px; }
+.pos-inline .pos-tarjeta { border-radius:12px; padding:12px; box-shadow:0 2px 6px #15362606; }
+.pos-inline .pos-tarjeta img { height:115px; }
+.pos-inline .pos-tarjeta strong { font-size:.9rem; }
+.pos-inline .pos-tarjeta b { color:var(--nt-success); font-size:1.08rem; }
+.pos-inline .pos-carrito { top:16px; padding:18px; border:1px solid var(--nt-border); border-radius:14px; background:#fff; max-height:calc(100vh - 32px); overflow-y:auto; }
+.pos-inline .pos-carrito .alert { padding:10px; font-size:.78rem; background:var(--nt-background); }
+.pos-inline .pos-carrito #ventaCajaResumen { margin-bottom:8px; }
+.pos-inline .pos-carrito .modal-table-wrap { max-height:260px; }
+.pos-inline #tablaProductos { min-width:0; font-size:.78rem; }
+.pos-inline #tablaProductos th:nth-child(2), .pos-inline #tablaProductos td:nth-child(2) { display:none; }
+.pos-inline #tablaProductos th:last-child { font-size:0; }
+.pos-inline #tablaProductos td:first-child { overflow-wrap:anywhere; }
+.pos-inline #tablaProductos input { min-width:50px; max-width:65px; }
+.pos-inline .pos-carrito .row > [class*="col-md-"] { width:100%; }
+.pos-checkout { margin-top:16px; border-top:1px solid var(--nt-border); }
+.pos-checkout > summary { cursor:pointer; display:flex; justify-content:space-between; gap:8px; padding:14px 10px; margin-top:12px; background:var(--nt-success); color:#fff; border-radius:8px; font-weight:600; }
+.pos-checkout > summary::-webkit-details-marker { display:none; }
+.pos-checkout .app-section { margin-top:14px; padding:12px; }
+.pos-inline .modal-footer { padding:16px 0 0; }
+.pos-inline #btnGuardarVenta { width:100%; padding:12px; border-radius:8px !important; }
+@media (max-width:1199px) and (min-width:992px) {
+    .pos-inline .pos-layout { grid-template-columns:minmax(0,1fr) 320px; gap:12px; }
+    .pos-inline .pos-tarjetas { grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); }
+}
+@media (max-width:767px) {
+    .venta-pos-page #cajaPanel { flex-direction:column; }
+    .pos-caja-selector { width:100%; }
+    .pos-inline .pos-layout { grid-template-columns:1fr; }
+    .pos-inline .pos-carrito { position:static; max-height:none; }
+    .pos-inline .pos-tarjetas { max-height:420px; }
+}

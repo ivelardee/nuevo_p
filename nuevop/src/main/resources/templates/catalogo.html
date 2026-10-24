@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catalogo</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/catalogo.css(v=4)}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/customer-design.css?v=4" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="customer-page" th:data-catalog-primary="${logoConfig.colorPrimario != null ? logoConfig.colorPrimario : '#087a42'}"
+      th:data-catalog-accent="${logoConfig.colorSecundario != null ? logoConfig.colorSecundario : '#0ea5a3'}">
+    <header th:replace="~{publico-fragmentos :: encabezado(false)}"></header>
+
+    <main class="catalogo-page">
+        <section class="hero-slider" aria-label="Promociones">
+            <div id="catalogoCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    <div th:if="${#lists.isEmpty(sliders)}" class="carousel-item active">
+                        <div class="empty-slide">
+                            <span th:text="${logoConfig != null and logoConfig.nombreEmpresa != null and logoConfig.nombreEmpresa != '' ? logoConfig.nombreEmpresa : 'Catalogo'}">Catalogo</span>
+                        </div>
+                    </div>
+                    <div th:each="slide, iter : ${sliders}" th:class="${iter.index == 0} ? 'carousel-item active' : 'carousel-item'">
+                        <img th:src="${slide.rutaImagen}" class="d-block w-100 hero-slider__image" th:alt="${slide.titulo != null ? slide.titulo : 'Slide'}">
+                        <div class="hero-slider__content" th:if="${(slide.titulo != null and slide.titulo != '') or (slide.descripcion != null and slide.descripcion != '')}">
+                            <h1 th:text="${slide.titulo}"></h1>
+                            <p th:text="${slide.descripcion}"></p>
+                            <a th:if="${slide.enlace != null and slide.enlace != ''}" th:href="${slide.enlace}" class="hero-slider__button" th:text="${slide.textoBoton != null and slide.textoBoton != '' ? slide.textoBoton : 'Ver más'}"></a>
+                        </div>
+                    </div>
+                </div>
+                <button th:if="${#lists.size(sliders) > 1}" class="carousel-control-prev" type="button" data-bs-target="#catalogoCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Anterior</span>
+                </button>
+                <button th:if="${#lists.size(sliders) > 1}" class="carousel-control-next" type="button" data-bs-target="#catalogoCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Siguiente</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="catalog-intro" aria-labelledby="catalogIntroTitle">
+            <div class="catalog-intro__copy">
+                <span class="catalog-intro__eyebrow">Selección Natural Time</span>
+                <h2 id="catalogIntroTitle">Productos naturales para tu bienestar</h2>
+                <p>Explora nuestro catálogo, encuentra tus favoritos y compra de manera sencilla y segura.</p>
+            </div>
+            <div class="catalog-benefits">
+                <span><i class="bi bi-patch-check" aria-hidden="true"></i><b>Calidad seleccionada</b></span>
+                <span><i class="bi bi-shield-check" aria-hidden="true"></i><b>Compra segura</b></span>
+                <span><i class="bi bi-headset" aria-hidden="true"></i><b>Atención personalizada</b></span>
+            </div>
+        </section>
+
+        <div class="catalogo-layout">
+            <aside class="filters">
+                <div class="filters__title">Filtros</div>
+
+                <div class="search-box">
+                    <input type="search" id="catalogSearch" placeholder="Buscar producto..." autocomplete="off">
+                    <i class="bi bi-search"></i>
+                </div>
+
+                <div class="filter-group">
+                    <div class="filter-heading">Categorias</div>
+                    <label class="check-row">
+                        <input type="checkbox" class="category-filter" value="all" checked>
+                        <span>Todas</span>
+                    </label>
+                    <label class="check-row" th:each="categoria : ${categorias}">
+                        <input type="checkbox" class="category-filter" th:value="${categoria.id}">
+                        <span th:text="${categoria.nombre}">Categoria</span>
+                    </label>
+                </div>
+
+                <div class="filter-group">
+                    <div class="filter-heading filter-heading--large">Precio</div>
+                    <input type="range" id="priceFilter" min="0" th:max="${precioMaximo}" th:value="${precioMaximo}" step="1">
+                    <div class="price-scale">
+                        <span>S/ 0</span>
+                        <span>S/ <span id="priceValue" th:text="${#numbers.formatDecimal(precioMaximo, 1, 2)}">0.00</span></span>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <div class="filter-heading filter-heading--large">Valoracion</div>
+                    <div class="stars" aria-hidden="true">
+                        <i class="bi bi-star"></i>
+                        <i class="bi bi-star"></i>
+                        <i class="bi bi-star"></i>
+                        <i class="bi bi-star"></i>
+                        <i class="bi bi-star"></i>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <div class="filter-heading filter-heading--large">Disponibilidad</div>
+                    <label class="switch-row">
+                        <input type="checkbox" id="stockOnly" checked>
+                        <span class="switch-ui"></span>
+                        <span>Solo en stock</span>
+                    </label>
+                </div>
+            </aside>
+
+            <section class="products-area">
+                <div class="products-toolbar">
+                    <span>Mostrando <strong id="visibleCount">0</strong> de <strong th:text="${#lists.size(productos)}">0</strong> productos</span>
+                    <label>
+                        Ordenar por:
+                        <select id="sortProducts">
+                            <option value="default">Por defecto</option>
+                            <option value="az">Orden Alfabetico (A-Z)</option>
+                            <option value="priceAsc">Precio menor a mayor</option>
+                            <option value="priceDesc">Precio mayor a menor</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div id="productsGrid" class="products-grid">
+                    <article class="product-card"
+                             th:each="producto : ${productos}"
+                             th:data-product-id="${producto.id}"
+                             th:data-name="${#strings.toLowerCase(producto.nombre)}"
+                             th:data-price="${producto.precioPromocional != null ? producto.precioPromocional : producto.precio}"
+                             th:data-stock="${producto.stock != null ? producto.stock : 0}"
+                             th:data-stock-min="${producto.stockMinimo != null ? producto.stockMinimo : 10}"
+                             th:data-category="${producto.categoria != null ? producto.categoria.id : 'none'}">
+                        <button type="button" class="favorite-btn" th:classappend="${favoritosIds.contains(producto.id)} ? ' is-active'" title="Agregar a favoritos">
+                            <i th:class="${favoritosIds.contains(producto.id)} ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
+                        </button>
+                        <span th:if="${producto.porcentajePromocion != null and producto.porcentajePromocion > 0}" class="promotion-badge" th:text="${'-'+#numbers.formatDecimal(producto.porcentajePromocion,1,0)+'% PROMO'}">PROMO</span>
+                        <span class="stock-badge"
+                              th:with="stock=${producto.stock != null ? producto.stock : 0}, min=${producto.stockMinimo != null ? producto.stockMinimo : 10}"
+                              th:classappend="${stock == 0 ? ' stock-badge--out' : (stock <= min ? ' stock-badge--low' : ' stock-badge--ok')}"
+                              th:text="${stock == 0 ? 'Agotado' : (stock <= min ? 'Stock bajo' : 'Disponible')}">Disponible</span>
+                        <div class="product-card__image-wrap">
+                            <img th:src="${producto.imagenPrincipal}" alt="Producto" class="product-card__image">
+                        </div>
+                        <span class="product-card__category" th:text="${producto.categoria != null ? producto.categoria.nombre : 'General'}">Categoría</span>
+                        <a class="product-card__name" href="#" th:text="${producto.nombre}">Producto</a>
+                        <div class="product-card__stars">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-half"></i>
+                            <i class="bi bi-star"></i>
+                            <span>(4.5)</span>
+                        </div>
+                        <div th:if="${producto.porcentajePromocion != null and producto.porcentajePromocion > 0}" class="product-card__old-price" th:text="'S/ ' + ${#numbers.formatDecimal(producto.precio, 1, 2)}">S/ 0.00</div>
+                        <div class="product-card__price" th:text="'S/ ' + ${#numbers.formatDecimal(producto.precioPromocional != null ? producto.precioPromocional : producto.precio, 1, 2)}">S/ 0.00</div>
+                        <small th:if="${producto.nombrePromocion != null}" class="text-success fw-bold" th:text="${producto.nombrePromocion}">Promocion</small>
+                        <small th:if="${producto.ofertaCantidad != null and producto.ofertaPrecio != null}" class="text-success fw-bold" th:text="|${producto.ofertaCantidad} por S/ ${#numbers.formatDecimal(producto.ofertaPrecio,1,2)}|">Oferta por cantidad</small>
+                        <button type="button" class="add-btn" title="Agregar al carrito">
+                            <i class="bi bi-cart-plus"></i>
+                            <span>Agregar al carrito</span>
+                        </button>
+                    </article>
+                </div>
+
+                <div class="d-none">
+                    <div class="product-detail-data"
+                         th:each="producto : ${productos}"
+                         th:id="'productDetail-' + ${producto.id}"
+                         th:data-name="${producto.nombre}"
+                         th:data-price="'S/ ' + ${#numbers.formatDecimal(producto.precioPromocional != null ? producto.precioPromocional : producto.precio, 1, 2)}"
+                         th:data-category="${producto.categoria != null and producto.categoria.nombre != null ? producto.categoria.nombre : 'Sin categoria'}"
+                         th:data-stock="${producto.stock != null ? producto.stock : 0}"
+                         th:data-stock-min="${producto.stockMinimo != null ? producto.stockMinimo : 10}"
+                         th:data-description="${producto.descripcion != null and producto.descripcion != '' ? producto.descripcion : 'Este producto no cuenta con descripcion registrada.'}">
+                        <span th:if="${producto.imagenes == null or #lists.isEmpty(producto.imagenes)}"
+                              class="product-detail-image"
+                              th:data-src="${producto.imagenPrincipal}"></span>
+                        <span th:each="imagen : ${producto.imagenes}"
+                              class="product-detail-image"
+                              th:data-src="${imagen.rutaImagen}"></span>
+                    </div>
+                </div>
+
+                <div id="emptyProducts" class="empty-products d-none">
+                    <i class="bi bi-search"></i>
+                    <span>No se encontraron productos.</span>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer th:replace="~{publico-fragmentos :: pie}"></footer>
+
+    <div class="modal fade" id="productDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-0 border-0">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="detailName">Producto</h5>
+                        <span class="text-muted small" id="detailCategory">Categoria</span>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div id="detailCarousel" class="carousel slide product-detail-carousel">
+                                <div class="carousel-inner" id="detailCarouselInner"></div>
+                                <button class="carousel-control-prev" type="button" data-bs-target="#detailCarousel" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Anterior</span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#detailCarousel" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Siguiente</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-price" id="detailPrice">S/ 0.00</div>
+                            <div class="detail-stock mb-3">
+                                <i class="bi bi-box-seam me-1"></i>
+                                <span id="detailStock">0</span> unidades disponibles
+                                <span class="detail-stock-status" id="detailStockStatus"></span>
+                            </div>
+                            <h6 class="fw-bold">Descripcion</h6>
+                            <p class="detail-description" id="detailDescription"></p>
+                            <button type="button" class="btn btn-primary rounded-0 fw-bold w-100" id="detailAddButton">
+                                <i class="bi bi-cart3 me-2"></i>Agregar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="offcanvas offcanvas-end catalog-offcanvas" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
+        <div class="offcanvas-header">
+            <div>
+                <span class="cart-kicker">Tu seleccion</span>
+                <h5 class="offcanvas-title fw-bold" id="cartOffcanvasLabel"><i class="bi bi-bag-check me-2"></i>Mi carrito</h5>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+        </div>
+        <div class="offcanvas-body" id="cartModalBody"></div>
+    </div>
+    <div class="offcanvas offcanvas-end catalog-offcanvas" tabindex="-1" id="favoritesOffcanvas" aria-labelledby="favoritesOffcanvasLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold" id="favoritesOffcanvasLabel"><i class="bi bi-heart-fill me-2"></i>Mis favoritos</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+        </div>
+        <div class="offcanvas-body" id="favoritesModalBody"></div>
+    </div>
+
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+    <script src="/js/catalogo.js?v=10"></script>
+</body>
+</html>

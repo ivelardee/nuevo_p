@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cambiar contrasena - Natural Time</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/customer-design.css?v=1" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="customer-page auth-page bg-light" th:data-flash-error="${error}" data-flash-error-title="Revisa la contrasena">
+
+<div class="container login-container">
+    <div class="card login-card rounded-0 border-1 shadow-sm p-4">
+        <div class="text-center my-4">
+            <div class="text-success mb-2 icon-3rem-tight">
+                <i class="bi bi-key"></i>
+            </div>
+            <h3 class="fw-bold tracking-wider text-dark m-0 text-14">Cambia tu contrasena</h3>
+            <p class="text-muted small mt-1" th:text="'Hola, ' + ${nombreUsuario} + '. Crea una contrasena nueva.'">Crea una contrasena nueva.</p>
+        </div>
+
+        <div class="card-body p-0">
+            <form th:action="@{/login/cambiar-clave}" method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted">Nueva contrasena</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0 rounded-0 text-muted"><i class="bi bi-lock"></i></span>
+                        <input type="password"
+                               name="nuevaClave"
+                               class="form-control bg-light border-0 rounded-0 py-2.5"
+                               placeholder="Minimo 6 caracteres"
+                               minlength="6"
+                               autocomplete="new-password"
+                               required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted">Confirmar contrasena</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0 rounded-0 text-muted"><i class="bi bi-shield-check"></i></span>
+                        <input type="password"
+                               name="confirmarClave"
+                               class="form-control bg-light border-0 rounded-0 py-2.5"
+                               placeholder="Repita la nueva contrasena"
+                               minlength="6"
+                               autocomplete="new-password"
+                               required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-dark rounded-0 fw-bold w-100 py-2.5 text-uppercase tracking-wider">
+                    <i class="bi bi-check2-circle me-2"></i> Guardar y continuar
+                </button>
+
+                <a th:href="@{/logout}" class="btn btn-outline-secondary rounded-0 fw-bold w-100 py-2 mt-3">
+                    <i class="bi bi-arrow-left me-2"></i> Cancelar
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/flash-messages.js}"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+/* Estilos específicos para la vista POS de ventas */
+.pos-layout {
+    height: calc(100vh - 150px);
+    overflow: hidden;
+}
+
+.catalog-side {
+    height: 100%;
+    overflow-y: auto;
+    padding-right: 15px;
+}
+
+.cart-side {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: #fff;
+    border-radius: 0px;
+}
+
+.cart-table-wrapper {
+    flex-grow: 1;
+    overflow-y: auto;
+    max-height: calc(100vh - 360px);
+}
+
+.card-saga-pos {
+    background: #fff;
+    border: 1px solid #e9ecef !important;
+    border-radius: 0px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+}
+
+.card-saga-pos:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
+}
+
+.img-container-pos {
+    height: 150px;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-bottom: 1px solid #f8f9fa;
+    cursor: pointer;
+}
+
+.price-current {
+    color: #d90429;
+    font-weight: 800;
+    font-size: 1.1rem;
+}
+
+.price-old {
+    color: #8d99ae;
+    text-decoration: line-through;
+    font-size: 0.8rem;
+    margin-left: 5px;
+}
+
+.btn-add-saga {
+    background-color: #1a1e21;
+    color: #fff;
+    border: none;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+    transition: background-color 0.2s;
+}
+
+.btn-add-saga:hover {
+    background-color: #2b3035;
+    color: #fff;
+}

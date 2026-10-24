@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Verificacion - Natural Time</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/customer-design.css?v=1" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="customer-page auth-page bg-light" th:data-flash-error="${error}" th:data-flash-success="${mensaje}" data-flash-error-title="No se pudo verificar" data-flash-success-title="Codigo enviado">
+
+<div class="container login-container">
+    <div class="card login-card rounded-0 border-1 shadow-sm p-4">
+        <div class="text-center my-4">
+            <div class="text-success mb-2 icon-3rem-tight">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+            <h3 class="fw-bold tracking-wider text-dark m-0 text-14">Doble verificacion</h3>
+            <p class="text-muted small mt-1" th:text="'Hola, ' + ${nombreUsuario} + '. Confirma tu identidad.'">Confirma tu identidad.</p>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="alert alert-warning rounded-0" th:if="${!tieneCorreo and !tieneCelular}">
+                Esta cuenta no tiene correo ni celular registrado. Contacta al administrador.
+            </div>
+
+            <form id="formEnviarCodigo" th:action="@{/login/verificar/enviar}" method="post" class="mb-4" th:if="${tieneCorreo or tieneCelular}">
+                <label class="form-label fw-bold small text-muted">Elige donde recibir el codigo</label>
+                <div class="d-grid gap-2">
+                    <label class="btn btn-outline-dark rounded-0 text-start" th:classappend="${!tieneCorreo} ? ' disabled' : ''">
+                        <input class="form-check-input me-2" type="radio" name="canal" value="correo" th:disabled="${!tieneCorreo}" th:checked="${tieneCorreo}">
+                        <i class="bi bi-envelope me-2"></i>
+                        Correo <span class="text-muted" th:text="${correoEnmascarado}"></span>
+                    </label>
+                    <label class="btn btn-outline-dark rounded-0 text-start" th:classappend="${!tieneCelular} ? ' disabled' : ''">
+                        <input class="form-check-input me-2" type="radio" name="canal" value="celular" th:disabled="${!tieneCelular}" th:checked="${!tieneCorreo and tieneCelular}">
+                        <i class="bi bi-phone me-2"></i>
+                        SMS <span class="text-muted" th:text="${celularEnmascarado}"></span>
+                    </label>
+                </div>
+                <button id="btnEnviarCodigo" type="submit" class="btn btn-dark rounded-0 fw-bold w-100 py-2 mt-3">
+                    <i class="bi bi-send me-2"></i> Enviar codigo
+                </button>
+            </form>
+
+            <form th:action="@{/login/verificar}" method="post" th:if="${mostrarCodigo}">
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted">Codigo de 6 digitos</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0 rounded-0 text-muted"><i class="bi bi-key"></i></span>
+                        <input type="text"
+                               name="codigo"
+                               class="form-control bg-light border-0 rounded-0 py-2.5 text-center fw-bold"
+                               placeholder="000000"
+                               maxlength="6"
+                               inputmode="numeric"
+                               pattern="[0-9]{6}"
+                               autocomplete="one-time-code"
+                               required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success rounded-0 fw-bold w-100 py-2">
+                    <i class="bi bi-check2-circle me-2"></i> Verificar e ingresar
+                </button>
+            </form>
+
+            <a th:href="@{/logout}" class="btn btn-outline-secondary rounded-0 fw-bold w-100 py-2 mt-3">
+                <i class="bi bi-arrow-left me-2"></i> Cancelar
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/flash-messages.js}"></script>
+<script>
+    document.getElementById('formEnviarCodigo')?.addEventListener('submit', function () {
+        const boton = document.getElementById('btnEnviarCodigo');
+        const canal = this.querySelector('input[name="canal"]:checked')?.value;
+        boton.disabled = true;
+        boton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Enviando codigo...';
+        Swal.fire({
+            title: canal === 'celular' ? 'Enviando SMS...' : 'Enviando correo...',
+            text: 'Espera unos segundos mientras confirmamos el envio.',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+    });
+</script>
+</body>
+</html>

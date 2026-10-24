@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Finalizar Compra</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/checkout.css(v=2)}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="/css/customer-design.css?v=1" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="customer-page" th:data-checkout-primary="${logoConfig.colorPrimario != null ? logoConfig.colorPrimario : '#087a42'}"
+      th:data-checkout-accent="${logoConfig.colorSecundario != null ? logoConfig.colorSecundario : '#0ea5a3'}">
+<main class="checkout-page">
+    <form id="checkoutForm" class="checkout-shell" enctype="multipart/form-data">
+        <div class="checkout-topbar">
+            <a class="checkout-back" th:href="@{/catalogo}">
+                <i class="bi bi-arrow-left"></i>
+                <span>Volver a la tienda</span>
+            </a>
+            <span class="checkout-secure"><i class="bi bi-shield-lock-fill"></i> Pago Seguro</span>
+        </div>
+
+        <div class="checkout-grid">
+            <section class="checkout-main">
+                <div class="checkout-step">
+                    <div class="checkout-step__title">
+                        <span class="checkout-step__number">1</span>
+                        <h3>Forma de Entrega</h3>
+                    </div>
+                    <div class="delivery-choice" role="radiogroup" aria-label="Forma de entrega">
+                        <label class="delivery-pill delivery-pill--selected">
+                            <input type="radio" name="tipoEntrega" value="DELIVERY" checked>
+                            <span class="selection-dot"></span>
+                            <i class="bi bi-truck"></i>
+                            <span><strong>Envio a Domicilio</strong><small>Entrega en la direccion proporcionada</small></span>
+                        </label>
+                        <label class="delivery-pill">
+                            <input type="radio" name="tipoEntrega" value="RECOJO">
+                            <span class="selection-dot"></span>
+                            <i class="bi bi-shop"></i>
+                            <span><strong>Recojo en Tienda</strong><small>Recoge el producto en tienda fisica</small></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="checkout-step">
+                    <div class="checkout-step__title">
+                        <span class="checkout-step__number">2</span>
+                        <h3>Direccion de Entrega</h3>
+                    </div>
+                    <label class="checkout-address-card" for="checkoutAddress">
+                        <i class="bi bi-geo-alt"></i>
+                        <input name="direccionEntrega" id="checkoutAddress" placeholder="CALLE 28 DE JULIO 221" required>
+                        <span class="address-edit"><i class="bi bi-pencil-square"></i></span>
+                    </label>
+                    <small class="checkout-help" id="deliveryHelp">
+                        <i class="bi bi-truck"></i> Esta direccion se usara para enviar tu pedido
+                    </small>
+                </div>
+
+                <div class="checkout-step">
+                    <div class="checkout-step__title">
+                        <span class="checkout-step__number">3</span>
+                        <h3>Pasarela de pago</h3>
+                    </div>
+                    <input type="hidden" name="metodoPago" value="MERCADOPAGO">
+                    <div class="payment-proof" th:if="${mercadopagoDisponible}">
+                        <div>
+                            <strong>Mercado Pago</strong>
+                            <span>Elige tarjeta de crédito, débito o Yape en la pasarela.</span>
+                            <small>Confirma el pago para continuar con tu pedido.</small>
+                        </div>
+                        <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                    </div>
+                    <p class="checkout-help" role="alert" th:unless="${mercadopagoDisponible}">
+                        La pasarela no está disponible en este momento. Intenta nuevamente más tarde.
+                    </p>
+                    <textarea class="checkout-input checkout-note" name="nota" rows="2" placeholder="Nota para el pedido (opcional)"></textarea>
+                </div>
+            </section>
+
+            <aside class="order-summary">
+                <div class="summary-heading">
+                    <div>
+                        <h3>Resumen del Pedido</h3>
+                        <span th:text="|${carritoCantidad} ${carritoCantidad == 1 ? 'item' : 'items'}|">0 items</span>
+                    </div>
+                </div>
+                <div class="summary-items">
+                    <article class="summary-item" th:each="item : ${carrito}">
+                        <img th:src="${item.imagen}" th:alt="${item.nombre}">
+                        <div>
+                            <strong th:text="${item.nombre}">Producto</strong>
+                            <small th:text="|Cant: ${item.cantidad} x S/ ${#numbers.formatDecimal(item.precio, 1, 2)}|">Cant</small>
+                        </div>
+                        <b th:text="|S/ ${#numbers.formatDecimal(item.subtotal, 1, 2)}|">S/ 0.00</b>
+                    </article>
+                </div>
+                <div class="summary-totals">
+                    <div><span>Subtotal</span><strong th:text="|S/ ${#numbers.formatDecimal(total, 1, 2)}|">S/ 0.00</strong></div>
+                    <div><span>Envio</span><strong class="summary-free" th:text="${envio == 0 ? 'Gratis' : 'S/ ' + #numbers.formatDecimal(envio, 1, 2)}">Gratis</strong></div>
+                </div>
+                <div class="summary-final">
+                    <span>Total a Pagar</span>
+                    <strong th:text="|S/ ${#numbers.formatDecimal(total + envio, 1, 2)}|">S/ 0.00</strong>
+                </div>
+                <button type="submit" class="checkout-submit" th:disabled="${!mercadopagoDisponible}">
+                    Continuar a Mercado Pago <i class="bi bi-arrow-right"></i>
+                </button>
+                <small class="summary-secure"><i class="bi bi-lock-fill"></i> Sus datos estan protegidos</small>
+            </aside>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/checkout.js(v=6)}"></script>
+</body>
+</html>

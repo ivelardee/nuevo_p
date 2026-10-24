@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<!-- Hereda configuraciones por defecto de Spring Boot, como versiones de dependencias, simplificando la gestión. -->
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.5.5</version>
+		<relativePath/> <!-- busca el parent en el repositorio central -->
+	</parent>
+
+	<!-- Coordenadas únicas de tu proyecto. -->
+	<groupId>com.example</groupId>
+	<artifactId>acceso</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>acceso</name>
+	<description>Proyecto Spring Boot con MySQL y Thymeleaf</description>
+
+	<properties>
+		<java.version>21</java.version>
+	</properties>
+
+	<!-- Aquí se declaran todas las librerías externas que tu proyecto necesita. -->
+	<dependencies>
+		<!-- Starter para construir aplicaciones web, incluye Tomcat como servidor y Spring MVC. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+
+		<!-- Starter para usar Spring Data JPA con Hibernate, facilitando el acceso a la base de datos. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+
+		<!-- Starter para usar las validaciones estándar de Jakarta Bean Validation (ej. @Valid). -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+
+		<!-- Starter para usar el motor de plantillas Thymeleaf, que permite crear HTML dinámico. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
+
+		<!-- Dependencia para gestionar la librería de CSS/JS Bootstrap como un "WebJar", facilitando su uso. -->
+		<dependency>
+			<groupId>org.webjars</groupId>
+			<artifactId>bootstrap</artifactId>
+			<version>5.3.3</version>
+		</dependency>
+
+		<!-- Conector/Driver JDBC que permite a la aplicación Java comunicarse con la base de datos MySQL. -->
+		<dependency>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<!-- The version is managed by spring-boot-starter-parent -->
+			<!-- 'runtime' significa que esta dependencia solo es necesaria en tiempo de ejecución, no para compilar. -->
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Proporciona "dialectos" de Hibernate para versiones de bases de datos que ya no están soportadas por defecto. -->
+		<!-- Esencial en tu caso para la compatibilidad con MySQL 5.5. -->
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-community-dialects</artifactId>
+		</dependency>
+
+		<!-- Starter para las pruebas unitarias y de integración con herramientas como JUnit y Mockito. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+    		<groupId>org.json</groupId>
+    		<artifactId>json</artifactId>
+    		<version>20231013</version>
+		</dependency>
+
+		<!-- Spring Security para encriptación de contraseñas con BCrypt -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-crypto</artifactId>
+		</dependency>
+
+		<!-- iText para generación de PDFs -->
+		<dependency>
+			<groupId>com.itextpdf</groupId>
+			<artifactId>itext7-core</artifactId>
+			<version>7.2.5</version>
+			<type>pom</type>
+		</dependency>
+
+	</dependencies>
+
+	<!-- Sección que define cómo se construye el proyecto. -->
+	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<resource>
+				<directory>contenido-inicio</directory>
+				<includes>
+					<include>contenido-inicio-campos.json</include>
+				</includes>
+			</resource>
+		</resources>
+		<plugins>
+			<!-- Plugin principal que empaqueta la aplicación en un archivo .jar ejecutable con todas sus dependencias. -->
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

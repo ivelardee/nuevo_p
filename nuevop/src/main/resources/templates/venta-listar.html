@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="pantallaVenta">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${modoPago == true} ? 'Cliente y pago - Natural Time' : (${modoNuevaVenta} ? 'Punto de venta - Natural Time' : 'Comprobantes - Natural Time')">Ventas - Natural Time</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/dashboard.css}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link th:href="@{/css/venta-listar.css(v=5)}" rel="stylesheet">
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/module-content.css?v=2" rel="stylesheet">
+<link href="/css/venta-pos.css?v=4" rel="stylesheet">
+<link href="/css/admin-design.css?v=2" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="module-page module-sales bg-light" th:classappend="${modoNuevaVenta} ? 'venta-pos-page' : ''" th:attr="data-paso-pago=${modoPago == true}" th:data-flash-success="${success}" th:data-flash-error="${error}" data-flash-success-title="Exito">
+    <div class="d-flex app-min-vh">
+        <div th:replace="~{index :: navbar}"></div>
+
+        <main class="module-content flex-grow-1 p-4 app-main">
+            <div class="pos-user-header"><th:block th:with="tituloModulo='Comprobantes',grupoModulo='Ventas',descripcionModulo='Consulta tus ventas y gestiona sus comprobantes.',iconoModulo='bi-receipt'"><div th:replace="~{index :: userheader}"></div></th:block></div>
+
+            <div th:if="${modoNuevaVenta}" class="pos-page-heading"><div><span class="text-muted small">VENTAS</span><h2 th:text="${modoPago == true} ? 'Cliente y pago' : 'Punto de venta'">Punto de venta</h2><p th:if="${modoPago == true}" class="pago-subtitulo">Completa los datos del cliente, revisa el importe y confirma el pago.</p></div><a href="/ventas/listar" class="btn btn-outline-secondary btn-sm">Ver comprobantes</a></div>
+            <section th:if="${modoNuevaVenta}" class="card card-body mb-3" id="cajaPanel">
+                <details id="configurarCaja" class="pos-caja-config">
+                    <summary class="caja-toggle">
+                        <span class="caja-toggle-icon"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
+                        <span class="caja-toggle-copy"><strong>Caja y turno</strong><small>Prepara tu punto de venta</small></span>
+                        <i class="bi bi-chevron-down caja-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="caja-apertura">
+                        <div class="caja-apertura-heading">
+                            <div><h3>Abrir una caja</h3><p>Selecciona el equipo de atención y registra el efectivo inicial.</p></div>
+                            <a class="caja-personal-link" href="/trabajadores" th:if="${session.usuarioLogeado != null and session.usuarioLogeado.cuentaSucursal != true}"><i class="bi bi-person-plus" aria-hidden="true"></i> Registrar trabajador</a>
+                        </div>
+                        <div id="cajaMensaje" role="status" aria-live="polite"></div>
+                        <form id="formCaja" class="caja-apertura-form">
+                            <div class="caja-field"><label for="cajaTienda">Tienda o stand</label><select id="cajaTienda" class="form-select" required></select></div>
+                            <div class="caja-field"><label for="cajaResponsable">Responsable de caja</label><select id="cajaResponsable" class="form-select" required></select></div>
+                            <div class="caja-field"><label for="cajaTurno">Turno de atención</label><select id="cajaTurno" class="form-select" required><option value="">Selecciona un turno</option><option>AM</option><option>PM</option></select></div>
+                            <div class="caja-field"><label for="cajaMonto">Efectivo inicial</label><div class="input-group"><span class="input-group-text">S/</span><input id="cajaMonto" type="number" min="0" max="9999999999.99" step="0.01" placeholder="0.00" aria-describedby="cajaMontoAyuda" required class="form-control"></div><small id="cajaMontoAyuda">Dinero disponible al iniciar el turno.</small></div>
+                            <div class="caja-apertura-footer"><p><i class="bi bi-info-circle" aria-hidden="true"></i> En los stands 03, 33 y 37, el responsable también es el vendedor. En tiendas, el vendedor se elige en cada venta.</p><button type="submit" class="btn btn-success"><i class="bi bi-unlock" aria-hidden="true"></i> Abrir caja</button></div>
+                        </form>
+                    </div>
+                </details>
+                <div class="pos-caja-selector"><label for="cajaActiva"><i class="bi bi-shop" aria-hidden="true"></i> Caja para esta venta</label><select id="cajaActiva" class="form-select"></select><button id="cerrarCaja" class="btn btn-outline-secondary mt-2" type="button"><i class="bi bi-lock" aria-hidden="true"></i> Cerrar caja seleccionada</button></div>
+            </section>
+<div th:if="${!modoNuevaVenta}">            <div class="mb-3"><a class="btn btn-outline-success" href="/ventas/reportes-tienda">Ventas por vendedor y datos para compras</a></div>
+            <a class="btn btn-outline-success mb-3" href="/ventas/reportes-detalle">Reportes detallados y acumulados · Excel</a>
+            <!-- Mensajes de éxito y error -->
+
+            <div class="card border-0 shadow-sm rounded-0">
+                <div class="card-header bg-dark text-white rounded-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-receipt me-2"></i><span th:text="${modoNuevaVenta} ? 'Punto de venta' : 'Notas de venta'">Notas de venta</span>
+                    </h5>
+                    <button th:if="${modoNuevaVenta}" class="btn btn-success btn-sm rounded-0" data-click-action="abrirModalNuevaVenta">
+                        <i class="bi bi-plus-lg me-1"></i> Nueva Venta
+                    </button>
+                </div>
+                <div class="card-body">
+                    <!-- Filtros -->
+                    <div class="row g-3 mb-4 pb-2 border-bottom">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-muted">Desde</label>
+                            <input type="date" id="filtroDesde" class="form-control rounded-0 bg-light border-0" th:value="${desde}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-muted">Hasta</label>
+                            <input type="date" id="filtroHasta" class="form-control rounded-0 bg-light border-0" th:value="${hasta}">
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end gap-2">
+                            <button class="btn btn-dark rounded-0" data-click-action="filtrarVentas">
+                                <i class="bi bi-search me-1"></i> Filtrar
+                            </button>
+                            <button class="btn btn-secondary rounded-0" data-click-action="limpiarFiltros">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Limpiar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de ventas -->
+                    <div class="table-responsive historial-table-wrap">
+                        <table class="table table-hover align-middle mb-0 historial-table">
+                            <colgroup>
+                                <col class="col-id">
+                                <col class="col-documento">
+                                <col class="col-cliente">
+                                <col class="col-vendedor">
+                                <col class="col-fecha">
+                                <col class="col-total">
+                                <col class="col-forma">
+                                <col class="col-deuda">
+                                <col class="col-estado">
+                                <col class="col-acciones">
+                            </colgroup>
+                            <thead class="table-light text-uppercase small">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>N° Documento</th>
+                                    <th>Cliente</th>
+                                    <th>Vendedor</th>
+                                    <th>Fecha</th>
+                                    <th class="text-end">Total</th>
+                                    <th>Forma Pago</th>
+                                    <th class="text-end">Deuda</th>
+                                    <th>Estado</th>
+                                    <th class="text-center acciones-cell">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="v : ${ventas}">
+                                    <td class="fw-bold" th:text="${v.id}">1</td>
+                                    <td>
+                                        <span class="fw-bold font-monospace" th:text="${v.numeroDocumento}">N001-00000001</span>
+                                    </td>
+                                    <td class="cliente-cell">
+                                        <span class="cliente-nombre" th:text="${v.nombreCliente}">Cliente</span>
+                                        <small class="d-block text-muted" th:text="${v.documentoCliente}">DNI</small>
+                                    </td>
+                                    <td><span th:text="${v.vendedor != null ? v.vendedor.nombre : (v.usuario != null ? v.usuario.nombre : 'Sistema')}"></span><small class="d-block text-muted" th:if="${v.cajaSesion != null}" th:text="${v.cajaSesion.tienda.nombre + ' · ' + v.cajaSesion.turno + ' · Caja: ' + v.cajaSesion.cajero.nombre}"></small></td>
+                                    <td>
+                                        <span th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy')}">Fecha</span>
+                                        <small class="d-block text-muted" th:text="${v.hora}">Hora</small>
+                                    </td>
+                                    <td class="text-end fw-bold text-success" th:text="'S/ ' + ${#numbers.formatDecimal(v.total, 1, 2)}">S/ 0.00</td>
+                                    <td>
+                                        <span th:if="${v.formaPago == 'CONTADO'}" class="forma-contado">CONTADO</span>
+                                        <span th:if="${v.formaPago == 'CREDITO'}" class="forma-credito">CRÉDITO</span>
+                                        <span th:if="${v.formaPago == null}">-</span>
+                                    </td>
+                                    <td class="text-end fw-bold" th:classappend="${v.deuda != null and v.deuda > 0} ? 'text-danger' : 'text-success'" th:text="'S/ ' + ${#numbers.formatDecimal(v.deuda, 1, 2)}">S/ 0.00</td>
+                                    <td>
+                                        <span th:if="${v.estado == 'COMPLETADA'}" class="estado-completada">COMPLETADA</span>
+                                        <span th:if="${v.estado == 'PENDIENTE'}" class="estado-pendiente">PENDIENTE</span>
+                                        <span th:if="${v.estado == 'REVERSADA'}" class="badge bg-danger">REVERSADA</span>
+                                        <span th:if="${v.estado == 'AJUSTADA'}" class="badge bg-warning text-dark">AJUSTADA</span>
+                                    </td>
+                                    <td class="text-center acciones-cell">
+                                        <div class="btn-group-acciones d-inline-flex flex-row flex-nowrap align-items-center justify-content-center">
+                                            <!-- Ver Detalle -->
+                                            <button class="btn btn-sm btn-outline-info btn-icon" th:data-id="${v.id}" data-click-action="verDetalleVenta" data-action-argument="id" title="Ver Detalle">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <!-- Gestionar Cuotas (solo si es crédito y tiene deuda) -->
+                                            
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(ventas)}">
+                                    <td colspan="10" class="text-center text-muted py-5">
+                                        <i class="bi bi-receipt display-4 d-block mb-2 text-secondary"></i>
+                                        No hay ventas registradas en el período seleccionado.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+</div>
+    <!-- Editor integrado en Nueva venta; modal en el historial. -->
+    <div class="venta-editor" th:classappend="${modoNuevaVenta} ? 'pos-inline' : 'modal fade'" id="modalNuevaVenta" tabindex="-1" th:attr="aria-hidden=${modoNuevaVenta} ? null : 'true'">
+        <div class="pos-editor-shell" th:classappend="${!modoNuevaVenta} ? 'modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable' : ''">
+            <div class="pos-editor-content" th:classappend="${!modoNuevaVenta} ? 'modal-content app-modal-content border-0 shadow-lg' : ''">
+                <div th:if="${!modoNuevaVenta}" class="modal-header modal-header-custom rounded-0">
+                    <h5 class="modal-title fw-bold">Nueva venta · Productos y compra</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar ventana"></button>
+                </div>
+                <div class="pos-editor-body" th:classappend="${!modoNuevaVenta} ? 'modal-body app-modal-body p-4' : ''">
+                    <form id="formNuevaVenta">
+                        
+                        <input type="hidden" id="cotizacionId" th:value="${cotizacionIdInicial}">
+                        <input type="hidden" id="sinCliente" value="false">
+<div class="pos-layout"><section class="pos-catalogo app-section">
+<div class="pos-panel-heading"><div><span class="pos-kicker">CATÁLOGO</span><h3>Productos</h3></div><span id="posResultados" class="pos-count" role="status">Cargando…</span></div>
+<label for="buscarProductoPos" class="visually-hidden">Buscar por nombre, marca o categoría</label>
+<div class="pos-search"><i class="bi bi-search" aria-hidden="true"></i><input id="buscarProductoPos" class="form-control" type="search" placeholder="Buscar nombre, marca o categoría"></div>
+<div id="posAvisoCaja" class="pos-caja-aviso" role="status"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Selecciona una caja abierta para consultar existencias y agregar productos.</span><button type="button" class="btn btn-sm btn-outline-success" id="posConfigurarCaja">Elegir caja</button></div>
+<details class="pos-scanner"><summary><i class="bi bi-upc-scan" aria-hidden="true"></i> Escanear código de barras</summary>
+<label for="lectorBarras">Lector de código de barras</label><div class="input-group mb-2"><input id="lectorBarras" class="form-control" autocomplete="off" placeholder="Escanee el código y pulse Enter"><button type="button" id="activarLector" class="btn btn-outline-primary">Activar lector</button></div>
+<small id="lectorMensaje" role="status" aria-live="polite">Compatible con lectores USB o Bluetooth en modo teclado.</small></details>
+<div id="tarjetasProductos" class="pos-tarjetas mt-3"></div>
+<div class="d-none"><select id="productoSelect"></select><input id="cantidadProducto" type="number" value="1"></div>
+</section><aside class="pos-carrito app-section" aria-label="Carrito de venta"><div class="pos-panel-heading"><div><span class="pos-kicker">VENTA ACTUAL</span><h3><i class="bi bi-basket2" aria-hidden="true"></i> Carrito</h3></div><span id="posCantidad" class="pos-count" aria-live="polite">0 unidades</span></div><div class="alert alert-light border"><p id="ventaCajaResumen">Abre una caja antes de vender.</p><label for="ventaVendedor">Vendedor</label><select id="ventaVendedor" class="form-select" required></select></div><button type="button" class="btn btn-sm btn-outline-secondary pos-cotizacion" data-click-action="abrirSelectorCotizaciones">Cargar cotización</button>
+                        <!-- Tabla de Productos -->
+                        <div class="table-responsive modal-table-wrap mb-3">
+                            <table class="table table-sm" id="tablaProductos">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th class="text-center">Precio</th>
+                                        <th class="text-center">Cantidad</th>
+                                        <th class="text-end">Subtotal</th>
+                                        <th class="text-center">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bodyProductos">
+                                    <tr><td colspan="5" class="text-center text-muted py-3"><div class="pos-cart-empty"><i class="bi bi-basket2" aria-hidden="true"></i><strong>Tu carrito está vacío</strong><span>Selecciona productos del catálogo para comenzar.</span></div></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="pos-resumen">
+                            <details class="pos-descuento"><summary>Aplicar descuento <i class="bi bi-chevron-down" aria-hidden="true"></i></summary><label for="tipoDescuento" class="visually-hidden">Tipo de descuento</label>
+                                <div class="input-group">
+                                    <select id="tipoDescuento" class="form-select rounded-0" data-change-action="solicitarClaveDescuento">
+                                        <option value="NINGUNO">Sin descuento</option>
+                                        <option value="PORCENTAJE">Porcentaje (%)</option>
+                                        <option value="MONTO">Monto (S/)</option>
+                                    </select>
+                                    <input type="number" id="valorDescuento" class="form-control rounded-0" min="0" step="0.01" value="0" data-input-action="actualizarTotal" disabled>
+                                </div>
+                                <small id="descuentoHelp" class="text-muted"></small>
+                            </details>
+                            <div class="input-group mt-2"><span class="input-group-text"><i class="bi bi-ticket-perforated"></i></span><input id="codigoCupon" class="form-control rounded-0" placeholder="Código de cupón de convenio" maxlength="60"></div>
+                            <small class="text-muted">El cupón se valida al confirmar la venta y solo aplica a sus productos autorizados.</small>
+                            <div class="pos-totales">
+                                <div class="text-muted">Subtotal: <span id="subtotalVenta">S/ 0.00</span></div>
+                                <div class="text-danger">Descuento: <span id="descuentoVenta">S/ 0.00</span></div>
+                                <h5 class="fw-bold text-success mt-1">Total: <span id="totalVenta">S/ 0.00</span></h5>
+                            </div>
+                        </div>
+                        <button th:if="${modoNuevaVenta and modoPago != true}" type="button" id="continuarVentaPagina" class="btn btn-success w-100 mt-3">Continuar venta <i class="bi bi-arrow-right"></i></button><a th:if="${modoPago == true}" href="/ventas/nueva" id="volverProductos" class="btn btn-outline-success w-100 my-3">Volver a productos</a><details class="pos-checkout" th:attr="open=${modoPago == true} ? 'open' : null" th:style="${modoNuevaVenta and modoPago != true} ? 'display:none' : null"><summary>Continuar al pago <i class="bi bi-chevron-down" aria-hidden="true"></i></summary><!-- Sección Cliente -->
+                        <div class="app-section">
+                        <div class="app-section-title"><i class="bi bi-person-fill"></i>Datos del Cliente</div>
+                        <div class="row g-3">
+                            <div class="col-md-7">
+                                <label class="form-label fw-bold small">Cliente (DNI/RUC)</label>
+                                <input type="text" id="clienteDocumento" class="form-control rounded-0 bg-light border-0" placeholder="Ingrese DNI o RUC" required>
+                                <small id="clienteHelp" class="form-text"></small>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-bold small">&nbsp;</label>
+                                <button type="button" class="btn btn-outline-info w-100 rounded-0" data-click-action="buscarCliente">
+                                    <i class="bi bi-search me-1"></i> Buscar
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold small">&nbsp;</label>
+                                <button type="button" class="btn btn-outline-secondary w-100 rounded-0" data-click-action="usarSinCliente">
+                                    <i class="bi bi-person-x me-1"></i> Sin cliente
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-3">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold small">Nombre del Cliente</label>
+                                <textarea id="nombreCliente" class="form-control rounded-0 bg-light border-0" placeholder="Nombre del cliente" rows="2" readonly required></textarea>
+                            </div>
+                        </div>
+                        </div>
+
+                        <!-- Sección Comprobante y Forma de Pago -->
+                        <div class="app-section">
+                        <div class="app-section-title"><i class="bi bi-file-earmark-text"></i>Tipo de Comprobante y Forma de Pago</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Serie de Comprobante</label>
+                                <select id="serieComprobante" class="form-select rounded-0 bg-light border-0" required>
+                                    <option value="">Seleccione...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Forma de Pago</label>
+                                <select id="formaPago" class="form-select rounded-0 bg-light border-0" data-change-action="toggleFormasPago" required>
+                                    <option value="CONTADO">Contado</option>
+                                    
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small" id="metodoPagoLabel">Método de Pago</label>
+                                <select id="metodoPagoVenta" class="form-select rounded-0 bg-light border-0" data-change-action="manejarMetodoPagoVenta" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="EFECTIVO">EFECTIVO</option>
+                                    <option value="TRANSFERENCIA">TRANSFERENCIA BANCARIA</option>
+                                    <option value="TARJETA">TARJETA DE CRÉDITO/DÉBITO</option>
+                                    <option value="YAPE">YAPE</option>
+                                    <option value="PLIN">PLIN</option>
+                                </select>
+                                <small class="text-muted" id="metodoPagoHelp">Método usado para pagar la venta</small>
+                            </div>
+                        </div>
+                        <div id="pagoEfectivoBox" class="row g-3 mt-1" data-hidden-initial="true">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">¿Con cuánto está pagando?</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0">S/</span>
+                                    <input type="number" id="montoRecibido" class="form-control rounded-0 bg-light border-0" min="0" step="0.01" data-input-action="actualizarPagoEfectivo" placeholder="0.00">
+                                </div>
+                                <small class="text-muted" id="montoCobrarHelp">Monto a cobrar: S/ 0.00</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Vuelto</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0">S/</span>
+                                    <input type="text" id="vueltoVenta" class="form-control rounded-0 bg-light border-0 fw-bold text-success" value="0.00" readonly>
+                                </div>
+                                <small class="text-muted">Se calcula automáticamente</small>
+                            </div>
+                        </div>
+                        </div>
+
+                        <!-- Opciones de Crédito -->
+                        
+
+                        <!-- Simulación de Cuotas -->
+                        
+
+
+                        <div class="mt-3 pago-nota">
+                            <label class="form-label fw-bold small">Nota de venta</label>
+                            <textarea id="notaVenta" class="form-control rounded-0 bg-light border-0" rows="2" placeholder="Información adicional para incluir en el comprobante"></textarea>
+                        </div>
+                <div class="modal-footer border-0">
+                    
+                    <button type="button" class="btn btn-success rounded-0" id="btnGuardarVenta" data-click-action="guardarNuevaVenta">
+                        <i class="bi bi-check-circle me-1"></i> Guardar Venta
+                    </button>
+                </div>
+</details></aside></div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+        </main>
+    </div>
+
+    <div class="modal fade" id="modalSeleccionarCotizacion" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content app-modal-content border-0 shadow-lg">
+                <div class="modal-header modal-header-custom rounded-0">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-text me-2"></i>Cargar cotización</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar ventana"></button>
+                </div>
+                <div class="modal-body app-modal-body p-4">
+                    <input id="buscarCotizacionVenta" class="form-control rounded-0 mb-3" placeholder="Buscar por número o cliente" data-input-action="filtrarCotizacionesVenta">
+                    <div class="table-responsive modal-table-wrap">
+                        <table class="table table-hover align-middle"><thead class="table-light"><tr><th>Número</th><th>Cliente</th><th>Vence</th><th class="text-end">Total</th><th></th></tr></thead><tbody id="cotizacionesVentaBody"></tbody></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL DETALLE DE VENTA ==================== -->
+    <div class="modal fade" id="modalDetalleVenta" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content app-modal-content border-0 shadow-lg">
+                <div class="modal-header modal-header-custom rounded-0">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-receipt me-2"></i>Detalle de Venta</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar ventana"></button>
+                </div>
+                <div class="modal-body app-modal-body p-4" id="detalleVentaContent">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-success" role="status"></div>
+                        <p class="mt-2">Cargando detalles...</p>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary rounded-0" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-success rounded-0" id="btnEnviarWhatsappDetalle" data-hidden-initial="true" data-click-action="enviarWhatsAppDesdeModal">
+                        <i class="bi bi-whatsapp me-1"></i> Enviar por WhatsApp
+                    </button>
+                    <button type="button" class="btn btn-outline-primary rounded-0" id="btnEnviarCorreoDetalle" data-hidden-initial="true" data-click-action="enviarCorreoDesdeModal">
+                        <i class="bi bi-envelope me-1"></i> Enviar por correo
+                    </button>
+                    <button type="button" class="btn btn-outline-danger rounded-0" id="btnVerPDFDetalle" data-hidden-initial="true" data-click-action="verPDFDesdeModal">
+                        <i class="bi bi-file-pdf me-1"></i> Visualizar PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL GESTIÓN DE CUOTAS ==================== -->
+    
+
+    <!-- ==================== MODAL PAGAR CUOTA ==================== -->
+    
+
+    <!-- ==================== MODAL QR YAPE / PLIN ==================== -->
+    <div class="modal fade" id="modalQrPago" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content app-modal-content border-0 shadow-lg">
+                <div class="modal-header modal-header-custom rounded-0">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-qr-code me-2"></i>Pagar con <span id="qrMetodoPago">Yape</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar ventana"></button>
+                </div>
+                <div class="modal-body app-modal-body p-4 text-center">
+                    <p class="text-muted mb-2">Escanea el código QR para realizar el pago</p>
+                    <h3 class="fw-bold text-success mb-3" id="qrMontoPago">S/ 0.00</h3>
+                    <img th:src="@{/pagos/qr-yape-plin.jpeg}"
+                         alt="Código QR para pagos con Yape o Plin"
+                         class="img-fluid border p-2 bg-white modal-qr-image"
+                        >
+                    <p class="small text-muted mt-3 mb-0">
+                        Verifica que el monto enviado sea correcto antes de registrar el pago.
+                    </p>
+                </div>
+                <div class="modal-footer border-0 justify-content-center">
+                    <button type="button" class="btn btn-success rounded-0 px-4" data-bs-dismiss="modal">
+                        <i class="bi bi-check-circle me-1"></i> Pago realizado
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/dashboard.js}"></script>
+    <script th:src="@{/js/caja.js}"></script>
+    <script th:src="@{/js/venta-listar.js(v=2)}"></script>
+<script th:src="@{/js/flash-messages.js}"></script>
+<script th:src="@{/js/html-actions.js}"></script>
+</body>
+</html>

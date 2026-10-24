@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${'Inicio · ' + (logoConfig.nombreEmpresa ?: 'Natural Time')}">Inicio</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <link th:href="@{/css/dashboard.css}" rel="stylesheet">
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/module-content.css?v=2" rel="stylesheet">
+<link href="/css/admin-design.css?v=2" rel="stylesheet">
+<link href="/css/dashboard-home.css?v=1" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="module-page dashboard-home-page bg-light">
+    <div class="d-flex app-shell-reset">
+        
+        <nav id="appNavigation" aria-label="Menú principal" class="sidebar d-flex flex-column justify-content-between sidebar-shell" th:fragment="navbar">
+            <div>
+                <div class="p-3 border-bottom border-light-subtle text-center bg-light">
+                    <span class="fw-bold tracking-wider text-success d-inline-flex align-items-center justify-content-center gap-2 text-115">
+                        <img class="logo-sm" th:if="${logoConfig != null and logoConfig.rutaLogo != null and logoConfig.rutaLogo != '' and logoDisponible}"
+                             th:src="${logoConfig.rutaLogo}"
+                             alt="Logo"
+                            >
+                        <img th:unless="${logoConfig != null and logoConfig.rutaLogo != null and logoConfig.rutaLogo != '' and logoDisponible}"
+                             class="logo-sm" src="/imagenes/marca-original.png" alt="Logo de Natural Time">
+                        <span th:text="${logoConfig != null and logoConfig.nombreEmpresa != null and logoConfig.nombreEmpresa != '' ? logoConfig.nombreEmpresa : 'NATURAL TIME'}">NATURAL TIME</span>
+                    </span>
+                </div>
+                
+<button class="module-navigation-close" type="button" aria-label="Cerrar menú de módulos">Cerrar ×</button>
+<div class="sidebar-search"><label for="moduleSearch">Espacio de trabajo</label><input id="moduleSearch" type="search" placeholder="Buscar módulo…" autocomplete="off" aria-controls="moduleMenu"></div>
+<p class="sidebar-search-empty" id="moduleSearchEmpty" hidden role="status">No se encontraron módulos.</p>
+<ul class="nav flex-column module-menu" id="moduleMenu">
+<li class="nav-item"><a class="nav-link py-2" th:href="@{/}"><i class="bi bi-house me-2"></i> Inicio</a></li>
+<li class="module-group module-ventas"><details><summary><i class="bi bi-cart-check" aria-hidden="true"></i><span>Ventas</span></summary><ul class="nav flex-column module-children"><li class="nav-item"><a class="nav-link py-2" th:href="@{/ventas/nueva}"><i class="bi bi-cart-check text-success me-2"></i> Nueva Venta</a></li><li class="nav-item" th:if="${session.usuarioLogeado != null}"><a class="nav-link py-2" th:href="@{/ventas/listar}"><i class="bi bi-receipt-cutoff text-danger me-2"></i> Comprobantes</a></li><li class="nav-item" th:if="${session.misPermisos != null and session.misPermisos.![opcion.nombre].contains('Pedidos')}"><a class="nav-link py-2" th:href="@{/pedidos}"><i class="bi bi-bag-check text-success me-2"></i> Pedidos</a></li><li class="nav-item" th:if="${session.misPermisos != null and session.misPermisos.![opcion.nombre].contains('Verificacion de Pagos')}"><a class="nav-link py-2" th:href="@{/verificacion-pagos}"><i class="bi bi-shield-check text-primary me-2"></i> Verificación de pagos</a></li><li class="nav-item" th:if="${session.usuarioLogeado != null and session.usuarioLogeado.cliente != null}"><a class="nav-link py-2" th:href="@{/mis-pedidos}"><i class="bi bi-receipt text-success me-2"></i> Mis pedidos</a></li><li class="nav-item" th:if="${session.usuarioLogeado != null}"><a class="nav-link py-2" th:if="${session.usuarioLogeado.cuentaSucursal != true}" th:href="@{/cotizaciones}"><i class="bi bi-file-earmark-text text-info me-2"></i> Cotizaciones</a></li><li class="nav-item" th:if="${session.misPermisos != null and session.misPermisos.![opcion.nombre].contains('Gestión de Clientes')}"><a class="nav-link py-2" th:href="@{/clientes/listar}"><i class="bi bi-person-vcard me-2"></i> Clientes</a></li><li class="nav-item" th:if="${session.misPermisos != null and session.misPermisos.![opcion.nombre].contains('Descuentos y Promociones')}"><a class="nav-link py-2" th:href="@{/promociones}"><i class="bi bi-tags me-2"></i> Promociones</a></li></ul></details></li>
+<li class="module-group"><details><summary><i class="bi bi-box-seam" aria-hidden="true"></i><span>Inventario</span></summary><ul class="nav flex-column module-children"><li class="nav-item" th:if="${session.misPermisos != null and (session.misPermisos.![opcion.nombre].contains('Gestión de Productos') or session.misPermisos.![opcion.nombre].contains('GestiÃ³n de Productos'))}"><a class="nav-link py-2" th:href="@{/productos/listar}"><i class="bi bi-box-seam me-2"></i> Productos</a></li><li class="nav-item" th:if="${session.misPermisos != null and session.misPermisos.![opcion.nombre].contains('Gestión de Categorías')}"><a class="nav-link py-2" th:href="@{/categorias/listar}"><i class="bi bi-tags me-2"></i> Categorías</a></li><li class="nav-item" th:if="${session.misPermisos != null and (session.misPermisos.![opcion.nombre].contains('Gestión de Productos') or session.misPermisos.![opcion.nombre].contains('GestiÃ³n de Productos'))}"><a class="nav-link py-2" th:href="@{/ubicaciones} + '#stockTab'"><i class="bi bi-boxes me-2"></i> Existencias</a></li><li class="nav-item" th:if="${session.misPermisos != null and (session.misPermisos.![opcion.nombre].contains('Gestión de Productos') or session.misPermisos.![opcion.nombre].contains('GestiÃ³n de Productos'))}"><a class="nav-link py-2" th:href="@{/ubicaciones} + '#kardexTab'"><i class="bi bi-boxes me-2"></i> Kardex</a></li><li class="nav-item" th:if="${session.misPermisos != null and (session.misPermisos.![opcion.nombre].contains('Gestión de Productos') or session.misPermisos.![opcion.nombre].contains('GestiÃ³n de Productos'))}"><a class="nav-link py-2" th:href="@{/ubicaciones} + '#transferenciasTab'"><i class="bi bi-boxes me-2"></i> Transferencias</a></li><li class="nav-item" th:if="${session.misPermisos != null and (session.misPermisos.![opcion.nombre].contains('Gestión de Productos') or session.misPermisos.![opcion.nombre].contains('GestiÃ³n de Productos'))}"><a class="nav-link py-2" th:href="@{/ubicaciones} + '#ubicacionesTab'"><i class="bi bi-boxes me-2"></i> Almacenes y sucursales</a></li><li class="nav-item" th:if="${session.misPermisos != null and (session.misPermisos.![opcion.nombre].contains('Gestión de Productos') or session.misPermisos.![opcion.nombre].contains('GestiÃ³n de Productos'))}"><a class="nav-link py-2" th:href="@{/produccion}"><i class="bi bi-tools me-2"></i> Uso en producción</a></li></ul></details></li>
+<li class="module-group"><details><summary><i class="bi bi-truck" aria-hidden="true"></i><span>Compras</span></summary><ul class="nav flex-column module-children"><li class="nav-item" th:if="${session.misPermisos != null and session.misPermisos.![opcion.nombre].contains('Gestion de Proveedores')}"><a class="nav-link py-2" th:href="@{/proveedores} + '#proveedoresTab'"><i class="bi bi-truck me-2"></i> Proveedores</a></li><li class="nav-item" th:if="${session.misPermisos != null and session.misPermisos.![opcion.nombre].contains('Gestion de Proveedores')}"><a class="nav-link py-2" th:href="@{/proveedores} + '#comprasTab'"><i class="bi bi-truck me-2"></i> Historial de compras</a></li></ul></details></li>
+<li class="module-group"><details><summary><i class="bi bi-people" aria-hidden="true"></i><span>Personal</span></summary><ul class="nav flex-column module-children"><li class="nav-item" th:if="${session.misPermisos != null and session.misPermisos.![opcion.nombre].contains('Gestión de Usuarios')}"><a class="nav-link py-2" th:href="@{/trabajadores}"><i class="bi bi-person-badge me-2"></i> Trabajadores</a></li><li class="nav-item" th:if="${session.misPermisos != null and session.misPermisos.![opcion.nombre].contains('Gestión de Usuarios')}"><a class="nav-link py-2" th:href="@{/usuarios/listar}"><i class="bi bi-people me-2"></i> Cuentas de acceso</a></li><li class="nav-item" th:if="${session.misPermisos != null and session.misPermisos.![opcion.nombre].contains('Gestión de Perfiles')}"><a class="nav-link py-2" th:href="@{/perfiles/listar}"><i class="bi bi-shield-lock me-2"></i> Perfiles y permisos</a></li></ul></details></li>
+<li class="module-group" th:with="permisosReportes=${session.misPermisos ?: {}},adminReportes=${session.usuarioLogeado != null and session.usuarioLogeado.perfil != null and #strings.equalsIgnoreCase(session.usuarioLogeado.perfil.nombre, 'administrador')},verDetalleVentas=${adminReportes or !#lists.isEmpty(permisosReportes.?[opcion != null and opcion.nombre == 'Historial de Ventas' and puedeVer])},verDetalleInventario=${adminReportes or !#lists.isEmpty(permisosReportes.?[opcion != null and (opcion.nombre == 'Gestión de Productos' or opcion.nombre == 'Gestion de Productos') and puedeVer])}"><details><summary><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Reportes</span></summary><ul class="nav flex-column module-children">
+<li class="nav-item" th:if="${session.usuarioLogeado == null or session.usuarioLogeado.cuentaSucursal != true}"><a class="nav-link py-2" href="/reportes-spring"><i class="bi bi-bar-chart-line text-primary me-2"></i> Reportes generales</a></li>
+<li class="nav-item" th:if="${verDetalleVentas or verDetalleInventario}"><a class="nav-link py-2" th:href="@{/ventas/reportes-detalle(vista=${verDetalleVentas ? 'detalle' : 'movimientos'})}"><i class="bi bi-file-earmark-bar-graph text-success me-2"></i> Reportes detallados</a></li>
+<li class="nav-item"><a class="nav-link py-2" href="/ventas/reportes-tienda"><i class="bi bi-clipboard-data text-success me-2"></i> Mercadería y producción</a></li>
+</ul></details></li>
+<li class="module-group"><details><summary><i class="bi bi-gear" aria-hidden="true"></i><span>Configuración</span></summary><ul class="nav flex-column module-children"><li class="nav-item" th:if="${session.misPermisos != null and session.misPermisos.![opcion.nombre].contains('Gestión Slider y Logo')}"><a class="nav-link py-2" th:href="@{/configuracion/gestion}">
+                        <i class="bi bi-images me-2"></i> Imagen del negocio</a></li></ul></details></li>
+</ul>
+            </div>
+            
+            <div class="sidebar-footer"><a href="/inicio"><span><i class="bi bi-globe2 me-2" aria-hidden="true"></i>Ver sitio web</span><span aria-hidden="true">↗</span></a></div>
+            <script src="/js/submodulos.js?v=2" defer></script>
+<script src="/js/admin-design.js?v=1" defer></script>
+        </nav>
+
+        <main class="module-content flex-grow-1 p-4 app-main" th:with="
+                tituloModulo='Inicio',grupoModulo='TU ESPACIO DE TRABAJO',descripcionModulo='Una vista clara de tu negocio y de lo que puedes hacer hoy.',iconoModulo='bi-grid-1x2',
+                permisos=${session.misPermisos ?: {}},
+                admin=${session.usuarioLogeado != null and session.usuarioLogeado.perfil != null and #strings.equalsIgnoreCase(session.usuarioLogeado.perfil.nombre, 'administrador')},
+                esSucursal=${session.usuarioLogeado != null and session.usuarioLogeado.cuentaSucursal == true},
+                verProductos=${admin or !#lists.isEmpty(permisos.?[opcion != null and (opcion.nombre == 'Gestión de Productos' or opcion.nombre == 'GestiÃ³n de Productos') and puedeVer])},
+                verUsuarios=${admin or !#lists.isEmpty(permisos.?[opcion != null and opcion.nombre == 'Gestión de Usuarios' and puedeVer])},
+                verPedidos=${admin or !#lists.isEmpty(permisos.?[opcion != null and opcion.nombre == 'Pedidos' and puedeVer])},
+                verVenta=${admin or !#lists.isEmpty(permisos.?[opcion != null and opcion.nombre == 'Nueva Venta' and puedeVer])},
+                verComprobantes=${admin or !#lists.isEmpty(permisos.?[opcion != null and opcion.nombre == 'Historial de Ventas' and puedeVer])},
+                verClientes=${admin or !#lists.isEmpty(permisos.?[opcion != null and opcion.nombre == 'Gestión de Clientes' and puedeVer])},
+                verProveedores=${admin or !#lists.isEmpty(permisos.?[opcion != null and opcion.nombre == 'Gestion de Proveedores' and puedeVer])},
+                verMarca=${admin or !#lists.isEmpty(permisos.?[opcion != null and opcion.nombre == 'Gestión Slider y Logo' and puedeVer])}">
+            
+            <div class="module-page-header d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom w-100" th:fragment="userheader">
+                <div>
+                    <button type="button" class="module-menu-toggle btn btn-outline-success btn-sm mb-2" aria-controls="appNavigation" aria-expanded="false">Menú de módulos</button><span class="module-eyebrow" th:if="${grupoModulo}" th:text="${grupoModulo}"></span><h2 class="fw-bold m-0 text-dark"><i th:if="${iconoModulo}" th:class="${'bi ' + iconoModulo + ' me-2'}" aria-hidden="true"></i><span th:text="${tituloModulo ?: 'Panel de Control'}">Panel de Control</span></h2>
+                    <p class="text-muted m-0 small" th:text="${descripcionModulo ?: 'Bienvenido al sistema de gestión de Natural Time'}">Bienvenido al sistema de gestión de Natural Time</p>
+                </div>
+                
+                <div class="d-flex align-items-center gap-3">
+                    <div class="text-end d-none d-sm-block">
+                        <h6 class="mb-0 fw-bold text-dark text-09"
+                            th:text="${session.usuarioLogeado != null ? session.usuarioLogeado.nombre : 'Usuario Invitado'}">Usuario</h6>
+                        <span class="text-muted text-uppercase fw-bold text-065-wide"
+                              th:text="${session.usuarioLogeado != null and session.usuarioLogeado.perfil != null ? session.usuarioLogeado.perfil.nombre : 'Sin Rol'}">Rol</span>
+                    </div>
+                    <!-- Círculo con foto -->
+                    <div class="avatar-40" th:if="${session.usuarioLogeado != null and session.usuarioLogeado.foto != null}" 
+                       >
+                        <img class="avatar-cover-white" th:src="@{/imagenes/usuarios/ID_{id}/{foto}(id=${session.usuarioLogeado.id}, foto=${session.usuarioLogeado.foto})}" 
+                            alt="Foto de perfil" 
+                           >
+                    </div>
+
+                    <!-- Círculo con inicial (si no tiene foto) -->
+                    <div th:if="${session.usuarioLogeado == null or session.usuarioLogeado.foto == null}" 
+                        class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm avatar-40 text-115 border border-2 border-white" 
+                       
+                        th:text="${session.usuarioLogeado != null} ? ${#strings.substring(session.usuarioLogeado.nombre, 0, 1).toUpperCase()} : 'U'">
+                        U
+                    </div>
+                    <a th:href="@{/logout}" class="btn btn-outline-danger btn-sm rounded-0 fw-bold px-3 py-1.5 text-075-wide"
+                      
+                       data-confirm="¿Seguro que desea cerrar sesión?">
+                        <i class="bi bi-box-arrow-left me-1"></i> SALIR
+                    </a>
+                </div>
+            </div>
+
+            <section class="home-welcome" aria-labelledby="homeWelcomeTitle">
+                <div class="home-welcome__copy">
+                    <div class="home-welcome__topline"><span class="home-eyebrow">TODO EMPIEZA AQUÍ</span><span class="home-date"><i class="bi bi-calendar3" aria-hidden="true"></i><time th:text="${#temporals.format(#temporals.createToday(), 'dd/MM/yyyy')}"></time></span></div>
+                    <h1 id="homeWelcomeTitle">Hola, <span th:text="${session.usuarioLogeado.nombre}">bienvenido</span><span class="home-welcome__period">.</span></h1>
+                    <p>Tu negocio, en orden. Revisa tus pendientes y encuentra lo que necesitas para continuar tu jornada.</p>
+                    <a class="home-text-link" href="/inicio" target="_blank" rel="noopener">Ver sitio web <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="home-start" th:if="${verVenta}"><span class="home-start__icon"><i class="bi bi-bag-plus" aria-hidden="true"></i></span><span class="home-start__eyebrow">TU PRÓXIMA OPERACIÓN</span><h2>Todo listo para<br>tu siguiente venta.</h2><a href="/ventas/nueva" class="home-start__button">Registrar una venta <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+                <div class="home-start" th:unless="${verVenta}"><span class="home-start__icon"><i class="bi bi-grid" aria-hidden="true"></i></span><span class="home-start__eyebrow">TU ESPACIO DE TRABAJO</span><h2>Cada tarea,<br>en su lugar.</h2><p>Encuentra las áreas disponibles para tu cuenta en el menú de módulos.</p></div>
+            </section>
+
+            <section class="home-overview" th:if="${verProductos or verPedidos or verUsuarios}" aria-labelledby="overviewTitle">
+                <div class="home-section-heading"><div><span class="home-eyebrow">DE UN VISTAZO</span><h2 id="overviewTitle">El resumen de tu negocio</h2></div><span class="home-section-note">Datos actuales del sistema</span></div>
+                <div class="home-metrics">
+                    <a class="home-metric" href="/productos/listar" th:if="${verProductos}"><div class="home-metric__top"><span class="home-metric__icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span><i class="bi bi-arrow-up-right home-metric__arrow" aria-hidden="true"></i></div><strong th:text="${totalProductos ?: 0}">0</strong><span class="home-metric__label">Productos registrados</span><span class="home-metric__foot">Explorar tus productos <i class="bi bi-arrow-right" aria-hidden="true"></i></span></a>
+                    <a class="home-metric home-metric--orders" href="/pedidos" th:if="${verPedidos}"><div class="home-metric__top"><span class="home-metric__icon"><i class="bi bi-bag-check" aria-hidden="true"></i></span><i class="bi bi-arrow-up-right home-metric__arrow" aria-hidden="true"></i></div><strong th:text="${pedidosPendientes ?: 0}">0</strong><span class="home-metric__label">Pedidos pendientes</span><span class="home-metric__foot" th:if="${pedidosPendientes != null and pedidosPendientes > 0}">Hay pedidos por atender <i class="bi bi-arrow-right" aria-hidden="true"></i></span><span class="home-metric__foot" th:unless="${pedidosPendientes != null and pedidosPendientes > 0}">Sin pedidos pendientes <i class="bi bi-check2" aria-hidden="true"></i></span></a>
+                    <a class="home-metric" href="/usuarios/listar" th:if="${verUsuarios}"><div class="home-metric__top"><span class="home-metric__icon"><i class="bi bi-people" aria-hidden="true"></i></span><i class="bi bi-arrow-up-right home-metric__arrow" aria-hidden="true"></i></div><strong th:text="${totalUsuarios ?: 0}">0</strong><span class="home-metric__label">Usuarios registrados</span><span class="home-metric__foot">Administrar cuentas <i class="bi bi-arrow-right" aria-hidden="true"></i></span></a>
+                </div>
+            </section>
+
+            <section class="home-pending" th:if="${verPedidos and pedidosPendientes != null and pedidosPendientes > 0}" aria-label="Pedidos por atender"><span class="home-pending__icon"><i class="bi bi-bell" aria-hidden="true"></i></span><div><strong>Tienes pedidos esperando atención</strong><p><span th:text="${pedidosPendientes}">0</span> pedido(s) pendiente(s). Revisa sus detalles para continuar con la atención.</p></div><a href="/pedidos">Revisar pedidos <i class="bi bi-arrow-right" aria-hidden="true"></i></a></section>
+
+            <div class="home-lower-layout">
+                <section class="home-workspace" aria-labelledby="workspaceTitle">
+                    <div class="home-section-heading"><div><span class="home-eyebrow">TUS HERRAMIENTAS</span><h2 id="workspaceTitle">Tu trabajo, a un clic</h2><p>Accede directamente a las tareas de cada día.</p></div></div>
+                    <div class="home-shortcuts">
+                        <a class="home-shortcut" href="/ventas/nueva" th:if="${verVenta}"><span class="home-shortcut__icon"><i class="bi bi-receipt" aria-hidden="true"></i></span><span><strong>Nueva venta</strong><small>Registra una operación</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                        <a class="home-shortcut" href="/productos/listar" th:if="${verProductos}"><span class="home-shortcut__icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span><span><strong>Productos</strong><small>Consulta tu catálogo interno</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                        <a class="home-shortcut" href="/clientes/listar" th:if="${verClientes}"><span class="home-shortcut__icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span><span><strong>Clientes</strong><small>Organiza tus contactos</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                        <a class="home-shortcut" href="/ventas/listar" th:if="${verComprobantes}"><span class="home-shortcut__icon"><i class="bi bi-files" aria-hidden="true"></i></span><span><strong>Comprobantes</strong><small>Revisa las ventas registradas</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                        <a class="home-shortcut" href="/proveedores" th:if="${verProveedores}"><span class="home-shortcut__icon"><i class="bi bi-truck" aria-hidden="true"></i></span><span><strong>Proveedores</strong><small>Consulta tus proveedores</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                        <a class="home-shortcut" href="/usuarios/listar" th:if="${verUsuarios}"><span class="home-shortcut__icon"><i class="bi bi-person-gear" aria-hidden="true"></i></span><span><strong>Usuarios</strong><small>Gestiona las cuentas del equipo</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                    </div>
+                    <p class="home-empty-access" th:if="${!verVenta and !verProductos and !verClientes and !verComprobantes and !verProveedores and !verUsuarios}"><i class="bi bi-compass" aria-hidden="true"></i> Usa el menú de módulos para consultar las áreas disponibles para tu cuenta.</p>
+                </section>
+                <aside class="home-side-panels" aria-label="Reportes y sitio web">
+                    <section class="home-report-panel"><span class="home-eyebrow">UNA MIRADA A TUS RESULTADOS</span><span class="home-report-panel__icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span><h2>Mira cómo va<br>tu negocio.</h2><p>Consulta tus operaciones y encuentra la información que necesitas para decidir.</p><a th:href="${esSucursal ? '/ventas/reportes-tienda' : '/reportes-spring'}">Ver reportes <i class="bi bi-arrow-right" aria-hidden="true"></i></a></section>
+                    <section class="home-site-panel" th:if="${verMarca}"><span class="home-site-panel__icon"><i class="bi bi-palette" aria-hidden="true"></i></span><div><h3>Tu marca también cuenta.</h3><p>Personaliza el logo, los colores y el contenido de tu sitio web.</p><a href="/configuracion/gestion">Imagen del negocio <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div></section>
+                </aside>
+            </div>
+            <footer class="home-footer"><span><i class="bi bi-flower2" aria-hidden="true"></i><span th:text="${logoConfig.nombreEmpresa ?: 'Natural Time'}">Natural Time</span></span><p>Tu negocio, en un solo lugar.</p></footer>
+        </main>
+    </div>
+    
+    <script async src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script th:src="@{/js/index.js}"></script>
+<script th:src="@{/js/html-actions.js}"></script>
+</body>
+</html>
+
+

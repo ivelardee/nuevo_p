@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');const vm=require('node:vm');
+const elements=new Map();
+const element=id=>{if(!elements.has(id))elements.set(id,{value:'',events:{},addEventListener(name,fn){this.events[name]=fn;}});return elements.get(id);};
+const document={getElementById:element,addEventListener(){},activeElement:null};
+vm.runInNewContext(fs.readFileSync('src/main/resources/static/js/productos.js','utf8'),{document,bootstrap:{Modal:class{}}});
+const precio=element('editOfertaPrecio');precio.value='32';precio.matches=selector=>selector==='input[type="number"]';
+precio.blur=()=>{document.activeElement=null;};document.activeElement=precio;
+element('modalProducto').events.wheel({target:precio});
+assert.equal(document.activeElement,null);assert.equal(precio.value,'32');
+console.log('OK: desplazar la rueda sobre el precio no modifica el importe.');

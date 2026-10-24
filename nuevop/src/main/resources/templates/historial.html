@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Historial Detallado - Natural Time</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <link th:href="@{/css/dashboard.css}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/module-content.css?v=3" rel="stylesheet">
+<link href="/css/admin-design.css?v=2" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="module-page bg-light" th:data-flash-error="${error}">
+    <div class="d-flex app-min-vh">
+        <div th:replace="~{index :: navbar}"></div>
+
+        <main class="module-content flex-grow-1 p-4 app-main">
+            <th:block th:with="tituloModulo='Historial de ventas',grupoModulo='Reportes',descripcionModulo='Consulta los montos facturados por fecha y vendedor.',iconoModulo='bi-clock-history'"><div th:replace="~{index :: userheader}"></div></th:block>
+
+            <div class="mb-4">
+                <h3 class="fw-bold m-0 text-success"><i class="bi bi-bar-chart-line-fill me-2"></i>Ventas por Vendedor (Consolidado)</h3>
+                <p class="text-muted small">Resumen acumulado de montos facturados por día de cada vendedor.</p>
+            </div>
+
+            <div class="card card-custom border-0 shadow-sm mb-5">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 table-hover">
+                        <thead class="table-light text-uppercase fs-7 tracking-wider">
+                            <tr>
+                                <th class="ps-4 py-3 text-start table-col-25">Fecha</th>
+                                <th class="py-3 text-start table-col-45">Vendedor</th>
+                                <th class="py-3 text-end pe-4 table-col-30">Total Facturado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="fila : ${reporte}" class="border-bottom text-09">
+                                <td class="ps-4 fw-bold text-secondary" th:text="${fila[0]}">01/01/2026</td>
+                                
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light text-dark rounded-circle d-flex align-items-center justify-content-center fw-bold me-2 avatar-28">
+                                            <i class="bi bi-person"></i>
+                                        </div>
+                                        <span class="text-dark fw-semibold text-uppercase" th:text="${fila[1] != null ? fila[1] : 'SISTEMA'}">Vendedor</span>
+                                    </div>
+                                </td>
+                                
+                                <td class="text-end fw-bold text-success pe-4 font-monospace" 
+                                    th:text="${fila[2] != null} ? 'S/ ' + ${#numbers.formatDecimal(fila[2], 1, 2)} : 'S/ 0.00'">
+                                    S/ 0.00
+                                </td>
+                            </tr>
+                            
+                            <tr th:if="${#lists.isEmpty(reporte)}">
+                                <td colspan="3" class="text-center text-muted py-5">
+                                    <i class="bi bi-graph-down display-4 d-block mb-2 text-secondary"></i> No hay datos de ventas registrados todavía.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="fw-bold m-0 text-dark"><i class="bi bi-receipt-cutoff me-2"></i>Historial Detallado de Ventas</h3>
+                <p class="text-muted small">Desglose completo artículo por artículo de todo lo vendido en el sistema.</p>
+            </div>
+
+            <!-- Panel de Filtros -->
+            <div class="card card-custom border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold mb-3"><i class="bi bi-funnel me-2"></i>Filtrar Resultados</h5>
+                    <form method="GET" action="/ventas/historial" class="row g-3">
+                        <!-- Filtro por Fecha -->
+                        <div class="col-md-3">
+                            <label for="fecha" class="form-label fw-bold text-dark">Fecha</label>
+                            <input type="date" class="form-control" id="fecha" name="fecha" th:value="${fechaFiltro}">
+                        </div>
+
+                        <!-- Filtro por Vendedor (solo para ADMIN) -->
+                        <div class="col-md-3" th:if="${esAdmin}">
+                            <label for="usuarioId" class="form-label fw-bold text-dark">Vendedor</label>
+                            <select class="form-select" id="usuarioId" name="usuarioId">
+                                <option value="">Todos</option>
+                                <option th:each="usuario : ${vendedores}" th:value="${usuario.id}" th:text="${usuario.nombre}" th:selected="${usuarioIdFiltro == usuario.id}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Filtro por Tipo de Comprobante -->
+                        <div class="col-md-3">
+                            <label for="tipoComprobante" class="form-label fw-bold text-dark">Comprobante</label>
+                            <select class="form-select" id="tipoComprobante" name="tipoComprobante">
+                                <option value="">Todos</option>
+                                <option value="NOTA DE VENTA" th:selected="${tipoComprobanteFiltro == 'NOTA DE VENTA'}">Nota de venta</option>
+                            </select>
+                        </div>
+
+                        <!-- Filtro por Producto -->
+                        <div class="col-md-3">
+                            <label for="productoId" class="form-label fw-bold text-dark">Producto</label>
+                            <select class="form-select" id="productoId" name="productoId">
+                                <option value="">Todos</option>
+                                <option th:each="producto : ${productos}" th:value="${producto.id}" th:text="${producto.nombre}" th:selected="${productoIdFiltro == producto.id}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Botones de Acción -->
+                        <div class="col-12 pt-2">
+                            <button type="submit" class="btn btn-success me-2"><i class="bi bi-search me-1"></i>Filtrar</button>
+                            <a href="/ventas/historial" class="btn btn-secondary"><i class="bi bi-arrow-clockwise me-1"></i>Limpiar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card card-custom border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 table-hover">
+                        <thead class="table-dark text-uppercase fs-7 tracking-wider">
+                            <tr>
+                                <th class="ps-4 py-3">Fecha</th>
+                                <th class="py-3">Hora</th>
+                                <th class="py-3">Vendedor</th>
+                                <th class="py-3">Comprobante</th>
+                                <th class="py-3">Cliente</th>
+                                <th class="py-3">Producto</th>
+                                <th class="py-3 text-center">Cant.</th>
+                                <th class="py-3 text-end">P. Unit.</th>
+                                <th class="py-3 text-end pe-4">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="filaDet : ${historialDetallado}" class="border-bottom text-085">
+                                <td class="ps-4 fw-bold text-secondary" th:text="${filaDet[0]}">01/01/2026</td>
+                                <td class="text-muted" th:text="${filaDet[1]}">00:00:00</td>
+                                <td class="fw-semibold text-uppercase text-dark" th:text="${filaDet[2] != null ? filaDet[2] : 'SISTEMA'}">Vendedor</td>
+                                <td>
+                                    <span class="badge rounded-pill bg-light text-dark border" th:text="${filaDet[3]}">NOTA DE VENTA</span>
+                                </td>
+                                <td>
+                                    <div class="small">
+                                        <div class="fw-bold text-dark" th:text="${filaDet[5] != null && !#strings.isEmpty(filaDet[5]) ? filaDet[5] : 'Público General'}">Cliente</div>
+                                        <div class="text-muted" th:text="${filaDet[4] != null && !#strings.isEmpty(filaDet[4]) ? 'Doc: ' + filaDet[4] : '-'}">Doc</div>
+                                    </div>
+                                </td>
+                                <td class="fw-semibold text-dark" th:text="${filaDet[6]}">Producto</td>
+                                <td class="text-center fw-bold" th:text="${filaDet[7]}">1</td>
+                                <td class="text-end text-muted" th:text="${filaDet[8] != null} ? 'S/ ' + ${#numbers.formatDecimal(filaDet[8], 1, 2)} : 'S/ 0.00'">S/ 0.00</td>
+                                <td class="text-end fw-bold text-success pe-4" th:text="${filaDet[9] != null} ? 'S/ ' + ${#numbers.formatDecimal(filaDet[9], 1, 2)} : 'S/ 0.00'">S/ 0.00</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(historialDetallado)}">
+                                <td colspan="9" class="text-center text-muted py-5">
+                                    <i class="bi bi-receipt display-4 d-block mb-2 text-secondary"></i> No hay transacciones detalladas registradas en el historial.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/flash-messages.js}"></script>
+</body>
+</html>

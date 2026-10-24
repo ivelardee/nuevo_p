@@ -1,0 +1,45 @@
+:root { --shop-primary:#087a42; --shop-accent:#0ea5a3; --shop-ink:#17231c; --shop-soft:#eef8f2; }
+body { background:#f6f8f6; color:var(--shop-ink); font-family:'Segoe UI',system-ui,sans-serif; }
+.orders-shell { max-width:1120px; margin:0 auto; padding:28px 16px 48px; }
+.orders-header { display:flex; justify-content:space-between; gap:16px; align-items:center; margin-bottom:22px; }
+.orders-title { display:flex; gap:14px; align-items:center; }
+.orders-title__icon { width:52px; height:52px; display:grid; place-items:center; background:var(--shop-primary); color:#fff; font-size:24px; }
+.orders-title h1 { font-size:28px; margin:0; font-weight:850; }
+.orders-title p { margin:2px 0 0; color:#647067; }
+.orders-actions { display:flex; gap:10px; flex-wrap:wrap; }
+.orders-actions .btn { border-radius:0; font-weight:750; }
+.order-card { border:0; border-radius:0; box-shadow:0 14px 36px rgba(18,40,26,.08); overflow:hidden; }
+.order-card + .order-card { margin-top:18px; }
+.order-card__top { display:flex; justify-content:space-between; gap:12px; padding:18px 20px; background:#fff; border-bottom:1px solid #e6ece8; }
+.order-number { font-size:18px; font-weight:850; }
+.order-meta { color:#69746d; font-size:13px; }
+.order-status { padding:7px 11px; font-weight:850; font-size:12px; letter-spacing:.3px; align-self:flex-start; }
+.status-pendiente { background:#fff4d6; color:#946200; }
+.status-listo { background:#ddf7ff; color:#03657a; }
+.status-entregado { background:#daf6e5; color:#087a42; }
+.status-cancelado { background:#eceff3; color:#5b6470; }
+.order-card__body { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:22px; padding:20px; background:#fff; }
+.tracking { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px; }
+.track-step { position:relative; padding:12px; background:#f4f6f4; border:1px solid #e1e8e3; min-height:76px; }
+.track-step strong { display:block; font-size:13px; }
+.track-step span { font-size:12px; color:#6a756e; }
+.track-step.is-active { border-color:var(--shop-primary); background:var(--shop-soft); }
+.track-step.is-active i { color:var(--shop-primary); }
+.items-table { width:100%; }
+.items-table td { padding:10px 0; border-bottom:1px solid #edf1ee; }
+.items-table tr:last-child td { border-bottom:0; }
+.item-name { font-weight:750; }
+.item-qty { color:#68736d; font-size:13px; }
+.order-side { background:#f8fbf8; border:1px solid #e5ece7; padding:16px; }
+.side-row { display:flex; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.side-row span { color:#6a756e; }
+.side-total { border-top:1px solid #dce7df; padding-top:12px; margin-top:12px; font-size:20px; font-weight:900; color:var(--shop-primary); }
+.order-buttons { display:grid; gap:8px; margin-top:14px; }
+.order-buttons .btn { border-radius:0; font-weight:800; }
+.empty-orders { background:#fff; border:1px solid #e5ece7; padding:44px; text-align:center; box-shadow:0 14px 36px rgba(18,40,26,.08); }
+.empty-orders i { font-size:48px; color:var(--shop-primary); }
+@media (max-width: 820px) {
+    .orders-header, .order-card__top { flex-direction:column; align-items:flex-start; }
+    .order-card__body { grid-template-columns:1fr; }
+    .tracking { grid-template-columns:1fr 1fr; }
+}

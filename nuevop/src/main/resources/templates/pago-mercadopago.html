@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Finalizar compra | Natural Time</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/pago-mercadopago.css?v=3">
+    <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="payment-page" th:data-pedido-id="${pedidoId}" th:data-csrf="${mpCsrf}" th:data-payment-primary="${logoConfig != null ? logoConfig.colorPrimario : '#295e42'}">
+<header class="payment-header">
+    <a href="/catalogo" class="payment-brand" aria-label="Volver al catálogo">
+        <img th:if="${logoConfig != null and logoDisponible == true}" th:src="${logoConfig.rutaLogo}" alt="">
+        <span class="brand-mark" th:unless="${logoConfig != null and logoDisponible == true}"><i class="bi bi-flower2" aria-hidden="true"></i></span>
+        <span th:text="${logoConfig != null and !#strings.isEmpty(logoConfig.nombreEmpresa) ? logoConfig.nombreEmpresa : 'Natural Time'}">Natural Time</span>
+    </a>
+    <span class="header-security"><i class="bi bi-shield-check" aria-hidden="true"></i> Compra segura</span>
+</header>
+<main class="payment-shell">
+    <a class="payment-back" th:href="${pedidoId != null ? '/mis-pedidos' : '/catalogo'}"><i class="bi bi-arrow-left" aria-hidden="true"></i> <span th:text="${pedidoId != null ? 'Volver a mis pedidos' : 'Seguir comprando'}">Seguir comprando</span></a>
+    <div class="payment-heading"><span class="eyebrow">UN PASO MÁS PARA TU BIENESTAR</span><h1>Finaliza tu compra</h1><p>Todo listo para acompañarte a sentirte mejor.</p></div>
+    <div class="payment-grid">
+        <section class="payment-form" aria-labelledby="paymentTitle">
+            <ol class="payment-steps" aria-label="Progreso de compra">
+                <li id="deliveryStep" th:class="${pedidoId != null ? 'complete' : 'active'}"><span>1</span> Entrega</li>
+                <li id="paymentStep" th:class="${pedidoId != null ? 'active' : ''}"><span>2</span> Pago</li>
+                <li id="confirmationStep"><span>3</span> Confirmación</li>
+            </ol>
+            <div class="form-heading"><span class="section-icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span><div><span class="eyebrow">MERCADO PAGO</span><h2 id="paymentTitle">Completa tu pedido</h2></div></div>
+            <p id="status" role="status" aria-live="polite" th:text="${pedidoId != null ? 'Preparando tu pago…' : (mercadopagoDisponible == true ? 'Primero, cuéntanos cómo quieres recibir tu pedido.' : 'La pasarela no está disponible en este momento. Intenta más tarde.')}">Preparando tu pago…</p>
+            <p id="error" role="alert" hidden></p>
+            <form id="deliveryForm" th:if="${pedidoId == null and mercadopagoDisponible == true}">
+                <input type="hidden" name="metodoPago" value="MERCADOPAGO">
+                <label for="deliveryType">¿Cómo quieres recibir tu pedido?</label>
+                <select id="deliveryType" name="tipoEntrega"><option value="DELIVERY">Envío a domicilio</option><option value="RECOJO">Recojo en tienda</option></select>
+                <label id="addressLabel" for="deliveryAddress">Dirección de entrega<input id="deliveryAddress" name="direccionEntrega" required maxlength="250" autocomplete="street-address" placeholder="Calle, número, distrito y referencia"></label>
+                <label for="orderNote">Una indicación adicional <span class="optional">(opcional)</span></label><textarea id="orderNote" name="nota" maxlength="500" rows="2" placeholder="Escribe una referencia o indicación para tu pedido"></textarea>
+                <button id="continuePayment" class="primary main-action" type="submit">Continuar al pago <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            </form>
+            <div id="paymentControls" hidden>
+                <div class="tabs" role="group" aria-label="Medio de pago">
+                    <button type="button" id="cardTab" aria-pressed="true"><i class="bi bi-credit-card" aria-hidden="true"></i><span>Tarjeta<small>Crédito o débito</small></span><span class="tab-dot"></span></button>
+                    <button type="button" id="yapeTab" aria-pressed="false"><i class="bi bi-phone" aria-hidden="true"></i><span>Yape<small>Desde tu celular</small></span><span class="tab-dot"></span></button>
+                </div>
+                <div id="cardPanel"><p class="hint">Ingresa los datos de tu tarjeta para confirmar el pago.</p><div id="cardPaymentBrick_container"></div></div>
+                <form id="yapeForm" hidden>
+                    <p class="yape-instruction"><i class="bi bi-phone" aria-hidden="true"></i> Usa el código de aprobación que aparece en tu aplicación Yape.</p>
+                    <label for="email">Correo del comprador</label><input type="email" id="email" required maxlength="150" placeholder="tu@correo.com" autocomplete="email">
+                    <div class="field-row"><div><label for="phone">Celular</label><input id="phone" required pattern="[0-9]{9}" maxlength="9" inputmode="numeric" autocomplete="tel-national" placeholder="Número de 9 dígitos"></div><div><label for="otp">Código de aprobación</label><input id="otp" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="6 dígitos" autocomplete="off"></div></div>
+                    <button class="primary main-action" id="payYape" type="submit"><i class="bi bi-lock" aria-hidden="true"></i> Pagar con Yape</button>
+                </form>
+            </div>
+            <a id="finishOrder" class="primary main-action" href="/mis-pedidos" hidden>Ver mi pedido <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <div class="actions"><button id="refresh" type="button" th:hidden="${pedidoId == null}"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Consultar estado</button><button id="retry" class="primary" type="button" hidden>Intentar nuevamente</button></div>
+            <div class="form-trust"><i class="bi bi-shield-lock" aria-hidden="true"></i><p>Tu pago es procesado por Mercado Pago.<small>Puedes retomarlo en cualquier momento desde Mis pedidos.</small></p></div>
+        </section>
+        <aside class="payment-summary" aria-labelledby="summaryTitle">
+            <div class="summary-header"><div><span class="eyebrow">ELEGIDO PARA TI</span><h2 id="summaryTitle">Tu pedido</h2></div><span class="summary-count" th:text="${carritoCantidad != null ? carritoCantidad + ' uds.' : 'Resumen'}">Resumen</span></div>
+            <span id="orderLabel" class="order-reference" th:text="${pedidoId != null ? 'Pedido #' + pedidoId : 'Revisa tu selección antes de pagar'}">Resumen de tu compra</span>
+            <div class="summary-products" th:if="${carrito != null}">
+                <article class="summary-product" th:each="item : ${carrito}">
+                    <div class="product-image"><img th:src="${item.imagen}" th:alt="${item.nombre}" loading="lazy"><span th:text="${item.cantidad}">1</span></div>
+                    <div class="product-copy"><h3 th:text="${item.nombre}">Producto</h3><p th:text="|${item.cantidad} × S/ ${#numbers.formatDecimal(item.precio, 1, 2)}|">Cantidad y precio</p><small class="hint" th:if="${item.subtotal < item.precio * item.cantidad}">Oferta por cantidad aplicada</small></div>
+                    <strong th:text="|S/ ${#numbers.formatDecimal(item.subtotal, 1, 2)}|">S/ 0.00</strong>
+                </article>
+            </div>
+            <div class="summary-delivery"><span class="section-icon"><i class="bi bi-truck" aria-hidden="true"></i></span><div><strong id="summaryDelivery" th:text="${tipoEntrega == 'RECOJO' ? 'Recojo en tienda' : 'Envío a domicilio'}">Envío a domicilio</strong><p id="summaryAddress" th:text="${direccionEntrega != null and !#strings.isEmpty(direccionEntrega) ? direccionEntrega : (tipoEntrega == 'RECOJO' ? 'Retira tu pedido cuando esté listo.' : 'Confirma tu dirección para continuar.')}">Confirma tu dirección para continuar.</p></div></div>
+            <div class="summary-total"><div><span>Total a pagar</span><small>Soles peruanos · PEN</small></div><strong id="amount" th:text="${total != null ? 'S/ ' + #numbers.formatDecimal(total, 1, 2) : 'S/ —'}">S/ —</strong></div>
+            <p class="summary-note"><i class="bi bi-bag-check" aria-hidden="true"></i> Al confirmar tu pago, comenzaremos a preparar tu pedido.</p>
+            <a class="summary-help" href="/mis-pedidos"><i class="bi bi-box-seam" aria-hidden="true"></i> Consulta el estado en Mis pedidos <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </aside>
+    </div>
+    <footer class="payment-footer"><i class="bi bi-flower2" aria-hidden="true"></i> Bienestar natural, de nuestra tienda a tus manos.</footer>
+</main>
+<script src="https://sdk.mercadopago.com/js/v2"></script><script src="/js/pago-mercadopago.js?v=3"></script>
+</body></html>

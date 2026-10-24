@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="contenidoPublico" class="public-editor">
+    <div class="public-editor-intro"><div><span class="config-eyebrow">CONTENIDO DE TU SITIO</span><h4>Tu página, con tus propias palabras.</h4><p>Personaliza cada sección de la portada. Abre un grupo, edita sus textos y guarda los cambios.</p></div><a href="/inicio" target="_blank" rel="noopener" class="btn btn-outline-success">Ver sitio web <i class="bi bi-arrow-up-right ms-1"></i></a></div>
+    <section class="config-panel public-editor__texts">
+        <div class="config-panel__header"><div><h5>Textos de la página pública</h5><p>Menú, títulos, botones, beneficios, tarjetas de bienestar y mensajes de videos.</p></div><i class="bi bi-fonts"></i></div>
+        <form method="post" th:action="@{/configuracion/inicio/textos}" id="publicTextForm" th:if="${permisoConfigEditar}">
+            <input type="hidden" name="token" th:value="${session.inicioToken}">
+            <details class="public-text-group" th:each="grupo, estado : ${gruposTextosInicio}" th:open="${estado.first}">
+                <summary><span class="public-text-group__number" th:text="${estado.index + 1}"></span><span><b th:text="${grupo.titulo}"></b><small th:text="${grupo.descripcion}"></small></span><i class="bi bi-chevron-down"></i></summary>
+                <div class="public-text-fields"><div class="public-text-field" th:each="campo : ${grupo.campos}" th:classappend="${campo.multilinea ? ' public-text-field--wide' : ''}">
+                    <label class="form-label" th:for="${'texto-' + campo.clave}" th:text="${campo.etiqueta}"></label>
+                    <textarea th:if="${campo.multilinea}" class="form-control" rows="3" th:id="${'texto-' + campo.clave}" th:name="${'texto.' + campo.clave}" th:maxlength="${campo.maximo}" th:text="${contenido.textos[campo.clave]}"></textarea>
+                    <input th:unless="${campo.multilinea}" class="form-control" th:type="${campo.tipo}" th:id="${'texto-' + campo.clave}" th:name="${'texto.' + campo.clave}" th:maxlength="${campo.maximo}" th:required="${#strings.startsWith(campo.clave, 'nav')}" th:value="${contenido.textos[campo.clave]}">
+                </div></div>
+            </details>
+            <div class="public-text-save"><span><i class="bi bi-check2-circle me-1"></i> Se guardan todos los grupos de texto.</span><button type="submit" class="btn btn-success"><i class="bi bi-save me-2"></i>Guardar textos de la página</button></div>
+        </form>
+        <p th:unless="${permisoConfigEditar}" class="text-muted small mb-0">Necesitas permiso de edición para modificar los textos.</p>
+    </section>
+    <section class="config-panel public-editor__company">
+        <div class="config-panel__header"><div><span class="config-eyebrow">TU HISTORIA</span><h5>Nuestra empresa</h5><p>El texto principal de la sección Nosotros.</p></div><i class="bi bi-building"></i></div>
+        <form th:if="${permisoConfigEditar}" method="post" action="/configuracion/inicio/empresa"><input type="hidden" name="token" th:value="${session.inicioToken}"><label class="form-label" for="empresa">Presentación de la empresa</label><textarea class="form-control mb-3" id="empresa" name="empresa" rows="6" maxlength="2000" required th:text="${contenido.empresa}"></textarea><small>Hasta 2000 caracteres. Comparte tu historia, propuesta y valores.</small><button class="btn btn-success">Guardar presentación</button></form>
+    </section>
+    <section class="config-panel public-editor__upload">
+        <div class="config-panel__header"><div><span class="config-eyebrow">CONECTA CON TU COMUNIDAD</span><h5>Publicar un video</h5><p>Comparte novedades e ideas en tu página pública.</p></div><i class="bi bi-camera-video"></i></div>
+        <form th:if="${permisoConfigEditar}" method="post" action="/configuracion/inicio/video" enctype="multipart/form-data" id="uploadForm"><input type="hidden" name="token" th:value="${session.inicioToken}"><label class="form-label mt-2" for="titulo">Título</label><input class="form-control mb-3" id="titulo" name="titulo" maxlength="120" required><label class="form-label mt-2" for="descripcion">Descripción o transcripción breve</label><textarea class="form-control mb-3" id="descripcion" name="descripcion" rows="3" maxlength="1000"></textarea><label class="form-label mt-2" for="video">Archivo de video</label><input class="form-control mb-3" id="video" name="video" type="file" accept="video/mp4,video/webm" required aria-describedby="videoHelp"><small id="videoHelp">MP4 o WebM, máximo 30 MB. El video será público al publicarlo.</small><p id="uploadStatus" role="status"></p><button class="btn btn-success" id="uploadButton">Subir y publicar video ↑</button></form>
+    </section>
+    <section class="config-panel public-editor__videos">
+        <div class="config-panel__header"><div><h5>Videos publicados</h5><p>Edita el título y la descripción sin volver a subir el archivo.</p></div><i class="bi bi-collection-play"></i></div>
+        <p th:if="${#lists.isEmpty(contenido.videos)}">Todavía no has publicado videos.</p>
+        <article class="public-video-edit" th:each="video : ${contenido.videos}">
+            <div class="d-flex justify-content-between align-items-center gap-3"><div><h3 th:text="${video.titulo}"></h3><a class="link-success" th:href="@{/media/inicio/{nombre}(nombre=${video.archivo})}" target="_blank" rel="noopener">Ver video ↗</a></div><form th:if="${permisoConfigEditar}" method="post" action="/configuracion/inicio/eliminar" class="delete-video"><input type="hidden" name="token" th:value="${session.inicioToken}"><input type="hidden" name="id" th:value="${video.id}"><button class="btn btn-outline-danger" th:aria-label="${'Eliminar video: ' + video.titulo}">Eliminar</button></form></div>
+            <details th:if="${permisoConfigEditar}" class="public-video-details"><summary>Editar título y descripción</summary><form method="post" action="/configuracion/inicio/editar-video"><input type="hidden" name="token" th:value="${session.inicioToken}"><input type="hidden" name="id" th:value="${video.id}"><label class="form-label" th:for="${'video-titulo-' + video.id}">Título</label><input class="form-control mb-3" name="titulo" th:id="${'video-titulo-' + video.id}" th:value="${video.titulo}" maxlength="120" required><label class="form-label" th:for="${'video-descripcion-' + video.id}">Descripción</label><textarea class="form-control" name="descripcion" th:id="${'video-descripcion-' + video.id}" rows="3" maxlength="1000" th:text="${video.descripcion}"></textarea><button class="btn btn-success">Guardar video</button></form></details>
+        </article>
+    </section>
+    <section class="config-panel public-editor__shared">
+        <details class="public-text-group"><summary><span class="public-text-group__number"><i class="bi bi-shop"></i></span><span><b>Nombre de la empresa, slogan y contacto</b><small>Los datos que aparecen en el encabezado y el pie de página. Se comparten con el catálogo.</small></span><i class="bi bi-chevron-down"></i></summary>
+            <form th:if="${permisoConfigEditar}" method="post" th:action="@{/configuracion/logo/guardar}" class="public-brand-form">
+                <input type="hidden" name="paginaPublica" value="true"><input type="hidden" name="colorPrimario" th:value="${logoConfig.colorPrimario}"><input type="hidden" name="colorSecundario" th:value="${logoConfig.colorSecundario}">
+                <div class="public-text-fields">
+<div class="public-text-field"><label class="form-label" for="publico-nombreEmpresa">Nombre de la empresa</label><input class="form-control" id="publico-nombreEmpresa" type="text" name="nombreEmpresa" th:value="${logoConfig.nombreEmpresa}" maxlength="150"></div>
+<div class="public-text-field"><label class="form-label" for="publico-slogan">Slogan</label><input class="form-control" id="publico-slogan" type="text" name="slogan" th:value="${logoConfig.slogan}" maxlength="255"></div>
+<div class="public-text-field"><label class="form-label" for="publico-telefono">Teléfono</label><input class="form-control" id="publico-telefono" type="text" name="telefono" th:value="${logoConfig.telefono}" maxlength="40"></div>
+<div class="public-text-field"><label class="form-label" for="publico-correo">Correo</label><input class="form-control" id="publico-correo" type="email" name="correo" th:value="${logoConfig.correo}" maxlength="150"></div>
+<div class="public-text-field"><label class="form-label" for="publico-direccion">Dirección</label><input class="form-control" id="publico-direccion" type="text" name="direccion" th:value="${logoConfig.direccion}" maxlength="255"></div>
+<div class="public-text-field"><label class="form-label" for="publico-whatsapp">WhatsApp (con código de país)</label><input class="form-control" id="publico-whatsapp" type="text" name="whatsapp" th:value="${logoConfig.whatsapp}" maxlength="40"></div>
+<div class="public-text-field"><label class="form-label" for="publico-facebook">Facebook</label><input class="form-control" id="publico-facebook" type="url" name="facebook" th:value="${logoConfig.facebook}" maxlength="500"></div>
+<div class="public-text-field"><label class="form-label" for="publico-instagram">Instagram</label><input class="form-control" id="publico-instagram" type="url" name="instagram" th:value="${logoConfig.instagram}" maxlength="500"></div>
+<div class="public-text-field"><label class="form-label" for="publico-tiktok">TikTok</label><input class="form-control" id="publico-tiktok" type="url" name="tiktok" th:value="${logoConfig.tiktok}" maxlength="500"></div>
+<div class="public-text-field"><label class="form-label" for="publico-youtube">YouTube</label><input class="form-control" id="publico-youtube" type="url" name="youtube" th:value="${logoConfig.youtube}" maxlength="500"></div>
+
+                </div><button class="btn btn-success">Guardar nombre y contacto</button>
+            </form>
+        </details>
+    </section>
+    <section class="config-panel public-editor__campaigns">
+        <details class="public-text-group"><summary><span class="public-text-group__number"><i class="bi bi-images"></i></span><span><b>Textos e imágenes de las campañas</b><small>Edita los slides que se muestran en la portada y el catálogo.</small></span><i class="bi bi-chevron-down"></i></summary><div class="public-campaign-editor"><div th:replace="~{configuracion :: editorSlides}"></div></div></details>
+    </section>
+</div>
+</body></html>

@@ -1,0 +1,31 @@
+.orders-admin-header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:22px; }
+.orders-admin-title { display:flex; align-items:center; gap:14px; }
+.orders-admin-title span { width:48px; height:48px; display:grid; place-items:center; background:#0f5132; color:#fff; font-size:22px; }
+.orders-admin-title h4 { margin:0; font-weight:850; }
+.orders-admin-title p { margin:2px 0 0; color:#6c757d; }
+.orders-summary { display:flex; gap:10px; flex-wrap:wrap; }
+.orders-summary .chip { background:#fff; border:1px solid #e4e8ec; padding:10px 14px; font-weight:800; box-shadow:0 8px 22px rgba(25,45,35,.06); }
+.pedido-card { border:0; border-radius:0; box-shadow:0 14px 34px rgba(25,45,35,.08); margin-bottom:18px; overflow:hidden; }
+.pedido-card__head { display:flex; justify-content:space-between; gap:12px; padding:16px 18px; background:#fff; border-bottom:1px solid #edf1ee; }
+.pedido-id { font-size:18px; font-weight:850; }
+.pedido-client { color:#647067; }
+.pedido-status { align-self:flex-start; padding:7px 12px; font-size:12px; font-weight:850; }
+.status-pendiente { background:#fff3cd; color:#8a6300; }
+.status-listo { background:#cff4fc; color:#055160; }
+.status-entregado { background:#d1e7dd; color:#0f5132; }
+.status-cancelado { background:#e9ecef; color:#495057; }
+.pedido-card__body { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:18px; padding:18px; background:#fff; }
+.pedido-products { display:grid; gap:8px; }
+.pedido-product { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid #edf1ee; }
+.pedido-product:last-child { border-bottom:0; }
+.pedido-side { background:#f8fbf8; border:1px solid #e2ebe5; padding:14px; }
+.pedido-side-row { display:flex; justify-content:space-between; gap:12px; margin-bottom:9px; }
+.pedido-side-row span { color:#6c757d; }
+.pedido-total { border-top:1px solid #dce7df; padding-top:12px; margin-top:12px; font-size:20px; font-weight:900; color:#0f5132; }
+.pedido-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+.pedido-actions .btn, .pedido-state .btn, .pedido-state .form-select { border-radius:0; font-weight:750; }
+.pedido-state { display:flex; gap:8px; margin-top:10px; }
+@media (max-width: 900px) {
+    .orders-admin-header, .pedido-card__head { flex-direction:column; align-items:flex-start; }
+    .pedido-card__body { grid-template-columns:1fr; }
+}

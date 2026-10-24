@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Descuentos y Promociones</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/dashboard.css}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/module-content.css?v=2" rel="stylesheet">
+<link href="/css/admin-design.css?v=2" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="module-page module-sales bg-light" th:data-flash-success="${success}" th:data-flash-error="${error}"><div class="d-flex app-min-vh">
+<div th:replace="~{index :: navbar}"></div>
+<main class="module-content flex-grow-1 p-4 app-main-min"><th:block th:with="tituloModulo='Promociones',grupoModulo='Ventas',descripcionModulo='Administra promociones y descuentos para tus ventas.',iconoModulo='bi-tags'"><div th:replace="~{index :: userheader}"></div></th:block>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div><h3 class="fw-bold mb-0"><i class="bi bi-tags me-2"></i>Descuentos y Promociones</h3><small class="text-muted">Administra promociones automaticas y la clave para descuentos manuales.</small></div>
+    <div class="d-flex gap-2"><button th:if="${permisoPromocionEditar}" class="btn btn-outline-dark rounded-0" data-bs-toggle="modal" data-bs-target="#modalClave"><i class="bi bi-key me-1"></i>Cambiar clave</button><button th:if="${permisoPromocionCrear}" class="btn btn-success rounded-0" data-bs-toggle="modal" data-bs-target="#modalPromocion" data-click-action="nuevaPromocion"><i class="bi bi-plus-lg me-1"></i>Nueva promocion</button></div>
+</div>
+<div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead class="table-light"><tr><th>Promocion</th><th>Aplica a</th><th class="text-center">Descuento</th><th>Vigencia</th><th>Estado</th><th class="text-center">Acciones</th></tr></thead>
+<tbody><tr th:each="p:${promociones}">
+<td><strong th:text="${p.nombre}"></strong><small class="d-block text-muted" th:text="${p.periodo}"></small></td>
+<td th:text="${p.alcance == 'PRODUCTO' ? p.producto.nombre : p.categoria.nombre}"></td>
+<td class="text-center fw-bold text-success" th:text="${#numbers.formatDecimal(p.porcentaje,1,2)+'%'}"></td>
+<td><span th:text="${#temporals.format(p.fechaInicio,'dd/MM/yyyy')}"></span> - <span th:text="${#temporals.format(p.fechaFin,'dd/MM/yyyy')}"></span></td>
+<td><span class="badge" th:classappend="${p.activo}?'bg-success':'bg-secondary'" th:text="${p.activo}?'ACTIVA':'INACTIVA'"></span></td>
+<td class="text-center"><button th:if="${permisoPromocionEditar}" class="btn btn-sm btn-outline-secondary rounded-0" data-bs-toggle="modal" data-bs-target="#modalPromocion" th:data-id="${p.id}" th:data-nombre="${p.nombre}" th:data-alcance="${p.alcance}" th:data-producto="${p.producto != null ? p.producto.id : ''}" th:data-categoria="${p.categoria != null ? p.categoria.id : ''}" th:data-porcentaje="${p.porcentaje}" th:data-periodo="${p.periodo}" th:data-inicio="${p.fechaInicio}" th:data-fin="${p.fechaFin}" th:data-activo="${p.activo}" data-click-action="editarPromocion"><i class="bi bi-pencil"></i></button>
+<form th:if="${permisoPromocionEditar}" class="d-inline" th:action="@{/promociones/estado/{id}(id=${p.id})}" method="post"><button class="btn btn-sm btn-outline-warning rounded-0"><i class="bi bi-power"></i></button></form>
+<form th:if="${permisoPromocionEliminar}" class="d-inline" th:action="@{/promociones/eliminar/{id}(id=${p.id})}" method="post"><button class="btn btn-sm btn-outline-danger rounded-0"><i class="bi bi-trash"></i></button></form></td>
+</tr><tr th:if="${#lists.isEmpty(promociones)}"><td colspan="6" class="text-center text-muted py-5">No hay promociones registradas.</td></tr></tbody>
+</table></div></div>
+<section class="mt-4" aria-label="Cupones de convenios"><div class="d-flex justify-content-between align-items-center mb-3"><div><h4 class="fw-bold mb-0"><i class="bi bi-ticket-perforated me-2 text-success"></i>Cupones de convenios</h4><small class="text-muted">Crea códigos para clientes de empresas o instituciones con productos autorizados.</small></div><button class="btn btn-success rounded-0" data-bs-toggle="modal" data-bs-target="#modalCupon"><i class="bi bi-plus-lg me-1"></i>Nuevo cupón</button></div>
+<div class="row g-3"><div class="col-12"><div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Código</th><th>Convenio</th><th>Descuento</th><th>Vigencia</th><th>Usos</th><th>Estado</th><th></th></tr></thead><tbody><tr th:each="c:${cupones}"><td class="fw-bold text-success" th:text="${c.codigo}"></td><td th:text="${c.convenio}"></td><td th:text="${c.porcentaje+'%'}"></td><td th:text="${c.fechaInicio+' - '+c.fechaFin}"></td><td th:text="${c.usosActuales+(c.usosMaximos!=null?'/'+c.usosMaximos:'')}"></td><td><span class="badge" th:classappend="${c.activo}?'bg-success':'bg-secondary'" th:text="${c.activo}?'ACTIVO':'INACTIVO'"></span></td><td><form th:action="@{/promociones/cupones/estado/{id}(id=${c.id})}" method="post"><button class="btn btn-sm btn-outline-warning"><i class="bi bi-power"></i></button></form></td></tr><tr th:if="${#lists.isEmpty(cupones)}"><td colspan="7" class="text-center text-muted py-4">No hay cupones registrados.</td></tr></tbody></table></div></div></div></div></section></main></div>
+
+<div class="modal fade" id="modalPromocion" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content rounded-0"><form th:action="@{/promociones/guardar}" th:object="${formPromocion}" method="post">
+<input type="hidden" id="promoId" th:field="*{id}"><input type="hidden" id="promoActivo" th:field="*{activo}">
+<div class="modal-header bg-dark text-white rounded-0"><h5 id="promoTitulo" class="modal-title">Nueva promocion</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar ventana"></button></div>
+<div class="modal-body"><div class="row g-3">
+<div class="col-md-8"><label class="form-label">Nombre de promocion</label><input id="promoNombre" th:field="*{nombre}" maxlength="120" class="form-control rounded-0" required></div>
+<div class="col-md-4"><label class="form-label">Descuento (%)</label><input id="promoPorcentaje" th:field="*{porcentaje}" type="number" min="0.01" max="99.99" step="0.01" class="form-control rounded-0" required></div>
+<div class="col-md-4"><label class="form-label">Aplicar a</label><select id="promoAlcance" th:field="*{alcance}" class="form-select rounded-0" data-change-action="toggleAlcance" required><option value="PRODUCTO">Producto</option><option value="CATEGORIA">Categoria</option></select></div>
+<div class="col-md-8" id="promoProductoBox"><label class="form-label">Producto</label><select id="promoProducto" name="productoId" class="form-select rounded-0"><option value="">Seleccione...</option><option th:each="p:${productos}" th:value="${p.id}" th:text="${p.nombre}"></option></select></div>
+<div class="col-md-8" id="promoCategoriaBox" data-hidden-initial="true"><label class="form-label">Categoria</label><select id="promoCategoria" name="categoriaId" class="form-select rounded-0"><option value="">Seleccione...</option><option th:each="c:${categorias}" th:if="${c.activo}" th:value="${c.id}" th:text="${c.nombre}"></option></select></div>
+<div class="col-md-4"><label class="form-label">Duracion</label><select id="promoPeriodo" th:field="*{periodo}" class="form-select rounded-0"><option value="DIARIO">Un dia</option><option value="SEMANAL">Una semana</option><option value="PERSONALIZADO">Fechas personalizadas</option></select></div>
+<div class="col-md-4"><label class="form-label">Fecha de inicio</label><input id="promoInicio" th:field="*{fechaInicio}" type="date" class="form-control rounded-0" required></div>
+<div class="col-md-4"><label for="promoFin" class="form-label">Fecha de fin (incluida)</label><input id="promoFin" th:field="*{fechaFin}" type="date" class="form-control rounded-0" required></div>
+</div></div><div class="modal-footer"><button type="button" class="btn btn-secondary rounded-0" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-success rounded-0">Guardar promocion</button></div>
+</form></div></div></div>
+
+<div class="modal fade" id="modalClave" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content rounded-0"><form th:action="@{/promociones/clave}" method="post">
+<div class="modal-header bg-dark text-white rounded-0"><h5 class="modal-title">Clave para descuentos manuales</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar ventana"></button></div>
+<div class="modal-body"><label class="form-label">Nueva clave</label><input name="clave" type="password" minlength="4" maxlength="30" class="form-control rounded-0" required><small class="text-muted">La clave se almacenara cifrada y sera solicitada en caja.</small></div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary rounded-0" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-dark rounded-0">Actualizar clave</button></div></form></div></div></div>
+<div class="modal fade" id="modalCupon" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content rounded-0"><form th:action="@{/promociones/cupones/guardar}" method="post"><div class="modal-header bg-success text-white rounded-0"><h5 class="modal-title"><i class="bi bi-ticket-perforated me-2"></i>Nuevo cupón de convenio</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar ventana"></button></div><div class="modal-body"><div class="row g-3"><div class="col-md-6"><label class="form-label">Código</label><input name="codigo" class="form-control" required></div><div class="col-md-6"><label class="form-label">Convenio</label><input name="convenio" class="form-control" required></div><div class="col-md-4"><label class="form-label">Descuento (%)</label><input name="porcentaje" type="number" min=".01" max="100" step=".01" class="form-control" required></div><div class="col-md-4"><label class="form-label">Usos máximos</label><input name="usosMaximos" type="number" min="1" class="form-control"></div><div class="col-12"><fieldset><legend class="form-label fs-6 fw-bold">Productos autorizados</legend><input type="hidden" name="productosIds" id="cuponProductosIds"><label for="buscarProductoCupon" class="visually-hidden">Buscar producto</label><input id="buscarProductoCupon" type="search" class="form-control mb-2" placeholder="Buscar producto por nombre"><div class="border rounded p-3 bg-white" style="max-height:180px;overflow-y:auto"><label th:each="p:${productos}" class="d-flex align-items-center gap-2 py-2 cupon-producto"><input type="checkbox" class="form-check-input m-0" th:value="${p.id}"><span th:text="${p.nombre}"></span></label><p th:if="${#lists.isEmpty(productos)}" class="text-muted mb-0">No hay productos activos disponibles.</p></div><small id="cuponProductosResumen" class="text-muted">Selecciona uno o varios productos.</small><p id="cuponProductosError" class="text-danger small mt-1" hidden>Selecciona al menos un producto para el cupón.</p></fieldset></div><div class="col-md-6"><label class="form-label">Desde</label><input name="fechaInicio" type="date" class="form-control" required></div><div class="col-md-6"><label class="form-label">Hasta</label><input name="fechaFin" type="date" class="form-control" required></div></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-success">Guardar cupón</button></div></form></div></div></div><script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script><script th:src="@{/js/dashboard.js}"></script><script th:src="@{/js/promociones.js}"></script>
+<script th:src="@{/js/flash-messages.js}"></script>
+<script th:src="@{/js/html-actions.js}"></script>
+</body></html>
+
+
+

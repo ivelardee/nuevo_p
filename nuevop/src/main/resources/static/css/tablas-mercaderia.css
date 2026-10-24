@@ -1,0 +1,65 @@
+/* Distribución compartida por mercadería y uso en producción. */
+.mercaderia-page { min-width: 0; }
+.mercaderia-page h2 { font-size: 1.5rem; font-weight: 750; color: #20262c; }
+.mercaderia-page h3 { margin: 28px 0 8px; font-size: 1.08rem; font-weight: 750; color: #26313c; }
+.mercaderia-page h3 + p { max-width: 1000px; color: #64748b; font-size: .85rem; line-height: 1.6; }
+.mercaderia-page form.card { padding: 20px; border: 1px solid #e4eaf0; border-radius: 8px; box-shadow: 0 3px 12px rgba(15,23,42,.04); }
+.mercaderia-page label { display: block; margin-bottom: 6px; font-size: .8rem; color: #475569; font-weight: 650; }
+.mercaderia-page .form-control, .mercaderia-page .form-select { min-height: 42px; border-color: #d9e0e7; font-size: .875rem; }
+.report-metrics .card { border: 1px solid #e4eaf0; border-top: 3px solid #198754; border-radius: 8px; gap: 6px; padding: 16px 12px; }
+.report-metrics strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; color: #20262c; }
+.report-metrics small { color: #64748b; font-size: .75rem; }
+.report-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 24px 0 12px; }
+.report-section-heading h3 { margin: 0; }
+.report-section-heading span { font-size: .78rem; color: #64748b; }
+.report-table-wrap { width: 100%; max-height: 580px; overflow: auto; border: 1px solid #e1e7ed; border-radius: 8px; background: #fff; box-shadow: 0 3px 12px rgba(15,23,42,.045); margin-bottom: 24px; }
+.report-table-wrap:focus-visible { outline: 3px solid #75b798; outline-offset: 3px; }
+.report-table { width: 100%; table-layout: auto; font-size: .83rem; margin-bottom: 0; }
+.report-table thead th { position: sticky; top: 0; z-index: 2; padding: 14px 16px; background: #f1f5f9; color: #475569; border-bottom: 2px solid #dce4ea; font-size: .73rem; font-weight: 750; line-height: 1.5; vertical-align: middle; }
+.report-table thead small { font-size: .68rem; font-weight: 500; color: #64748b; }
+.report-table tbody td { padding: 13px 16px; vertical-align: middle; line-height: 1.5; border-color: #edf1f5; overflow-wrap: break-word; word-break: normal; color: #334155; }
+.report-table tbody tr:nth-child(even) td { background-color: #fafbfc; }
+.report-table tbody tr:hover td { background-color: #eff8f3; }
+.report-table td small { margin-top: 4px; color: #64748b; font-size: .73rem; }
+.report-table td[colspan] { height: 88px; text-align: center !important; color: #7b8795; font-weight: 400 !important; }
+.mercaderia-table { min-width: 1790px; }
+.mercaderia-table th:first-child { width: 260px; }
+.mercaderia-table th:not(:first-child) { width: 135px; }
+.mercaderia-table th:last-child { width: 170px; }
+.mercaderia-table th:first-child, .mercaderia-table td:first-child:not([colspan]) { position: sticky; left: 0; z-index: 1; background: #fff; border-right: 1px solid #dce4ea; }
+.mercaderia-table thead th:first-child { z-index: 3; background: #f1f5f9; }
+.mercaderia-table td:first-child span { font-weight: 650; }
+.mercaderia-table :is(th,td):is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(7),:nth-child(10),:nth-child(11)) { text-align: right; font-variant-numeric: tabular-nums; }
+.mercaderia-table :is(th,td):is(:nth-child(8),:nth-child(9)) { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.consumo-resumen-table { min-width: 760px; }
+.consumo-resumen-table th:first-child { width: 36%; }
+.consumo-resumen-table th:last-child { width: 145px; }
+.consumo-resumen-table :is(th,td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.documentos-table { min-width: 430px; }
+.documentos-table th:first-child { width: 45%; }
+.documentos-table :is(th,td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.vendedores-table { min-width: 900px; }
+.vendedores-table th:nth-child(2) { width: 80px; }
+.vendedores-table th:nth-child(5) { width: 95px; }
+.vendedores-table th:nth-child(6) { width: 145px; }
+.vendedores-table :is(th,td):nth-child(2) { text-align: center; }
+.vendedores-table :is(th,td):is(:nth-child(5),:nth-child(6)) { text-align: right; font-variant-numeric: tabular-nums; }
+.produccion-table { min-width: 1140px; }
+.produccion-table th:nth-child(1) { width: 155px; }
+.produccion-table th:nth-child(2) { width: 140px; }
+.produccion-table th:nth-child(3) { width: 250px; }
+.produccion-table th:nth-child(4) { width: 110px; }
+.produccion-table th:last-child { width: 230px; }
+.produccion-table :is(th,td):nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) {
+ .mercaderia-page { padding: 16px !important; }
+ .report-table-wrap { max-height: 65vh; }
+ .mercaderia-table th:first-child { width: 185px; }
+ .report-table :is(th,td) { padding: 10px 12px; }
+ .mercaderia-page form.d-flex { flex-wrap: wrap; }
+}
+@media print {
+ .report-table-wrap { max-height: none; overflow: visible; box-shadow: none; }
+ .report-table { min-width: 0; font-size: 7pt; table-layout: auto; }
+ .report-table :is(th,td) { position: static !important; width: auto !important; padding: 4px; }
+}

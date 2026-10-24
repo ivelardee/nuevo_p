@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventario y Productos - Natural Time</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/dashboard.css}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/module-content.css?v=2" rel="stylesheet">
+<link href="/css/admin-design.css?v=2" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="module-page bg-light" th:data-flash-success="${success}" th:data-flash-error="${error}" data-flash-success-title="Buen trabajo"
+      th:data-context-provider-id="${proveedorContexto?.id}"
+      th:data-open-new-product="${abrirNuevoProducto}">
+    <div class="d-flex app-min-vh">
+        <div th:replace="~{index :: navbar}"></div>
+
+        <main class="module-content flex-grow-1 p-4 app-main">
+            <th:block th:with="tituloModulo='Productos',grupoModulo='Inventario',descripcionModulo='Gestiona tu catálogo, precios y disponibilidad.',iconoModulo='bi-box-seam'"><div th:replace="~{index :: userheader}"></div></th:block>
+
+            <section class="product-management-bar mb-4">
+                <div class="product-management-heading">
+                    <div class="product-management-title">
+                        <span class="product-management-icon"><i class="bi bi-box-seam"></i></span>
+                        <div>
+                            <span class="product-management-kicker">Inventario de productos</span>
+                            <h4 th:text="${proveedorContexto != null ? proveedorContexto.razonSocial : 'Todos los proveedores'}">Todos los proveedores</h4>
+                            <a th:if="${proveedorContexto != null}" th:href="@{/productos/listar}" class="product-clear-filter"><i class="bi bi-x-circle me-1"></i>Quitar filtro</a>
+                        </div>
+                    </div>
+                    <span class="product-result-count"><strong th:text="${#lists.size(productos)}">0</strong> productos</span>
+                </div>
+
+                <div class="product-management-controls">
+                    <div class="product-control product-provider-control">
+                        <label for="productProviderFilter">Proveedor</label>
+                        <select id="productProviderFilter" class="form-select" onchange="location.href=this.value">
+                            <option th:value="@{/productos/listar}">Todos los proveedores</option>
+                            <option th:each="prov : ${proveedores}" th:if="${prov.activo}" th:value="@{/productos/listar(proveedorId=${prov.id})}" th:text="${prov.razonSocial}" th:selected="${proveedorContexto != null and proveedorContexto.id == prov.id}"></option>
+                        </select>
+                    </div>
+                    <div class="product-control product-search-control">
+                        <label for="searchInputProductos">Buscar en el listado</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" id="searchInputProductos" class="form-control" placeholder="Nombre, categoría o proveedor" data-keyup-action="filtrarProductos">
+                        </div>
+                    </div>
+                    <button class="btn product-new-button" th:if="${permisoProductoCrear}" data-bs-toggle="modal" data-bs-target="#modalProducto" data-click-action="prepararNuevoProducto">
+                        <i class="bi bi-plus-lg"></i><span>Nuevo producto</span>
+                    </button>
+                </div>
+            </section>
+
+            <ul class="nav nav-tabs mb-4 border-bottom" id="inventarioTabs" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active text-dark fw-bold border-0" id="lista-tab" data-bs-toggle="tab" data-bs-target="#listaContent" type="button">
+                        <i class="bi bi-box-seam me-2"></i>Lista de Almacen
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link text-dark fw-bold border-0" id="historial-tab" data-bs-toggle="tab" data-bs-target="#historialContent" type="button">
+                        <i class="bi bi-clock-history me-2"></i>Historial de Ingresos (Kardex)
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="inventarioTabsContent">
+                <div class="tab-pane fade show active" id="listaContent" role="tabpanel">
+                    <div class="card card-custom border-0 shadow-sm">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 table-hover">
+                                <thead class="table-light text-uppercase fs-7 tracking-wider">
+                                    <tr>
+                                        <th class="ps-3">ID</th>
+                                        <th>Portada</th>
+                                        <th>Nombre del Producto</th>
+                                        <th>Categoria</th>
+                                        <th>Proveedor</th>
+                                        <th class="text-center">Estado</th>
+                                        <th class="text-end">Precio Venta</th>
+                                        <th class="text-center">Stock Actual</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="p : ${productos}">
+                                        <td class="ps-3 fw-bold text-secondary" th:text="${p.id}">1</td>
+                                        <td>
+                                            <img th:src="${p.getImagenPrincipal()}" class="rounded border bg-white product-thumb-sm">
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-dark" th:text="${p.nombre}">Nombre</div><small th:if="${p.codigoBarras != null}" class="d-block text-muted" th:text="|Código: ${p.codigoBarras}|"></small><small th:if="${p.ofertaCantidad != null and p.ofertaPrecio != null}" class="d-block text-success" th:text="|${p.ofertaCantidad} por S/ ${#numbers.formatDecimal(p.ofertaPrecio,1,2)}|"></small>
+                                            <div class="text-muted small text-truncate truncate-250" th:text="${p.descripcion ?: 'Sin descripcion tecnica.'}"></div>
+                                        </td>
+                                        <td th:text="${p.categoria != null ? p.categoria.nombre : 'General'}">Categoria</td>
+                                        <td th:text="${p.proveedor != null ? p.proveedor.razonSocial : 'Sin asignar'}">Proveedor</td>
+                                        <td class="text-center">
+                                            <span th:if="${p.estado == 1}" class="badge bg-success text-white px-3 py-2 fw-bold">Activo</span>
+                                            <span th:if="${p.estado == 0}" class="badge bg-danger text-white px-3 py-2 fw-bold">Inactivo</span>
+                                        </td>
+                                        <td class="text-end fw-bold text-dark" th:text="'S/ ' + ${#numbers.formatDecimal(p.precio, 1, 2)}">S/ 0.00</td>
+                                        <td class="text-center">
+                                            <span class="badge rounded-pill px-3 py-2 fw-bold"
+                                                  th:with="stockMin=${p.stockMinimo != null ? p.stockMinimo : 10}"
+                                                  th:classappend="${p.stock <= stockMin} ? 'bg-danger text-white' : 'bg-success text-white'"
+                                                  th:text="|${p.stock} unds (Min: ${stockMin})|">0 unds</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="btn-group gap-1">
+                                                <a th:if="${p.codigoBarras != null and permisoProductoVer}" th:href="@{/productos/{id}/etiqueta(id=${p.id})}" class="btn btn-sm btn-outline-success rounded-0" title="Descargar etiqueta PDF" aria-label="Descargar etiqueta PDF"><i class="bi bi-upc-scan"></i></a>
+                                                <a th:if="${p.codigoBarras != null and permisoProductoVer}" th:href="@{/productos/{id}/etiqueta(id=${p.id},descargar=false)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary rounded-0" title="Abrir etiqueta para imprimir" aria-label="Abrir etiqueta para imprimir"><i class="bi bi-printer"></i></a>
+                                                <form th:if="${p.codigoBarras == null and permisoProductoEditar}" th:action="@{/productos/{id}/etiqueta(id=${p.id})}" method="post" target="_blank" class="d-inline"><button class="btn btn-sm btn-outline-success rounded-0" title="Generar código y descargar etiqueta"><i class="bi bi-upc-scan"></i></button></form>
+                                                <button class="btn btn-sm btn-outline-secondary rounded-0"
+                                                        th:if="${permisoProductoEditar}"
+                                                        th:data-id="${p.id}"
+                                                        data-click-action="editarProducto" title="Editar Informacion">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </button>
+                                                <a th:if="${permisoProductoEditar} and ${p.estado == 1}" href="javascript:void(0)" class="btn btn-sm btn-outline-warning rounded-0 btn-desactivar-producto" title="Desactivar Producto" th:data-producto-id="${p.id}">
+                                                    <i class="bi bi-pause-circle"></i>
+                                                </a>
+                                                <a th:if="${permisoProductoEditar} and ${p.estado == 0}" href="javascript:void(0)" class="btn btn-sm btn-outline-success rounded-0 btn-activar-producto" title="Activar Producto" th:data-producto-id="${p.id}">
+                                                    <i class="bi bi-play-circle"></i>
+                                                </a>
+                                                <a th:if="${permisoProductoEliminar}"
+                                                   href="javascript:void(0)"
+                                                   class="btn btn-sm btn-outline-danger rounded-0 btn-eliminar-producto"
+                                                   th:data-producto-id="${p.id}">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(productos)}">
+                                        <td colspan="9" class="text-center text-muted py-5">
+                                            <i class="bi bi-box-open display-4 d-block mb-2 text-secondary"></i> No hay productos en inventario.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="historialContent" role="tabpanel">
+                    <div class="card card-custom border-0 shadow-sm p-4">
+                        <div class="table-responsive">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead class="table-dark text-uppercase fs-7 tracking-wider">
+                                    <tr>
+                                        <th>Fecha Ingreso</th><th>Lote</th><th>Vencimiento</th>
+                                        <th>Producto</th>
+                                        <th class="text-center">Cantidad Recibida</th>
+                                        <th>Registrado Por</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="h : ${historial}">
+                                        <td th:text="${#temporals.format(h.fechaIngreso, 'dd/MM/yyyy HH:mm')}">01/01/2026</td><td th:text="${h.lote}"></td><td th:text="${h.fechaVencimiento}"></td>
+                                        <td class="fw-bold text-dark" th:text="${h.producto.nombre}">Producto</td>
+                                        <td class="text-center text-success fw-bold" th:text="'+ ' + ${h.cantidad} + ' unds'">+ 100</td>
+                                        <td th:text="${h.usuario != null ? h.usuario.nombre : 'Sistema'}">Usuario</td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(historial)}">
+                                        <td colspan="4" class="text-center text-muted py-5">
+                                            <i class="bi bi-clock-history display-4 d-block mb-2 text-secondary"></i> No se han registrado movimientos de entrada aun.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="modalProducto" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered product-modal-dialog">
+            <div class="modal-content product-modal-content">
+                <form th:action="@{/productos/guardar}" th:object="${formProducto}" method="post" enctype="multipart/form-data" data-disable-on-submit>
+                    <input type="hidden" id="editProductoId" th:field="*{id}">
+                    <input type="hidden" name="contextoProveedorId" th:value="${proveedorContexto?.id}">
+                    <div class="modal-header product-modal-header">
+                        <div>
+                            <span class="product-modal-kicker">Gestión de inventario</span>
+                            <h5 class="modal-title" id="modalProductoTitulo">Registrar Producto</h5>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar ventana"></button>
+                    </div>
+                    <div class="modal-body product-modal-body">
+                        <div class="product-form-grid">
+                        <div class="product-field">
+                            <label for="editNombre">Nombre comercial</label>
+                            <input type="text" id="editNombre" th:field="*{nombre}" class="form-control" placeholder="Ej: Arroz Costeno Extra 1Kg" maxlength="120" autocomplete="off" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9 ]+" title="Solo se permiten letras, números y espacios." required>
+                        </div>
+                        <div class="product-field">
+                            <label for="editPrecio">Precio de venta (S/)</label>
+                            <input type="number" id="editPrecio" min="0.01" step="0.01" th:field="*{precio}" class="form-control" placeholder="0.00" required>
+                        </div>
+                        <div class="product-field">
+                            <label for="editCategoria">Categoría del almacén</label>
+                            <select id="editCategoria" th:field="*{categoria.id}" class="form-select" required>
+                                <option value="" disabled selected>Seleccione una categoría</option>
+                                <option th:each="cat : ${categorias}" th:if="${cat.activo}" th:value="${cat.id}" th:text="${cat.nombre}"></option>
+                            </select>
+                        </div>
+                        <div class="product-field">
+                            <label for="editProveedor">Proveedor</label>
+                            <select id="editProveedor" th:field="*{proveedor.id}" class="form-select" required>
+                                <option value="">-- Proveedores --</option>
+                                <option th:each="prov : ${proveedores}" th:if="${prov.activo}" th:value="${prov.id}" th:text="${prov.documento + ' - ' + prov.razonSocial}"></option>
+                            </select>
+                        </div>
+                        <div class="product-field">
+                            <label for="editStock">Stock inicial</label>
+                            <input type="number" id="editStock" th:field="*{stock}" class="form-control" min="0" required>
+                        </div>
+                        <div class="product-field">
+                            <label for="editStockMinimo">Stock mínimo para alerta</label>
+                            <input type="number" id="editStockMinimo" th:field="*{stockMinimo}" class="form-control" min="1" value="10" required>
+                            <small>Se alertará cuando el stock llegue a este nivel.</small>
+                        </div>
+                        <div class="product-field"><label for="editUnidadMaster">Unidades por caja (opcional)</label><input id="editUnidadMaster" name="unidadMaster" type="number" min="1" max="2147483647" step="1" class="form-control" placeholder="Ej.: 12"><small>Cuántas unidades contiene una caja del proveedor.</small></div>
+                        <div class="product-field"><label for="editCodigoBarras">Código de barras</label><input id="editCodigoBarras" name="codigoBarras" maxlength="64" class="form-control" placeholder="Automático al guardar"><small>Déjalo vacío para generarlo o escanea el código del fabricante.</small></div>
+                        <div class="product-field"><label for="editMarca">Marca (opcional)</label><input id="editMarca" name="marca" maxlength="255" class="form-control" placeholder="Ej.: Natural Time"><small>La marca comercial del producto.</small></div>
+                        <div class="product-field"><label for="editUnidadMedida">Presentación / contenido</label><input id="editUnidadMedida" name="unidadMedida" maxlength="255" class="form-control" placeholder="Ej.: Bolsa de 500 g"><small>Describe la unidad que vendes. Las ofertas se configuran abajo.</small></div>
+                        <div class="product-field"><label for="editCostoFicha">Costo unitario de referencia (S/)</label><input id="editCostoFicha" name="costoFicha" type="number" min="0" max="999999.99" step="0.01" class="form-control" placeholder="Ej.: 8.00"><small>Cuánto te cuesta una unidad. Se usa en reportes si no hay costo de compra registrado.</small></div>
+                        <div class="product-field product-field-wide"><strong>Oferta por cantidad (opcional)</strong><small>Ejemplo: 3 unidades por S/ 32. Se aplica automáticamente en el catálogo y en ventas. Las unidades sobrantes mantienen el precio unitario. Deja ambos campos vacíos para quitar la oferta.</small></div>
+                        <div class="product-field"><label for="editOfertaCantidad">Unidades del paquete</label><input id="editOfertaCantidad" name="ofertaCantidad" type="number" min="2" step="1" class="form-control" placeholder="3"></div>
+                        <div class="product-field"><label for="editOfertaPrecio">Precio del paquete (S/)</label><input id="editOfertaPrecio" name="ofertaPrecio" type="number" min="0.01" max="999999.99" step="0.01" class="form-control" placeholder="32.00"></div>
+                        <div class="product-field product-field-wide">
+                            <label for="editDescripcion">Descripción / ficha técnica</label>
+                            <textarea id="editDescripcion" th:field="*{descripcion}" class="form-control" rows="3" maxlength="1000" placeholder="Marca, presentación y detalles técnicos..."></textarea>
+                        </div>
+                        <div class="product-field product-field-wide product-file-field">
+                            <label id="labelProductoImagenes" for="productoImagenes">Imágenes del producto</label>
+                            <input type="file" id="productoImagenes" name="archivos" class="form-control" accept="image/png,image/jpeg,image/webp" multiple>
+                            <small id="ayudaProductoImagenes">Selecciona una o más imágenes del producto.</small>
+                            <div id="productoImagenesPreview" class="product-images-preview d-none" aria-live="polite"></div>
+                            <small id="productoImagenesOrdenAyuda" class="d-none"><i class="bi bi-info-circle me-1"></i>Arrastra las imágenes o usa las flechas. La primera será la portada.</small>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer product-modal-footer">
+                        <button type="button" class="btn product-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn product-modal-submit" id="modalProductoBoton">Registrar en almacén</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/dashboard.js}"></script>
+    <script th:src="@{/js/productos.js(v=3)}"></script>
+    <script th:src="@{/js/productos-inline.js}"></script>
+<script th:src="@{/js/flash-messages.js}"></script>
+<script th:src="@{/js/html-actions.js}"></script>
+</body>
+</html>

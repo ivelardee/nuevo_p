@@ -1,0 +1,25 @@
+# Maven
+**/target/
+
+# Archivos sensibles
+.env
+.env.*
+!.env.example
+**/application.properties
+**/application-*.properties
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# Logs
+*.log
+logs/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

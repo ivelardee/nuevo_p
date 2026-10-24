@@ -1,0 +1,42 @@
+/* Continuidad visual entre la portada, la compra y el acceso. */
+body.customer-page{background:#f6f6f0!important;color:#243e30;font-family:"Segoe UI",system-ui,sans-serif;line-height:1.6}
+.customer-page .catalogo-header{border-bottom:1px solid #dfe5d8;box-shadow:none;background:#fffefb}
+.customer-page .catalogo-page,.customer-page .orders-shell,.customer-page .checkout-page{max-width:1280px;margin-inline:auto}
+.customer-page .catalog-intro{padding:28px 0}.customer-page .catalog-intro h2,.customer-page .orders-header h1{letter-spacing:-.04em;color:#244c35}
+.customer-page .filters,.customer-page .product-card,.customer-page .order-card,.customer-page .checkout-summary,.customer-page .checkout-section{border-radius:14px;border:1px solid #dfe5d8;box-shadow:0 4px 16px #263a2405;background:white}
+.customer-page .hero-slider{border-radius:16px;overflow:hidden}.customer-page .empty-slide{background:#e5ecdc;color:#355c36;min-height:220px}
+.customer-page .form-control,.customer-page .form-select{border:1px solid #d2dccb!important;border-radius:8px!important;padding:.7rem .85rem;font-size:.9rem}
+.customer-page .form-control:focus,.customer-page .form-select:focus{box-shadow:0 0 0 3px #dce9d4;border-color:#708e60!important}
+.customer-page .btn{border-radius:8px!important;min-height:40px;font-weight:600}
+.customer-page .btn-success,.customer-page .btn-primary{--bs-btn-bg:#295e42;--bs-btn-border-color:#295e42;--bs-btn-hover-bg:#1c4830;--bs-btn-hover-border-color:#1c4830}
+.customer-page .login-container{padding-block:40px}.customer-page .login-card{border-radius:18px!important;border:1px solid #d8e1cf!important;box-shadow:0 18px 70px #25452b10!important;padding:30px!important;max-width:460px}
+.customer-page.auth-page{background:radial-gradient(ellipse at 15% 15%,#dfe9d5,transparent 55%),#f6f6f0!important}.customer-page .login-card>div:first-child{border-bottom:1px solid #e5eadf;padding-bottom:25px}.customer-page .login-card .form-label{font-size:.75rem;color:#5b6b53!important}.customer-page .login-card .btn-dark{--bs-btn-bg:#24583b;--bs-btn-border-color:#24583b;--bs-btn-hover-bg:#193e2a;--bs-btn-hover-border-color:#193e2a}
+.customer-page :is(a,button,input,select):focus-visible{outline:3px solid #88a46c;outline-offset:3px}
+@media(max-width:575px){.customer-page .login-container{padding:20px 16px}.customer-page .login-card{padding:24px!important}.customer-page .catalog-intro{padding-block:20px}}
+
+.customer-page .public-nav-link{font-size:.8rem;color:#395b44;white-space:nowrap}.customer-page .catalogo-header__inner{flex-wrap:wrap;row-gap:12px}.customer-page .brand__fallback{font-size:1rem}
+
+.customer-page .catalogo-header a{text-decoration:none}.customer-page .catalogo-label{background:transparent;border-color:transparent;color:#6d806d;font-size:10px;letter-spacing:.07em}.customer-page .catalogo-label[aria-current=page]{background:#eaf3e5;border-color:#cedfc6;color:#2a593c}.customer-page .catalogo-header a:hover{color:var(--catalog-primary);text-decoration:none}.customer-page .catalogo-actions .icon-btn{text-decoration:none}
+
+/* El estado seleccionado cambia el color, manteniendo la misma tipografía y medidas. */
+.customer-page .catalogo-header [data-public-section],
+.customer-page .catalogo-header [data-public-section][aria-current]{
+    font-family:"Segoe UI",system-ui,sans-serif;
+    font-size:12px;
+    font-weight:600;
+    font-style:normal;
+    letter-spacing:.015em;
+    line-height:20px;
+    padding:7px 10px;
+    border-width:1px;
+    border-style:solid;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    white-space:nowrap;
+    text-decoration:none;
+}
+.customer-page .catalogo-header [data-public-section]{background:transparent;border-color:transparent;color:#6d806d}
+.customer-page .catalogo-header [data-public-section][aria-current]{background:#eaf3e5;border-color:#cedfc6;color:#2a593c}
+

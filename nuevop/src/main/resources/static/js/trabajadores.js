@@ -1,0 +1,4 @@
+document.addEventListener('DOMContentLoaded',()=>{
+ const el=id=>document.getElementById(id);document.querySelectorAll('.editar-trabajador').forEach(b=>b.addEventListener('click',()=>{el('trabajadorId').value=b.dataset.id;el('trabajadorNombre').value=b.dataset.nombre;el('trabajadorDni').value=b.dataset.dni || '';el('tituloTrabajador').textContent='Editar trabajador';el('panelformTrabajador').open=true;el('formTrabajador').scrollIntoView({behavior:'smooth',block:'center'});}));
+ el('nuevoTrabajador')?.addEventListener('click',()=>{el('formTrabajador').reset();el('trabajadorId').value='';el('tituloTrabajador').textContent='Registrar trabajador';});
+});

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Categorías - Natural Time</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <link th:href="@{/css/dashboard.css}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
+<link href="/css/module-content.css?v=2" rel="stylesheet">
+<link href="/css/admin-design.css?v=2" rel="stylesheet">
+<th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+</head>
+<body class="module-page bg-light" th:data-flash-success="${success}" th:data-flash-error="${error}" data-flash-success-title="Exito">
+    <div class="d-flex app-min-vh">
+        <div th:replace="~{index :: navbar}"></div>
+
+        <main class="module-content flex-grow-1 p-4 app-main">
+            <th:block th:with="tituloModulo='Categorías',grupoModulo='Inventario',descripcionModulo='Organiza los productos para encontrarlos con facilidad.',iconoModulo='bi-tags'"><div th:replace="~{index :: userheader}"></div></th:block>
+
+            <!-- Mensajes de éxito y error -->
+
+            <div class="module-toolbar mb-4">
+                <div><h3 class="module-toolbar-title">Categorías del catálogo</h3><p class="module-toolbar-caption">Organiza y encuentra tus productos.</p></div>
+                <div class="input-group toolbar-300">
+                    <span class="input-group-text border-0 bg-white rounded-0"><i class="bi bi-search"></i></span>
+                    <input type="text" id="searchInputCategorias" aria-label="Buscar categorías" class="form-control rounded-0 border-0" placeholder="Buscar categorías..." data-keyup-action="filtrarCategorias">
+                </div>
+                <button class="btn btn-dark rounded-0 fw-bold px-4" th:if="${permisoCategoriaCrear}" data-bs-toggle="modal" data-bs-target="#modalCategoria" data-click-action="limpiarFormularioCategoria">
+                    <i class="bi bi-plus-lg me-1"></i> NUEVA CATEGORÍA
+                </button>
+            </div>
+
+            <div class="card card-custom border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 table-hover">
+                        <thead class="table-light text-uppercase fs-7 tracking-wider">
+                            <tr>
+                                <th class="ps-3 table-col-12">ID</th>
+                                <th class="table-col-52">Nombre de la Categoría</th>
+                                <th class="text-center table-col-12">Estado</th>
+                                <th class="text-center table-col-24">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${categorias}">
+                                <td class="ps-3 fw-bold text-secondary" th:text="${c.id}">1</td>
+                                <td>
+                                    <div class="fw-bold text-dark text-uppercase" th:text="${c.nombre}">Categoría</div>
+                                </td>
+                                <td class="text-center">
+                                    <span th:if="${c.activo}" class="badge bg-success px-3 py-2 fw-bold">Activo</span>
+                                    <span th:unless="${c.activo}" class="badge bg-danger px-3 py-2 fw-bold">Inactivo</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group gap-1">
+                                        <a th:if="${permisoCategoriaEditar} and ${c.activo}" href="javascript:void(0)" class="btn btn-sm btn-outline-warning rounded-0 btn-desactivar-categoria" title="Desactivar Categoría" th:data-categoria-id="${c.id}">
+                                            <i class="bi bi-pause-circle"></i>
+                                        </a>
+                                        <a th:if="${permisoCategoriaEditar} and !${c.activo}" href="javascript:void(0)" class="btn btn-sm btn-outline-success rounded-0 btn-activar-categoria" title="Activar Categoría" th:data-categoria-id="${c.id}">
+                                            <i class="bi bi-play-circle"></i>
+                                        </a>
+                                        <button th:if="${permisoCategoriaEditar}" class="btn btn-sm btn-outline-secondary rounded-0" 
+                                                th:data-id="${c.id}" th:data-nombre="${c.nombre}"
+                                                data-click-action="editarCategoria" 
+                                                data-bs-toggle="modal" data-bs-target="#modalCategoria"
+                                                title="Editar Categoría">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                        <a th:if="${permisoCategoriaEliminar}" href="javascript:void(0)" class="btn btn-sm btn-outline-danger rounded-0 btn-eliminar-categoria" th:data-categoria-id="${c.id}" title="Eliminar Categoría">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(categorias)}">
+                                <td colspan="4" class="text-center text-muted py-5">
+                                    <i class="bi bi-tags display-4 d-block mb-2 text-secondary"></i> No hay categorías registradas.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para crear/editar categoría -->
+    <div class="modal fade" id="modalCategoria" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-0 border-0 shadow-lg">
+                <form th:action="@{/categorias/guardar}" th:object="${formCategoria}" method="post">
+                    <input type="hidden" id="editCategoriaId" th:field="*{id}">
+                    <div class="modal-header bg-dark text-white rounded-0">
+                        <h5 class="modal-title fw-bold text-uppercase" id="modalCategoriaTitulo">Registrar Categoría</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar ventana"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Nombre de la Categoría</label>
+                            <input type="text" th:field="*{nombre}" class="form-control rounded-0 bg-light border-0 py-2" placeholder="Ej: Lácteos, Semillas, Abarrotes..." maxlength="80" autocomplete="off" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9 ]+" title="Solo se permiten letras, números y espacios." required>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 justify-content-center pb-4">
+                        <button type="button" class="btn btn-secondary rounded-0 btn-sm" data-bs-dismiss="modal">CANCELAR</button>
+                        <button type="submit" class="btn btn-dark rounded-0 btn-sm px-4" id="modalCategoriaBoton">REGISTRAR</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/dashboard.js}"></script>
+    <script th:src="@{/js/categorias.js}"></script>
+    <script th:src="@{/js/categorias-inline.js}"></script>
+<script th:src="@{/js/flash-messages.js}"></script>
+<script th:src="@{/js/html-actions.js}"></script>
+</body>
+</html>
