@@ -80,3 +80,68 @@ body.module-page{--nt-primary:#245b46;--nt-primary-soft:#edf4ed;--nt-success:#28
     .module-page .module-content .table { min-width: 0; }
     .module-page .module-content .table thead th { white-space: normal; }
 }
+
+
+/* Mejoras responsive compartidas del panel de gestión. */
+.module-page .module-content,
+.module-page .module-content.app-main { min-width: 0; max-width: 100%; }
+.module-page .module-content .table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+}
+.module-page .module-content .table-responsive:focus-visible {
+    outline: 3px solid #8caa65;
+    outline-offset: 3px;
+}
+.module-page .module-content .module-page-header > div,
+.module-page .module-content .card,
+.module-page .module-content .card-body { min-width: 0; }
+@media (max-width: 991.98px) {
+    .module-page .module-content.app-main { padding: 20px 18px !important; }
+    .module-page .module-page-header { gap: 14px; }
+    .module-page .module-page-header h2 { overflow-wrap: anywhere; }
+    .module-page .product-management-bar { flex-wrap: wrap; gap: 14px; }
+    .module-page .module-toolbar .input-group { min-width: min(100%, 220px); }
+    .module-page .module-menu-toggle { min-height: 44px; }
+    .module-page .sidebar .module-navigation-close { min-height: 44px; }
+}
+@media (max-width: 767.98px) {
+    .module-page .module-content.app-main { padding: 16px 12px !important; }
+    .module-page .module-page-header {
+        align-items: flex-start !important;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .module-page .module-page-header h2 { font-size: clamp(1.2rem,5vw,1.6rem); }
+    .module-page .module-page-header > div:last-child { max-width: 100%; }
+    .module-page .module-content .nav-tabs {
+        flex-wrap: nowrap;
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+    .module-page .module-content .nav-tabs .nav-item { flex: 0 0 auto; }
+    .module-page .module-content .nav-tabs .nav-link { white-space: nowrap; }
+    .module-page .module-content .card-header.d-flex {
+        flex-wrap: wrap;
+        align-items: flex-start !important;
+        gap: 12px;
+    }
+    .module-page .module-content .table .btn-sm { min-width: 40px; min-height: 40px; }
+    .module-page .module-content .btn:not(.btn-sm):not(.btn-close) { min-height: 44px; }
+    .module-page .modal .modal-footer { flex-wrap: wrap; gap: 8px; }
+}
+@media (max-width: 575.98px) {
+    .module-page .module-content .card-body { padding: 14px !important; }
+    .module-page .module-content .module-toolbar { padding: 14px; }
+    .module-page .module-content .module-toolbar > .btn { width: 100%; }
+    .module-page .module-content .module-toolbar .input-group { flex-basis: 100%; }
+    .module-page .modal .modal-dialog { margin: 8px; }
+    .module-page .modal .modal-content { max-height: calc(100dvh - 16px); }
+    .module-page .modal .modal-footer .btn { flex: 1 1 auto; }
+    .module-page .sidebar { width: min(320px, calc(100vw - 44px)); min-width: 0; }
+    .module-page .dashboard-grid h2 { font-size: clamp(1.7rem,7vw,2.25rem); }
+}

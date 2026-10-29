@@ -517,3 +517,23 @@ textarea {
         grid-column: 2;
     }
 }
+
+
+/* Compra cómoda en pantallas táctiles. */
+.checkout-grid > *,
+.checkout-main > *,
+.checkout-step > * { min-width: 0; }
+.summary-item strong { white-space: normal; overflow-wrap: anywhere; }
+@media (min-width: 621px) and (max-width: 940px) {
+    .checkout-shell { width: min(100% - 40px, 1120px); }
+    .checkout-main { gap: 18px; }
+    .order-summary { width: 100%; }
+}
+@media (max-width: 620px) {
+    .checkout-grid { gap: 18px; }
+    .checkout-step, .order-summary { padding: 18px 14px; }
+    .checkout-shell :is(input,select,textarea) { max-width: 100%; }
+    .checkout-shell :is(button,.checkout-back,.checkout-submit) { min-height: 44px; }
+    .summary-item { gap: 10px; }
+    .summary-final { flex-wrap: wrap; }
+}

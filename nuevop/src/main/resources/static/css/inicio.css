@@ -29,3 +29,22 @@ html{scroll-behavior:smooth;scroll-padding-top:110px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.home-page .button{transition:none}}
 
 .home-page :is(h1,h2,h3,p,.art-caption strong,.art-stamp){white-space:pre-line;overflow-wrap:anywhere}.home-page .art-caption strong{max-width:220px}.home-page .art-stamp{padding:12px}.home-page .catalogo-label,.home-page .public-nav-link{overflow-wrap:anywhere;max-width:220px}
+
+
+/* Portada legible en tablet vertical y teléfonos pequeños. */
+@media (min-width: 651px) and (max-width: 900px) {
+    .home-page .hero { grid-template-columns: minmax(0,1fr); }
+    .home-page .hero > * { min-width: 0; }
+    .home-page .hero-art { height: min(48vw, 360px); }
+    .home-page .video-grid { gap: 16px; }
+}
+@media (max-width: 480px) {
+    .home-page .hero { padding: 20px; gap: 20px; }
+    .home-page h1 { font-size: clamp(1.9rem, 8.7vw, 2.4rem); }
+    .home-page .hero-art { height: 260px; }
+    .home-page .actions { gap: 12px; }
+    .home-page .actions .button { min-height: 44px; }
+    .home-page .section { padding-block: 32px; }
+    .home-page .video-empty { flex-direction: column; }
+    .home-page .cta { padding: 22px; }
+}

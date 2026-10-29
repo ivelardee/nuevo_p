@@ -11,8 +11,13 @@
                 <span class="brand__fallback"><span th:text="${not #strings.isEmpty(logoConfig.nombreEmpresa) ? logoConfig.nombreEmpresa : 'Natural Time'}">Natural Time</span></span>
             </a>
             <span class="brand-divider"></span>
+            <nav class="public-primary-nav" id="publicPrimaryNav" aria-label="Navegación principal">
             <a href="/inicio" class="catalogo-label" data-public-section="inicio" th:aria-current="${esInicio ? 'page' : null}" th:text="${textosInicio != null ? textosInicio['navInicio'] : 'INICIO'}">INICIO</a><a href="/catalogo" class="catalogo-label" data-public-section="catalogo" th:aria-current="${!esInicio ? 'page' : null}" th:text="${textosInicio != null ? textosInicio['navCatalogo'] : 'CATÁLOGO'}">CATÁLOGO</a><a href="/inicio#nosotros" class="public-nav-link" data-public-section="nosotros" th:text="${textosInicio != null ? textosInicio['navNosotros'] : 'Nosotros'}">Nosotros</a><a href="/inicio#bienestar" class="public-nav-link" data-public-section="bienestar" th:text="${textosInicio != null ? textosInicio['navBienestar'] : 'Bienestar'}">Bienestar</a><a href="/inicio#videos" class="public-nav-link" data-public-section="videos" th:text="${textosInicio != null ? textosInicio['navVideos'] : 'Videos'}">Videos</a>
+            </nav>
             <span class="catalogo-slogan" th:if="${logoConfig.slogan != null and logoConfig.slogan != ''}" th:text="${logoConfig.slogan}"></span>
+            <button class="public-menu-toggle" type="button" aria-controls="publicPrimaryNav" aria-expanded="false" aria-label="Abrir menú de navegación">
+                <i class="bi bi-list" aria-hidden="true"></i><span>Menú</span>
+            </button>
             <div class="catalogo-actions">
                 <a th:if="${esInicio}" href="/catalogo" class="icon-btn" title="Explorar productos" th:title="${textosInicio != null ? textosInicio['accesoProductos'] : 'Explorar productos'}" th:aria-label="${textosInicio['accesoProductos']}"><i class="bi bi-bag"></i></a>
                 <a th:unless="${catalogoAutenticado}" th:href="@{/login(redirect='/catalogo')}" class="icon-btn" title="Iniciar sesion" th:title="${textosInicio != null ? textosInicio['accesoLogin'] : 'Iniciar sesion'}"><i class="bi bi-person"></i></a>
@@ -31,6 +36,7 @@
                 <a th:if="${catalogoAutenticado}" th:href="@{/logout}" class="icon-btn" title="Cerrar sesion" th:title="${textosInicio != null ? textosInicio['accesoSalir'] : 'Cerrar sesion'}"><i class="bi bi-box-arrow-right"></i></a>
             </div>
         </div>
+        <script src="/js/public-mobile-nav.js?v=1" defer></script>
     </header>
     <footer class="catalog-footer" th:fragment="pie">
         <div class="catalog-footer__inner">
