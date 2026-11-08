@@ -72,9 +72,14 @@
                 </button>
             </form>
 
-            <a th:href="@{/logout}" class="btn btn-outline-secondary rounded-0 fw-bold w-100 py-2 mt-3">
-                <i class="bi bi-arrow-left me-2"></i> Cancelar
-            </a>
+            <form th:action="@{/login/cancelar}" method="post">
+                <input type="hidden" name="_csrf" th:value="${appCsrf}">
+
+                <button type="submit"
+                        class="btn btn-outline-secondary rounded-0 fw-bold w-100 py-2 mt-3">
+                    <i class="bi bi-arrow-left me-2"></i> Cancelar
+                </button>
+            </form>
         </div>
     </div>
 </div>
