@@ -22,6 +22,28 @@ document.addEventListener('DOMContentLoaded',()=>{
  el('cajaTienda').addEventListener('change',async()=>{ options(el('cajaResponsable'),[],'Elegir responsable'); if(el('cajaTienda').value) try { const personal=await api('/ventas/caja/personal/'+el('cajaTienda').value); el('cajaMensaje').textContent=''; options(el('cajaResponsable'),personal,'Elegir responsable'); if(!personal.length) el('cajaMensaje').textContent='No hay trabajadores activos. Registra su nombre y DNI en el módulo Trabajadores y vuelve a seleccionar la tienda.'; } catch(e){error(e);} });
  el('cajaActiva').addEventListener('change',async()=>{if(window.confirmarCambioCajaVenta && !window.confirmarCambioCajaVenta()){el('cajaActiva').value=cajaSeleccionada;return;} await window.actualizarVendedorCaja();notificarCaja();});
  el('formCaja').addEventListener('submit',async e=>{ e.preventDefault(); const button=e.submitter; button.disabled=true; try{await api('/ventas/caja',{tiendaId:Number(el('cajaTienda').value),cajeroId:Number(el('cajaResponsable').value),turno:el('cajaTurno').value,montoInicial:el('cajaMonto').value}); el('cajaMensaje').textContent='Caja abierta correctamente.'; await cargar();}catch(e){error(e);}finally{button.disabled=false;} });
- el('cerrarCaja').addEventListener('click',async()=>{ if(!el('cajaActiva').value) return; if(window.confirmarCambioCajaVenta && !window.confirmarCambioCajaVenta())return; if(!confirm('¿Cerrar la caja seleccionada? Ya no podrás registrar ventas en este turno.')) return; try{await api('/ventas/caja/'+el('cajaActiva').value+'/cerrar',{}); await cargar(); el('cajaMensaje').textContent='Caja cerrada.';}catch(e){error(e);} });
+ el('cerrarCaja').addEventListener('click',async()=>{
+  const id=el('cajaActiva').value;if(!id)return;
+  if(window.confirmarCambioCajaVenta && !window.confirmarCambioCajaVenta())return;
+  try {
+   const r=await api('/ventas/caja/'+id+'/arqueo');
+   const conteo=await Swal.fire({title:'Arqueo de caja',text:'Efectivo esperado: S/ '+Number(r.esperado).toFixed(2)+'. Cuenta el efectivo fisico e ingresa el importe.',input:'number',inputAttributes:{min:'0',step:'0.01'},showCancelButton:true,confirmButtonText:'Continuar'});
+   if(!conteo.isConfirmed || conteo.value==='')return;
+   let observacion='';
+   if(Math.round(Number(conteo.value)*100)!==Math.round(Number(r.esperado)*100)) {
+    const razon=await Swal.fire({title:'Explica la diferencia de caja',input:'text',inputAttributes:{maxlength:'250'},showCancelButton:true});
+    if(!razon.isConfirmed)return;observacion=razon.value;
+   }
+   await api('/ventas/caja/'+id+'/cerrar',{contado:conteo.value,observacion});await cargar();el('cajaMensaje').textContent='Caja cerrada con arqueo registrado.';
+  }catch(e){error(e);}
+ });
+ const movimiento=document.createElement('button');movimiento.type='button';movimiento.className='btn btn-outline-secondary ms-2';movimiento.textContent='Ingreso / egreso de efectivo';el('cerrarCaja').after(movimiento);
+ movimiento.addEventListener('click',async()=>{
+  const id=el('cajaActiva').value;if(!id){error(Error('Selecciona una caja'));return;}
+  const tipo=await Swal.fire({title:'Movimiento de efectivo',input:'select',inputOptions:{INGRESO:'Ingreso',EGRESO:'Egreso / devolucion'},showCancelButton:true});if(!tipo.isConfirmed)return;
+  const monto=await Swal.fire({title:'Monto en soles',input:'number',inputAttributes:{min:'0.01',step:'0.01'},showCancelButton:true});if(!monto.isConfirmed)return;
+  const motivo=await Swal.fire({title:'Motivo del movimiento',input:'text',inputAttributes:{maxlength:'250'},showCancelButton:true});if(!motivo.isConfirmed)return;
+  try{await api('/ventas/caja/'+id+'/movimientos',{tipo:tipo.value,monto:monto.value,motivo:motivo.value});el('cajaMensaje').textContent='Movimiento de efectivo registrado.';}catch(e){error(e);}
+ });
 });
 })();

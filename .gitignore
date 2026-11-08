@@ -1,4 +1,9 @@
 # Maven
+/nuevop/**/__pycache__/
+/nuevop/dist-production/
+# Archivos locales de modernizacion Java
+/.github/modernize/java-upgrade/**
+
 **/target/
 
 # Archivos sensibles
@@ -23,3 +28,99 @@ logs/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Perfil de produccion sin secretos
+!nuevop/src/main/resources/application-prod.properties
+!nuevop/src/test/resources/application-e2e.properties
+
+
+# Respaldo pendiente de eliminacion; mantener medios duplicados fuera de Git
+/imagenes-respaldo-*/
+
+# Reglas del proyecto nuevop
+/nuevop/**/HELP.md
+/nuevop/**/target/
+/nuevop/.mvn/wrapper/maven-wrapper.jar
+!/nuevop/**/src/main/**/target/
+!/nuevop/**/src/test/**/target/
+
+### STS ###
+/nuevop/**/.apt_generated
+/nuevop/**/.classpath
+/nuevop/**/.factorypath
+/nuevop/**/.project
+/nuevop/**/.settings
+/nuevop/**/.springBeans
+/nuevop/**/.sts4-cache
+
+### IntelliJ IDEA ###
+/nuevop/**/.idea
+/nuevop/**/*.iws
+/nuevop/**/*.iml
+/nuevop/**/*.ipr
+
+### NetBeans ###
+/nuevop/nbproject/private/
+/nuevop/nbbuild/
+/nuevop/dist/
+/nuevop/nbdist/
+/nuevop/.nb-gradle/
+/nuevop/**/build/
+!/nuevop/**/src/main/**/build/
+!/nuevop/**/src/test/**/build/
+
+### VS Code ###
+/nuevop/**/.vscode/
+
+# Credenciales locales (nunca versionar)
+/nuevop/**/application-secrets.properties
+/nuevop/**/.env
+/nuevop/**/.env.*
+!/nuevop/**/.env.example
+/nuevop/**/*.pem
+/nuevop/**/*.key
+/nuevop/**/*.p12
+/nuevop/**/*.pfx
+/nuevop/**/*.jks
+/nuevop/**/*.log
+/nuevop/**/*.err
+/nuevop/**/ACCESOS_SUCURSALES.txt
+/nuevop/**/*.sql
+!/nuevop/natural_time_estructura.sql
+!/nuevop/src/main/resources/db/migration/*.sql
+/nuevop/node_modules/
+/nuevop/playwright-report/
+/nuevop/test-results/
+
+# Contenido multimedia administrado localmente
+/nuevop/contenido-inicio/*
+!/nuevop/contenido-inicio/contenido-inicio-campos.json
+/nuevop/respaldos-locales/
+/nuevop/imagenes/
+
+# Comprobantes y codigos de pago locales
+/nuevop/src/main/resources/static/pagos/
+/nuevop/images/
+
+
+# Reubicacion de los ocho recursos que ya estaban versionados en la carpeta exterior.
+# Los demas archivos subidos por el negocio siguen fuera de Git.
+!/nuevop/imagenes/
+/nuevop/imagenes/**
+!/nuevop/imagenes/productos/
+!/nuevop/imagenes/slider/
+!/nuevop/imagenes/productos/Producto_10/
+!/nuevop/imagenes/productos/Producto_11/
+!/nuevop/imagenes/productos/Producto_12/
+!/nuevop/imagenes/productos/Producto_13/
+!/nuevop/imagenes/productos/Producto_14/
+!/nuevop/imagenes/productos/Producto_15/
+!/nuevop/imagenes/productos/Producto_16/
+!/nuevop/imagenes/productos/Producto_10/962be76b-65a9-4547-a93d-23ffc44ecbb9.png
+!/nuevop/imagenes/productos/Producto_11/ce023b37-f2f1-4d0a-82a3-4faf0bfa313e.png
+!/nuevop/imagenes/productos/Producto_12/494e943a-456d-4282-9d7d-be6f58314fcf.png
+!/nuevop/imagenes/productos/Producto_13/5f24eaee-82a5-4382-ab94-9e1b3629c031.png
+!/nuevop/imagenes/productos/Producto_14/1e9f271b-8dfd-477a-a7d0-4fc18db1de98.png
+!/nuevop/imagenes/productos/Producto_15/75ec361a-d61f-43b7-b2bb-836cc9aad354.png
+!/nuevop/imagenes/productos/Producto_16/97a22301-728a-43ac-9271-d7c5e3dfd556.png
+!/nuevop/imagenes/slider/1024fc0e-bb06-414f-8e09-363b8a08debc.jpg

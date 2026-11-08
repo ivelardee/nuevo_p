@@ -1,4 +1,5 @@
 package com.example.acceso.service;
+import com.example.acceso.dto.DetalleVentaDTO;
 
 import com.example.acceso.model.*;
 import com.example.acceso.repository.*;
@@ -15,6 +16,11 @@ import java.util.Map;
 
 @Service
 public class VentaService {
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
+
+ @Autowired(required=false) private InventarioService inventarioGeneral;
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private LoteService lotes;
+
 
     @Autowired private InventarioUbicacionRepository stockUbicacion;
     @Autowired private MovimientoUbicacionRepository movimientosUbicacion;
@@ -89,6 +95,7 @@ public class VentaService {
                 existencias.put(producto.getId(), inv);
                 stockDisponible = inv.getStock() == null ? 0 : inv.getStock();
             }
+            if(caja==null && reservas!=null)stockDisponible=reservas.disponible(producto);
             if (stockDisponible < item.getValue()) {
                 throw new IllegalArgumentException("Stock insuficiente para: " + producto.getNombre()
                         + ". Disponible: " + stockDisponible
@@ -181,11 +188,13 @@ public class VentaService {
                 detalleVenta.setSubtotal(detalle.getCantidad() * precio);
                 ventaDetalleRepository.save(detalleVenta);
                 
+                if(lotes!=null) lotes.salida(producto,caja==null?null:caja.getTienda(),detalle.getCantidad(),venta,"VENTA");
                 // Actualizar stock
                 if (caja == null) {
                     int stockAnterior = producto.getStock() != null ? producto.getStock() : 0;
                     producto.setStock(stockAnterior - detalle.getCantidad());
                     productoRepository.save(producto);
+                    if(inventarioGeneral!=null)inventarioGeneral.sincronizarGeneral(producto);
                     registrarSalidaVenta(venta, producto, detalle.getCantidad(), stockAnterior, usuario);
                 } else {
                     InventarioUbicacion inv = existencias.get(producto.getId());
@@ -374,6 +383,7 @@ public class VentaService {
                 throw new RuntimeException("Producto no disponible para la venta: " + producto.getNombre());
             }
             int stockDisponible = producto.getStock() != null ? producto.getStock() : 0;
+            if(reservas!=null)stockDisponible=reservas.disponible(producto);
             if (stockDisponible < cantidadProducto) {
                 throw new RuntimeException("Stock insuficiente para: " + producto.getNombre() + 
                     ". Stock disponible: " + stockDisponible + ", solicitado: " + cantidadProducto);
@@ -397,13 +407,16 @@ public class VentaService {
             venta.setEstado("COMPLETADA");
             venta.setDeuda(0.0);
             
+            if(lotes!=null) lotes.salida(producto,null,cantidadProducto,venta,"VENTA");
             // Actualizar stock
-            producto.setStock(stockDisponible - cantidadProducto);
+            int stockFisicoAnterior=producto.getStock()==null?0:producto.getStock();
+            producto.setStock(stockFisicoAnterior - cantidadProducto);
             productoRepository.save(producto);
+            if(inventarioGeneral!=null)inventarioGeneral.sincronizarGeneral(producto);
             
             // Guardar venta
             venta = ventaRepository.save(venta);
-            registrarSalidaVenta(venta, producto, cantidadProducto, stockDisponible, usuarioLogeado);
+            registrarSalidaVenta(venta, producto, cantidadProducto, stockFisicoAnterior, usuarioLogeado);
         }
     }
 

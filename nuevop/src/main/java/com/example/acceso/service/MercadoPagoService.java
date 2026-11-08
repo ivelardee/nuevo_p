@@ -17,6 +17,8 @@ import java.util.*;
 
 @Service
 public class MercadoPagoService {
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
+
     public static final String METODO="MERCADOPAGO";
     public static boolean esMercadoPago(String metodo) { return METODO.equalsIgnoreCase(metodo) || "MERCADOPAGO_PRUEBA".equalsIgnoreCase(metodo); }
     @PersistenceContext private EntityManager em;
@@ -27,7 +29,7 @@ public class MercadoPagoService {
     private final String publicKey;
     public MercadoPagoService(MercadoPagoClient client, PlatformTransactionManager manager, ObjectMapper json,
             @Value("${app.mercadopago.enabled:false}") boolean enabled,
-            @Value("${app.mercadopago.test-public-key:}") String publicKey) {
+            @Value("${app.mercadopago.public-key:${app.mercadopago.test-public-key:}}") String publicKey) {
         this.client=client;this.tx=new TransactionTemplate(manager);this.json=json;this.enabled=enabled;this.publicKey=publicKey;
     }
     public boolean habilitado() { return enabled && !publicKey.isBlank() && client.configurado(); }
@@ -81,7 +83,7 @@ public class MercadoPagoService {
             if(p!=null && (!reintentar || !"RECHAZADO".equals(p.estado))) return vista(p);
             vigente(pedido);
             if(pedido.getTotal()==null || !Double.isFinite(pedido.getTotal()) || pedido.getTotal()<=0) throw conflicto("El pedido no tiene un importe válido.");
-            p=new PagoMercadoPago();p.id=UUID.randomUUID().toString();p.pedido=pedido;
+            p=new PagoMercadoPago();p.produccion=client.produccion();p.id=UUID.randomUUID().toString();p.pedido=pedido;
             p.importe=BigDecimal.valueOf(pedido.getTotal()).setScale(2,RoundingMode.HALF_UP);
             em.persist(p);pedido.setEstadoPago("PENDIENTE");em.flush();return vista(p);
         });
@@ -115,6 +117,7 @@ public class MercadoPagoService {
             Pedido pedido=pedido(id,usuario);PagoMercadoPago p=ultimo(id);
             if(!"CREADO".equals(p.estado))return;
             vigente(pedido);
+            if(reservas!=null)reservas.asegurar(pedido,true);
             try { p.solicitud=json.writeValueAsString(Map.of("type","online","processing_mode","automatic",
                 "total_amount",p.importe.toPlainString(),"external_reference",p.id,"payer",pagador,
                 "transactions",Map.of("payments",List.of(Map.of("amount",p.importe.toPlainString(),"payment_method",metodo))))); }
@@ -157,12 +160,13 @@ public class MercadoPagoService {
         if(trabajo!=null) {
             try {
                 JsonNode respuesta=trabajo.orden()==null ? client.crear(trabajo.id(),trabajo.solicitud()) : client.consultar(trabajo.orden());
-                tx.executeWithoutResult(s->{em.find(Pedido.class,id,LockModeType.PESSIMISTIC_WRITE);PagoMercadoPago p=em.find(PagoMercadoPago.class,trabajo.id());aplicar(p,respuesta);});
+                tx.executeWithoutResult(s->{em.find(Pedido.class,id,LockModeType.PESSIMISTIC_WRITE);PagoMercadoPago p=em.find(PagoMercadoPago.class,trabajo.id());aplicar(p,respuesta);if(reservas!=null && "RECHAZADO".equals(p.estado))reservas.liberar(p.pedido);});
             } catch(MercadoPagoClient.Fallo ex) {
                 tx.executeWithoutResult(s->{em.find(Pedido.class,id,LockModeType.PESSIMISTIC_WRITE);PagoMercadoPago p=em.find(PagoMercadoPago.class,trabajo.id());
                     if(!"EN_PROCESO".equals(p.estado))return;
                     if(ex.definitivo && trabajo.orden()==null) {p.estado="RECHAZADO";p.solicitud=null;p.pedido.setEstadoPago("RECHAZADO");p.detalle="SOLICITUD_INVALIDA";}
                     else p.detalle="VERIFICANDO_RESPUESTA";
+                    if(reservas!=null && "RECHAZADO".equals(p.estado))reservas.liberar(p.pedido);
                     p.actualizado=Instant.now();
                 });
                 if(ex.definitivo && trabajo.orden()==null)throw ex;
@@ -178,7 +182,7 @@ public class MercadoPagoService {
         boolean valido=orden.matches("[A-Za-z0-9_-]{1,80}") && p.id.equals(r.path("external_reference").asText())
             && Objects.equals(p.vendedorId,r.path("user_id").asText()) && "PER".equals(r.path("country_code").asText())
             && (r.path("currency").isMissingNode() || "PEN".equals(r.path("currency").asText()))
-            && !r.path("live_mode").asBoolean(false) && (p.ordenId==null || p.ordenId.equals(orden)) && importeIgual(p.importe,r.path("total_amount"));
+            && r.path("live_mode").asBoolean(false)==p.produccion && (p.ordenId==null || p.ordenId.equals(orden)) && importeIgual(p.importe,r.path("total_amount"));
         p.actualizado=Instant.now();
         if(!valido){p.estado="REVISION";p.detalle="RESPUESTA_NO_COINCIDE";p.solicitud=null;p.pedido.setEstadoPago("REVISION");return;}
         p.ordenId=orden;p.solicitud=null;

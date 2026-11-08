@@ -267,7 +267,7 @@ public class ProductoController {
         return "redirect:/productos/listar";
     }
 
-    @GetMapping("/cambiar-estado/{id}")
+    @PostMapping("/cambiar-estado/{id}")
     public String cambiarEstado(@PathVariable("id") Long id, HttpSession session, RedirectAttributes ra) {
         if (!tienePermiso(session, "editar")) {
             ra.addFlashAttribute("error", "No tienes permiso para cambiar el estado del producto.");
@@ -419,7 +419,7 @@ public class ProductoController {
         Files.deleteIfExists(archivo);
     }
 
-    @GetMapping("/eliminar/{id}")
+    @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable("id") Long id, HttpSession session, RedirectAttributes ra) {
         if (!tienePermiso(session, "eliminar")) {
             ra.addFlashAttribute("error", "No tienes permiso para eliminar productos.");

@@ -73,7 +73,7 @@ public class PedidoController {
         return "redirect:/pedidos";
     }
 
-    @GetMapping("/pedidos/{id}/notificar-whatsapp")
+    @PostMapping("/pedidos/{id}/notificar-whatsapp")
     public String notificarWhatsapp(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
         if (!PermissionUtil.puedeEditar(session, OPCION_PEDIDOS)) {
             redirectAttributes.addFlashAttribute("error", "No tienes permiso para notificar pedidos.");

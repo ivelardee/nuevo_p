@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Historial de cajas - Natural Time</title>
+    <link href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/dashboard.css" rel="stylesheet">
+    <link href="/css/html-utilities.css" rel="stylesheet">
+    <link href="/css/module-content.css?v=3" rel="stylesheet">
+    <link href="/css/admin-design.css?v=3" rel="stylesheet">
+    <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+    <meta name="app-csrf" th:content="${appCsrf}">
+    <script src="/js/seguridad-operacion.js"></script>
+</head>
+<body class="module-page module-sales bg-light">
+<div class="d-flex app-min-vh">
+    <div th:replace="~{index :: navbar}"></div>
+    <main class="module-content flex-grow-1 p-4 app-main">
+        <th:block th:with="tituloModulo='Historial de cajas',grupoModulo='Ventas',descripcionModulo='Consulta los turnos, revisa el arqueo y descarga las ventas de cada caja.',iconoModulo='bi-safe'">
+            <div th:replace="~{index :: userheader}"></div>
+        </th:block>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <p class="text-muted mb-0"><strong th:text="${cajas.totalElements}">0</strong> cajas encontradas</p>
+            <a class="btn btn-outline-success" href="/ventas/nueva"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Volver a ventas</a>
+        </div>
+<form method="get" action="/ventas/caja/historial" class="card p-4 mb-4" aria-label="Filtrar historial de cajas">
+<h3 class="h6 fw-bold mb-3">
+<i class="bi bi-funnel me-2" aria-hidden="true">
+</i>Filtrar cajas</h3>
+<div class="row g-3">
+<div class="col-md-3">
+<label for="desde" class="form-label">Desde</label>
+<input id="desde" name="desde" type="date" class="form-control" th:value="${desde}">
+</div>
+<div class="col-md-3">
+<label for="hasta" class="form-label">Hasta</label>
+<input id="hasta" name="hasta" type="date" class="form-control" th:value="${hasta}">
+</div>
+<div class="col-md-3">
+<label for="tienda" class="form-label">Tienda</label>
+<select id="tienda" name="tiendaId" class="form-select">
+<option value="">Todas las permitidas</option>
+<option th:each="t:${tiendas}" th:value="${t.id}" th:selected="${tiendaId == t.id}" th:text="${t.nombre}">
+</option>
+</select>
+</div>
+<div class="col-md-3">
+<label for="estado" class="form-label">Estado</label>
+<select id="estado" name="abierta" class="form-select">
+<option value="">Todos</option>
+<option value="true" th:selected="${abierta == true}">Abierta</option>
+<option value="false" th:selected="${abierta == false}">Cerrada</option>
+</select>
+</div>
+</div>
+<div class="mt-3">
+<button class="btn btn-success">Consultar</button> <a class="btn btn-outline-secondary" href="/ventas/caja/historial">Limpiar filtros</a>
+</div>
+</form>
+<section class="card mb-4" aria-label="Cajas encontradas">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de cajas">
+<table class="table table-hover align-middle mb-0">
+<thead>
+<tr>
+<th>Caja</th>
+<th>Fecha / turno</th>
+<th>Tienda</th>
+<th>Responsable</th>
+<th>Estado</th>
+<th>Inicial</th>
+<th>Contado</th>
+<th>Diferencia</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="c:${cajas.content}">
+<td th:text="${c.id}">
+</td>
+<td>
+<span th:text="${c.fecha}">
+</span> · <span th:text="${c.turno}">
+</span>
+</td>
+<td th:text="${c.tienda != null ? c.tienda.nombre : 'Sin tienda'}">
+</td>
+<td th:text="${c.cajero != null ? c.cajero.nombre : 'Sin responsable'}">
+</td>
+<td>
+<span class="badge" th:classappend="${c.abierta ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}" th:text="${c.abierta ? 'Abierta' : 'Cerrada'}">
+</span>
+</td>
+<td th:text="${c.montoInicial != null ? 'S/ ' + #numbers.formatDecimal(c.montoInicial, 1, 2) : 'Sin registrar'}">
+</td>
+<td th:text="${c.efectivoContado != null ? 'S/ ' + #numbers.formatDecimal(c.efectivoContado, 1, 2) : 'Sin arqueo'}">
+</td>
+<td th:text="${c.diferencia != null ? 'S/ ' + #numbers.formatDecimal(c.diferencia, 1, 2) : 'Sin arqueo'}">
+</td>
+<td>
+<div class="d-flex gap-2">
+<a class="btn btn-sm btn-outline-success" th:href="@{/ventas/caja/historial/{id}(id=${c.id})}">Ver ventas</a>
+<a class="btn btn-sm btn-success" th:href="@{/ventas/caja/historial/{id}/excel(id=${c.id})}">Excel</a>
+<a class="btn btn-sm btn-outline-success" th:href="@{/ventas/caja/historial/{id}/pdf(id=${c.id})}">PDF</a>
+<a class="btn btn-sm btn-outline-success" th:href="@{/ventas/caja/historial/{id}/pdf(id=${c.id},ticket=true,descargar=false)}" target="_blank" rel="noopener">Ver ticket</a>
+</div>
+</td>
+</tr>
+<tr th:if="${cajas.empty}">
+<td colspan="9" class="text-center py-4">No hay cajas con estos filtros.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<nav class="d-flex justify-content-between align-items-center flex-wrap gap-3" aria-label="Paginación del historial">
+<a th:if="${cajas.hasPrevious()}" th:href="@{/ventas/caja/historial(desde=${desde},hasta=${hasta},tiendaId=${tiendaId},abierta=${abierta},pagina=${cajas.number-1})}">Anterior</a>
+<span th:text="${'Página ' + (cajas.totalPages == 0 ? 1 : cajas.number+1) + ' · ' + cajas.totalElements + ' cajas'}">
+</span>
+<a th:if="${cajas.hasNext()}" th:href="@{/ventas/caja/historial(desde=${desde},hasta=${hasta},tiendaId=${tiendaId},abierta=${abierta},pagina=${cajas.number+1})}">Siguiente</a>
+</nav>
+    </main>
+</div>
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="/js/html-actions.js"></script>
+</body>
+</html>

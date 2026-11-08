@@ -1,3 +1,7 @@
+## Operacion, pagos mixtos y preparacion para internet
+
+El proyecto incluye pagos mixtos, arqueo e historial de cajas. Los cobros reales y la publicacion requieren configurar y verificar los servicios del negocio.
+
 # Natural Time
 
 Aplicación web para catálogo, pedidos, ventas, caja, productos, inventario y reportes. Desarrollada con Java 21, Spring Boot 3.5.5, Maven, Thymeleaf y MySQL.
@@ -148,6 +152,153 @@ El servidor calcula el importe y no confía en el total enviado por el navegador
 
 Los pedidos guardan sus precios al crearse: cambiar una oferta no altera un pago
 pendiente ni un pedido anterior. Los descuentos se reflejan en la nota de venta.
+# Preparacion de operacion y publicacion
+
+El codigo incorpora pagos mixtos presenciales, arqueo, auditoria, conteos fisicos, alertas, lotes opcionales, configuracion de produccion y herramientas de respaldo. No se ha publicado un servidor ni activado una cuenta de cobros reales.
+
+## Pago presencial mixto
+
+En Nueva venta, continuar al pago y elegir MIXTO. Indicar el aporte de cada medio: efectivo, Yape, Plin, tarjeta o transferencia. Se admite cualquier combinacion de dos a cinco medios. Cada medio aparece una sola vez; sumar sus operaciones si se uso mas de una vez. Las referencias son opcionales.
+
+Ejemplo: total S/ 100, efectivo S/ 40 y Yape S/ 60. Si se reciben S/ 50 en efectivo, el vuelto es S/ 10. Se conservan S/ 40 como ingreso efectivo de la venta; Yape no incrementa el efectivo de caja. El servidor calcula la venta y exige que los aportes coincidan con ese total, sin confiar en el importe calculado por el navegador. No se acepta vuelto para medios digitales. Se muestra el desglose en el detalle y PDF.
+
+El registro presencial de Yape, tarjeta o transferencia es una declaracion del operador: este debe verificar la operacion en el dispositivo o cuenta del negocio. No representa una aprobacion automatica del banco.
+
+## Arqueo y movimientos
+
+Abrir caja con el monto inicial real. El boton Ingreso / egreso registra movimientos de efectivo con motivo y usuario. El cierre requiere contar el efectivo. Si hay diferencia respecto de lo esperado, se exige una explicacion. El cierre guarda esperado, contado, diferencia, observacion y fecha; no puede cerrarse por el metodo antiguo que omitia arqueo.
+
+Efectivo esperado = inicial + aportes efectivos de ventas + ingresos manuales - egresos manuales. El vuelto ya se descuenta mediante el aporte neto de la venta. Las devoluciones de dinero se registran como egresos cuando efectivamente se pagan; una nota de credito por si sola no confirma un reembolso de efectivo.
+
+Las ventas antiguas sin desglose se contabilizan por su medio registrado. Una venta antigua marcada MIXTO sin detalle, o sin medio de pago, bloquea el arqueo hasta su regularizacion. El panel Operacion muestra los ultimos 50 cierres.
+
+## Inventario y lotes
+
+El administrador entra a Operacion y alertas desde el menu de inicio, o a `/operacion`. El conteo fisico guarda responsable, motivo, saldo anterior y posterior. Nunca se generan cantidades iniciales a partir de suposiciones.
+
+Con `LOTES_ENABLED=false`, se mantiene el inventario por producto y ubicacion. Las alertas de vencimiento del historial de ingresos son orientativas: no representan unidades restantes de cada lote.
+
+Para usar trazabilidad real:
+
+1. Detener temporalmente ventas, transferencias e ingresos durante el inventario fisico.
+2. Activar `LOTES_ENABLED=true` y reiniciar. Mientras no haya lotes conciliados, las salidas sin lotes suficientes se rechazan.
+3. En Operacion registrar cada producto, ubicacion, codigo de lote, fecha de vencimiento y cantidad fisica. Completar todos los lotes de esa ubicacion antes de habilitarla para vender. El stock total pasa a ser la suma de los lotes contados. Para retirar un lote inexistente, registrar cantidad cero con motivo.
+4. Los nuevos ingresos registran lote y vencimiento. Las ventas y produccion seleccionan primero el lote vigente que vence antes (FEFO). No usan vencidos. Los ajustes por dano o merma permiten retirarlos. Las transferencias conservan lote y fecha.
+5. Las devoluciones con trazabilidad reponen los lotes originales. Una venta anterior a la activacion no tiene lotes identificados; su retorno requiere conteo fisico, sin inventar un lote.
+
+La trazabilidad no se reconstruye a partir del historial viejo. La modificacion del stock desde la ficha del producto se bloquea cuando el modo por lotes esta activo. El registro de solicitudes y los movimientos documentan cambios; la auditoria no pretende impedir que un administrador de la base altere directamente los datos.
+
+## Configuracion para internet
+
+La guía de despliegue para la VPS Ubuntu y `naturaltime-vps.duckdns.org` está en [deploy/linux/README.md](deploy/linux/README.md). Incluye servicio systemd, Nginx, configuración privada, respaldos programados y restauración en destinos vacíos. Construir el paquete aislado con `operacion/Build-Production.ps1` para no alterar una aplicación local que esté ejecutándose.
+
+Copiar `prod.env.example` a un archivo privado fuera de Git o configurar esas variables en el servicio del servidor. Los archivos de ejemplo no contienen credenciales reales. Configurar base, directorios persistentes y correo antes del arranque. El ejemplo no se carga automaticamente como archivo `.env`: las variables deben exportarse en el proceso o en su gestor de servicio.
+
+Compilar desde `nuevop`:
+
+```powershell
+.\mvnw.cmd -Pproduction -DskipTests clean package
+```
+
+El perfil Maven `production`, junto con `clean`, excluye la configuracion local de `application.properties` del JAR. Evita publicar un paquete construido con las propiedades privadas de desarrollo. Activar ademas el perfil de ejecucion `prod` con `SPRING_PROFILES_ACTIVE=prod`; son perfiles distintos y se requieren ambos.
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = 'prod'
+java -jar target/acceso-0.0.1-SNAPSHOT.jar
+```
+
+Se exige esquema validado, HTTPS mediante proxy, cookies Secure/HttpOnly/SameSite, tiempo de sesion, tokens CSRF y autenticacion para rutas administrativas. Borrar, activar/desactivar, notificar por WhatsApp y cerrar sesion utilizan POST. El script compartido protege formularios y fetch del mismo origen; no envia tokens a dominios externos.
+
+`nginx.conf.example` muestra el proxy HTTPS. Sustituir dominio y rutas de certificados. El programa escucha solo en loopback; no abrir el puerto 8080 a internet. Las cabeceras de proxy solo deben aceptarse desde el proxy local de confianza. La doble verificacion se activa por defecto en produccion y requiere correo funcional. Mantener una sola instancia mientras las sesiones, codigos y archivos residan localmente.
+
+La comprobacion `/operacion/salud` requiere administrador y devuelve disponibilidad de base. Los registros rotan en `APP_LOG_DIR`; revisar errores y resultados de respaldos con regularidad.
+
+## Migracion del esquema
+
+Antes de iniciar esta version sobre datos reales:
+
+1. Respaldar la base y archivos actuales y ensayar restauracion en una base vacia de prueba.
+2. En una base vacía de ensayo, arrancar el JAR de producción con Flyway habilitado y `ddl-auto=validate`; las migraciones versionadas crean el esquema.
+3. Para una base existente sin historial Flyway, ensayar primero su adopción con `app.schema.adoptar-base-existente=true`. El manifiesto debe coincidir antes de crear la línea base. Si falla, revisar el esquema; no desactivar las verificaciones ni aplicar `update` para saltarse el error.
+4. Ejecutar las pruebas, verificar imágenes y comparar los registros existentes antes de repetir el procedimiento sobre la base respaldada durante una ventana de mantenimiento.
+
+Crear un archivo de cliente MySQL privado, fuera del repositorio, con permisos de lectura restringidos:
+
+```ini
+[client]
+host=127.0.0.1
+user=usuario_migracion
+password=CONFIGURAR_PRIVADAMENTE
+```
+
+El archivo privado de cliente se utiliza con las herramientas de respaldo y restauracion siguientes. Para arrancar contra una copia, establecer `SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/NOMBRE_COPIA` y ejecutar `./mvnw.cmd spring-boot:run`. Revisar los errores de DDL: un mensaje de arranque exitoso por si solo no garantiza que todas las alteraciones se hayan aplicado. Hibernate no proporciona rollback automatico; MySQL puede confirmar DDL parcialmente.
+
+El repositorio incluye Flyway, migraciones `V1` y `V2`, y el ejecutor `operacion/Migrate.ps1`. El perfil prod aplica migraciones y valida las entidades. No modificar migraciones ya aplicadas: agregar una nueva versión y ensayarla sobre una copia. La integración continua también comprueba el arranque del JAR prod contra una base MySQL 8.4 vacía.
+
+El perfil `prod` utiliza `ddl-auto=validate`. Nunca cambiarlo a `update` para saltarse un fallo de migracion en produccion.
+
+La tabla historica `lote_stock` se conserva sin modificar. El nuevo control opcional por sede utiliza `lote_stock_operacion`: los registros antiguos no incluyen ubicacion y no se copian automaticamente a una sede supuesta. Mantener `LOTES_ENABLED=false` hasta conciliar productos, ubicaciones y cantidades desde conteos fisicos. La actualizacion no altera el stock de productos ni el inventario por sede.
+
+La autenticacion y CSRF estan activos por defecto tambien en desarrollo. Un primer acceso HTML a un modulo privado redirige al login; una solicitud API anonima recibe 401. Las sesiones usan cookies, sin incluir identificadores en las URL.
+
+## Respaldos y recuperacion
+
+El directorio `APP_DATA_DIR` contiene `imagenes/` y `contenido-inicio/`. Migrar alli los archivos que hoy estan en carpetas relativas antes de usar el perfil prod.
+
+```powershell
+.\operacion\Backup.ps1 -DefaultsFile C:\Privado\backup.cnf -Database natural_time -DataDirectory C:\NaturalTime\datos -Destination D:\Respaldos\NaturalTime
+```
+
+Estas herramientas requieren `mysql`/`mysqldump` compatibles con el servidor. El volcado usa una transaccion consistente para tablas InnoDB; no realizar cambios de estructura mientras se respalda. Programar el respaldo de archivos cuando no haya modificaciones de contenido o cargas en curso. Los respaldos contienen informacion del negocio: restringir el directorio, mantener una copia externa y definir retencion. No se borran automaticamente respaldos anteriores.
+
+El comando genera un respaldo bajo demanda; no registra tareas programadas. Para automatizarlo, configurar una cuenta de servicio en el Programador de tareas y verificar la primera ejecucion.
+
+Para ensayar restauracion, crear primero una base vacia y usar un directorio vacio:
+
+```powershell
+.\operacion\Restore.ps1 -BackupDirectory D:\Respaldos\NaturalTime\CARPETA -DefaultsFile C:\Privado\restore.cnf -TargetDatabase natural_time_ensayo -TargetDataDirectory C:\NaturalTime\ensayo
+# Despues de la verificacion, repetir el comando con -Apply.
+```
+
+Se verifican hashes y destinos antes de escribir; una base o carpeta con datos se rechaza. El script no elimina ni sobrescribe bases existentes. Probar lectura de comprobantes, acceso e imagenes despues de restaurar.
+
+## Mercado Pago y devoluciones online
+
+Se conserva TEST por defecto. Para una cuenta real configurar `MP_AMBIENTE=PRODUCCION`, `MP_PUBLIC_KEY`, `MP_ACCESS_TOKEN` y `MP_ENABLED=true` en el entorno privado. La cuenta verificada debe ser peruana y corresponder al ambiente; cada intento guarda si es real o de prueba y rechaza respuestas de otro ambiente. Finalizar los intentos pendientes del ambiente anterior antes de cambiar.
+
+No se activaron credenciales ni se ejecutaron cobros reales. Validar la cuenta, dominio y casos de pago con el proveedor antes de habilitar clientes. La reconciliacion consulta intentos en proceso desde el servidor; no depende de que el comprador mantenga abierta la pagina.
+
+Al crear el pedido se reservan unidades durante 20 minutos. Al iniciar el cobro se retienen hasta confirmar o rechazar el pago; un rechazo libera la reserva y un reintento vuelve a comprobar disponibilidad. La entrega consume el stock fisico y libera la reserva. Las ventas generales, transferencias y produccion respetan las unidades comprometidas. Con lotes activos, solo se reservan unidades vigentes.
+
+Un pedido con pago aprobado o en proceso no puede cancelarse simplemente cambiando su estado. En Operacion, el administrador puede solicitar el reembolso total de un pedido de Mercado Pago sin entregar. Se verifica orden, vendedor, ambiente e importe, se conserva una clave de idempotencia y solo se cancela/libera stock al confirmar el importe reembolsado. Un fallo de red mantiene el reembolso pendiente y se vuelve a consultar; no equivale a dinero devuelto. Las devoluciones parciales o de ventas ya entregadas requieren gestion contable y de inventario aparte. Los contracargos posteriores a pagos aprobados deben conciliarse con el proveedor.
+
+Estos flujos se prueban con respuestas simuladas del proveedor. Antes de abrir al publico sigue siendo necesario comprobar dominio, credenciales, correo, migracion y restauracion con los servicios reales del negocio.
+
+## Prueba de jornada antes de habilitar usuarios
+
+En una copia de datos: contar inventario inicial; abrir caja con S/ 50; vender S/ 100 con efectivo S/ 40 y Yape S/ 60, recibiendo S/ 50; verificar vuelto S/ 10, detalle/PDF y stock; registrar ingreso S/ 10 y egreso S/ 5; el efectivo esperado debe ser S/ 95. Cerrar contando S/ 95 y comprobar diferencia cero. Repetir con una diferencia explicada, permisos restringidos y un intento de venta con stock insuficiente. Con lotes, comprobar consumo del proximo a vencer y rechazo de vencidos.
+
+Probar ademas un pedido aprobado, un rechazo, perdida de conexion y dos entregas simultaneas; ensayar restauracion; revisar las alertas y registros. Usar primero una tienda y conciliar caja, ventas y stock diariamente antes de ampliar el uso.
+
+## Verificacion automatica
+
+```powershell
+.\mvnw.cmd '-Dtest=!AccesoApplicationTests,!*Pagina*,!*IntegrationTest,!ModuleDesignReviewTest' test
+node --test src/test/js/*.test.cjs
+.\src\test\ps\operacion.test.ps1
+```
+
+El primer comando excluye las pruebas antiguas que dependen de la base local. Las nuevas pruebas `OperacionWebTest`, `OperacionPersistenciaTest` y `PedidoEntregaConcurrencyTest` usan bases H2 temporales. Las pruebas PowerShell simulan MySQL: verifican archivos, integridad y protecciones; no sustituyen un ensayo con el servidor real. El workflow de GitHub ejecuta estas verificaciones al actualizar el repositorio.
+
+Referencias oficiales: [credenciales de Mercado Pago](https://www.mercadopago.com.pe/developers/en/docs/checkout-api-orders/resources/credentials), [paso a produccion](https://www.mercadopago.com.pe/developers/en/docs/checkout-api-orders/go-to-production), [reembolsos de Orders](https://www.mercadopago.com.pe/developers/en/reference/online-payments/checkout-api/refund-order/post), [sesiones en Spring Boot](https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html), [respaldo MySQL](https://downloads.mysql.com/docs/mysql-backup-excerpt-8.0-en.pdf).
+
+## Historial de cajas y descarga de ventas
+
+En Ventas seleccionar **Historial de cajas**, o entrar a `/ventas/caja/historial`. Se muestran cajas abiertas y cerradas, con filtros por fecha, tienda y estado y paginacion. **Ver ventas** abre productos, comprobantes, cobros por medio (incluido pago mixto), ingresos/egresos, notas de credito y arqueo. **Excel** descarga todo lo registrado en esa caja, sin limitarse a una pagina de ventas.
+
+El total de ventas se cuenta una sola vez por comprobante. Los importes de productos distribuyen descuentos, mientras las notas de credito se presentan por separado. Los cobros originales y los egresos de efectivo se conservan: una nota de credito no prueba por si sola un reembolso. Los arqueos historicos faltantes se muestran como no registrados.
+
+Requiere acceso de lectura a Nueva Venta o Historial de Ventas. El administrador puede consultar todas las cajas; las cuentas de sucursal solo su sede; los otros trabajadores, las cajas que abrieron o de las que fueron responsables. Las restricciones se aplican tambien al enlace directo y a Excel.
 
 ## Ventas, reportes e ingresos
 
@@ -291,6 +442,41 @@ Los cambios son de plantillas, estilos y navegación. No modifican contratos de 
 
 ## Referencias técnicas
 
+### Migraciones, conciliación y verificaciones operativas
+
+El esquema MySQL se versiona con Flyway en `src/main/resources/db/migration`. Hibernate debe usar `validate`; no uses `update` para modificar una instalación administrada con migraciones. V1 contiene el esquema inicial sin datos; V2 añade la trazabilidad de asignación de lotes históricos. No edites migraciones ya aplicadas: añade una versión nueva.
+
+Antes de adoptar una base existente, crea y verifica un respaldo con los scripts de `operacion` y ensaya su restauración en una base vacía. En PowerShell 7, desde `nuevop`:
+
+```powershell
+# Primera adopción del esquema existente: comprueba columnas, tipos y nulabilidad.
+./operacion/Migrate.ps1 -Database nombre_de_la_base -AdoptExisting
+# Base vacía o siguientes actualizaciones.
+./operacion/Migrate.ps1 -Database nombre_de_la_base
+```
+
+El script usa la configuración privada de conexión del proyecto. El modo de adopción es explícito; no activa `baseline-on-migrate` ni permite `clean`. La comprobación inicial de columnas no sustituye una revisión de índices, claves y datos ni la prueba de restauración.
+
+En **Operación → Preparar lotes por sede**, registra las cantidades y sedes comprobadas físicamente. La preparación no cambia el stock físico ni borra los lotes históricos. Mantén `LOTES_ENABLED=false` hasta conciliar las diferencias; el arranque comprueba la conciliación cuando se activa el control. No asignes sedes por suposición.
+
+`operacion/Backup-Daily.ps1` guarda los respaldos y `ultimo-respaldo.json` en `%LOCALAPPDATA%/NaturalTime/respaldos-diarios`; la configuración privada reside en `%LOCALAPPDATA%/NaturalTime/config/backup.cnf`. La automatización local está programada a las 02:00 de Lima y requiere el equipo y Codex disponibles. No elimina respaldos anteriores; revisa periódicamente espacio y restauración.
+
+Las pruebas de navegador usan H2 y usuarios temporales, sin la base comercial ni pagos o correo reales:
+
+```powershell
+npm ci
+npx playwright install chromium
+$env:E2E_PASSWORD = 'E2E-' + [guid]::NewGuid().ToString('N')
+npx playwright test
+node --test src/test/js/*.test.cjs
+```
+
+Las verificaciones externas están desactivadas en la suite habitual. El envío SMTP real queda pendiente por decisión del usuario tras el rechazo de las credenciales. El panel de integraciones permite verificar la cuenta de Mercado Pago de pruebas sin cobrar; esta comprobación no equivale a completar una compra de extremo a extremo.
+
+Los DTO utilizados por ventas y compras están en `com.example.acceso.dto`. Se retiraron las clases de cliente sin referencias (`ClienteDTO`, `ClienteDAO`, `ClienteDAOImpl`). Los servicios conservan las reglas de negocio y los repositorios el acceso a datos.
+
+Referencias: [Flyway baseline](https://documentation.red-gate.com/flyway/reference/commands/baseline), [pruebas con Playwright](https://playwright.dev/docs/intro).
+
 #### Reference Documentation
 For further reference, please consider the following sections:
 
@@ -318,3 +504,23 @@ While most of the inheritance is fine, it also inherits unwanted elements like `
 To prevent this, the project POM contains empty overrides for these elements.
 If you manually switch to a different parent and actually want the inheritance, you need to remove those overrides.
 
+# Verificación del proyecto — 8 de noviembre de 2026
+
+- Servidor local: http://localhost:8080. Inicio, catálogo, login y registro respondieron HTTP 200; API administrativa sin sesión respondió 401.
+- Java: 198 casos registrados, 196 aprobados y 2 externos omitidos. Se repitieron los cuatro casos de OperacionWebTest tras corregir la plantilla del historial; sin fallos ni errores en los informes finales.
+- JavaScript: 14 pruebas aprobadas.
+- Navegador: 6 pruebas aprobadas, escritorio y Pixel 7. Incluyen páginas públicas sin desbordamiento horizontal, rechazo de APIs sin permisos y apertura de caja, venta en efectivo, cierre con arqueo e historial. Usan H2 y datos ficticios, no la base comercial.
+- Respaldo/restauración: pruebas de integridad y protección de destinos ocupados aprobadas. Respaldo diario ejecutado: ultimo-respaldo.json OK y manifest.json presente.
+- Migraciones: probadas sobre copia restaurada y base vacía; segunda ejecución sin migraciones pendientes. Base principal adoptada en V1 y actualizada a V2; se conservan los 42 lotes históricos.
+- Paquete de producción: compilado en directorio aislado, con migraciones y sin application.properties ni application-secrets.properties.
+
+## Cambios
+
+Permisos centralizados de módulos y APIs; normalización de nombres de permisos; respuestas HTTP de errores y validaciones de compras; DTO de ventas/compras organizados en dto; eliminación de las clases de cliente sin uso; preparación y trazabilidad de lotes por sede; comprobaciones administrativas de integraciones; migraciones Flyway; respaldo diario a las 02:00 de Lima; pruebas de navegador integradas en CI; ajustes de controles móviles y texto del historial.
+
+## Pendientes externos y operativos
+
+- Envío SMTP real: pendiente por decisión del usuario tras rechazo de credenciales. No se volvió a intentar.
+- Mercado Pago: comprobación de cuenta sandbox realizada, sin cobros. La compra completa con el proveedor no está verificada de extremo a extremo.
+- Lotes: la herramienta está disponible, pero falta asignar cantidades y sedes reales y conciliar antes de activar LOTES_ENABLED. No se inventaron asignaciones.
+- Respaldo programado: requiere equipo y Codex disponibles; conservar copias fuera del equipo y comprobar periódicamente su restauración.

@@ -28,6 +28,12 @@ import java.util.Map;
 
 @Service
 public class PedidoService {
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
+
+ @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
+
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private LoteService lotes;
+
     public static final String ESTADO_PENDIENTE = "PENDIENTE";
     public static final String ESTADO_LISTO = "LISTO";
     public static final String ESTADO_ATENDIDO = "ATENDIDO";
@@ -42,6 +48,7 @@ public class PedidoService {
     private final SerieComprobanteRepository serieComprobanteRepository;
     private final PromocionService promocionService;
     private final CorreoService correoService;
+    private final InventarioService inventarioService;
 
     public PedidoService(PedidoRepository pedidoRepository,
                          PedidoDetalleRepository pedidoDetalleRepository,
@@ -50,7 +57,7 @@ public class PedidoService {
                          VentaDetalleRepository ventaDetalleRepository,
                          SerieComprobanteRepository serieComprobanteRepository,
                          PromocionService promocionService,
-                         CorreoService correoService) {
+                         CorreoService correoService, InventarioService inventarioService) {
         this.pedidoRepository = pedidoRepository;
         this.pedidoDetalleRepository = pedidoDetalleRepository;
         this.productoRepository = productoRepository;
@@ -59,6 +66,7 @@ public class PedidoService {
         this.serieComprobanteRepository = serieComprobanteRepository;
         this.promocionService = promocionService;
         this.correoService = correoService;
+        this.inventarioService = inventarioService;
     }
 
     @Transactional
@@ -92,9 +100,10 @@ public class PedidoService {
 
         double total = 0.0;
         double subtotal = 0.0;
-        for (Map.Entry<Long, Integer> item : carrito.entrySet()) {
-            Producto producto = productoRepository.findById(item.getKey())
+        for (Map.Entry<Long, Integer> item : new java.util.TreeMap<>(carrito).entrySet()) {
+            Producto producto = productoRepository.findByIdForUpdate(item.getKey())
                     .orElseThrow(() -> new IllegalArgumentException("Un producto del carrito ya no existe."));
+            if(entityManager!=null)entityManager.refresh(producto,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
             int cantidad = item.getValue() == null ? 0 : item.getValue();
             if (cantidad <= 0) continue;
             if (producto.getEstado() == null || producto.getEstado() != 1) {
@@ -120,12 +129,14 @@ public class PedidoService {
         }
         pedido.setSubtotal(subtotal);
         pedido.setTotal(total);
-        return pedidoRepository.save(pedido);
+        pedido=pedidoRepository.save(pedido);
+        if(reservas!=null)reservas.asegurar(pedido,false);
+        return pedido;
     }
 
     @Transactional
     public void cambiarEstadoPago(Long pedidoId, String estadoPago) {
-        Pedido pedido = buscarPorId(pedidoId);
+        Pedido pedido = pedidoRepository.bloquear(pedidoId).orElse(null);
         if (pedido == null) {
             throw new IllegalArgumentException("Pedido no encontrado.");
         }
@@ -134,6 +145,7 @@ public class PedidoService {
         if (!List.of("PENDIENTE", "VERIFICADO", "OBSERVADO").contains(normalizado)) {
             throw new IllegalArgumentException("Estado de pago invalido.");
         }
+        if(reservas!=null && "VERIFICADO".equals(normalizado))reservas.asegurar(pedido,true);
         pedido.setEstadoPago(normalizado);
         pedido.setFechaVerificacionPago("VERIFICADO".equals(normalizado) ? LocalDate.now() : null);
         pedidoRepository.save(pedido);
@@ -158,7 +170,7 @@ public class PedidoService {
 
     @Transactional
     public void cambiarEstado(Long pedidoId, String estado) {
-        Pedido pedido = buscarPorId(pedidoId);
+        Pedido pedido = pedidoRepository.bloquear(pedidoId).orElse(null);
         if (pedido == null) {
             throw new IllegalArgumentException("Pedido no encontrado.");
         }
@@ -166,6 +178,7 @@ public class PedidoService {
         if (!List.of(ESTADO_PENDIENTE, ESTADO_LISTO, ESTADO_ATENDIDO, ESTADO_ENTREGADO, ESTADO_CANCELADO).contains(normalizado)) {
             throw new IllegalArgumentException("Estado de pedido invalido.");
         }
+        if(ESTADO_CANCELADO.equals(normalizado))validarCancelacionPago(pedido);
         if (!ESTADO_CANCELADO.equals(normalizado) && !ESTADO_PENDIENTE.equals(normalizado)) exigirPagoAprobado(pedido);
         if (ESTADO_ENTREGADO.equals(pedido.getEstado()) && (ESTADO_ENTREGADO.equals(normalizado) || ESTADO_ATENDIDO.equals(normalizado))) return;
         validarCambioEstado(pedido.getEstado(), ESTADO_ATENDIDO.equals(normalizado) ? ESTADO_ENTREGADO : normalizado);
@@ -173,13 +186,14 @@ public class PedidoService {
             generarBoletaSiCorresponde(pedido);
             normalizado = ESTADO_ENTREGADO;
         }
+        if(reservas!=null && ESTADO_CANCELADO.equals(normalizado))reservas.liberar(pedido);
         pedido.setEstado(normalizado);
         pedidoRepository.save(pedido);
     }
 
     @Transactional
     public void cancelarPorCliente(Long pedidoId, Usuario usuario) {
-        Pedido pedido = buscarPorId(pedidoId);
+        Pedido pedido = pedidoRepository.bloquear(pedidoId).orElse(null);
         if (pedido == null || usuario == null || usuario.getCliente() == null
                 || pedido.getCliente() == null || !pedido.getCliente().getId().equals(usuario.getCliente().getId())) {
             throw new IllegalArgumentException("Pedido no encontrado.");
@@ -187,12 +201,15 @@ public class PedidoService {
         if (!List.of(ESTADO_PENDIENTE, ESTADO_LISTO).contains(pedido.getEstado())) {
             throw new IllegalArgumentException("Solo puedes cancelar pedidos pendientes o listos.");
         }
+        validarCancelacionPago(pedido);
+        if(reservas!=null)reservas.liberar(pedido);
         pedido.setEstado(ESTADO_CANCELADO);
         pedidoRepository.save(pedido);
     }
 
+    @Transactional
     public void notificarListoPorCorreo(Long pedidoId) throws Exception {
-        Pedido pedido = buscarPorId(pedidoId);
+        Pedido pedido = pedidoRepository.bloquear(pedidoId).orElse(null);
         if (pedido == null) throw new IllegalArgumentException("Pedido no encontrado.");
         exigirPagoAprobado(pedido);
         if (pedido.getCliente() == null || pedido.getCliente().getCorreo() == null || pedido.getCliente().getCorreo().isBlank()) {
@@ -204,8 +221,9 @@ public class PedidoService {
         pedidoRepository.save(pedido);
     }
 
+    @Transactional
     public String crearWhatsappListoUrl(Long pedidoId) {
-        Pedido pedido = buscarPorId(pedidoId);
+        Pedido pedido = pedidoRepository.bloquear(pedidoId).orElse(null);
         if (pedido == null) throw new IllegalArgumentException("Pedido no encontrado.");
         exigirPagoAprobado(pedido);
         if (pedido.getCliente() == null || pedido.getCliente().getCelular() == null || pedido.getCliente().getCelular().isBlank()) {
@@ -221,6 +239,11 @@ public class PedidoService {
 
     public long contarPendientes() {
         return pedidoRepository.countByEstado(ESTADO_PENDIENTE);
+    }
+
+    private void validarCancelacionPago(Pedido pedido) {
+        if(MercadoPagoService.esMercadoPago(pedido.getMetodoPago()) && !java.util.Set.of("PENDIENTE","RECHAZADO","REEMBOLSADO").contains(java.util.Objects.toString(pedido.getEstadoPago(),"")))
+            throw new IllegalArgumentException("Este pedido tiene un pago aprobado o en proceso. Resuelve el pago o reembolso antes de cancelar");
     }
 
     private void validarCambioEstado(String estadoActual, String nuevoEstado) {
@@ -244,6 +267,7 @@ public class PedidoService {
 
     private void generarBoletaSiCorresponde(Pedido pedido) {
         if (pedido.getVenta() != null) return;
+        if(reservas!=null)reservas.asegurar(pedido,true);
         SerieComprobante serie = serieComprobanteRepository.findByNombreIgnoreCase("Nota de Venta")
                 .or(() -> serieComprobanteRepository.findByCodigoIgnoreCase("NV"))
                 .orElseThrow(() -> new IllegalStateException("No existe una serie de Nota de Venta activa."));
@@ -275,14 +299,17 @@ public class PedidoService {
         for (PedidoDetalle pedidoDetalle : obtenerDetalles(pedido)) {
             Producto producto = pedidoDetalle.getProducto() == null ? null
                     : productoRepository.findByIdForUpdate(pedidoDetalle.getProducto().getId()).orElse(null);
+            if(producto!=null && entityManager!=null)entityManager.refresh(producto,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
             int cantidad = pedidoDetalle.getCantidad() != null ? pedidoDetalle.getCantidad() : 0;
             if (producto == null || cantidad <= 0) continue;
             int stock = producto.getStock() != null ? producto.getStock() : 0;
             if (stock < cantidad) {
                 throw new IllegalStateException("Stock insuficiente para generar boleta de " + producto.getNombre() + ".");
             }
+            if(lotes!=null) lotes.salida(producto,null,cantidad,venta,"VENTA");
             producto.setStock(stock - cantidad);
             productoRepository.save(producto);
+            inventarioService.sincronizarGeneral(producto);
 
             VentaDetalle ventaDetalle = new VentaDetalle();
             ventaDetalle.setVenta(venta);
@@ -293,6 +320,7 @@ public class PedidoService {
             ventaDetalleRepository.save(ventaDetalle);
         }
         pedido.setVenta(venta);
+        if(reservas!=null)reservas.liberar(pedido);
     }
 
     private String generarNumeroDocumento(SerieComprobante serie) {

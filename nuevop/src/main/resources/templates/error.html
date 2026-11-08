@@ -9,6 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/variables.css}">
     <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
 <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+<meta name="app-csrf" th:content="${appCsrf}"><script src="/js/seguridad-operacion.js"></script>
 </head>
 <body class="bg-light d-flex align-items-center justify-content-center app-min-vh">
     <div class="container">

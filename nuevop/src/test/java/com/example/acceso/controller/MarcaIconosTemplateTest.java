@@ -9,6 +9,14 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MarcaIconosTemplateTest {
+    @Test void tituloYPieDelPanelToleranUnaConfiguracionAusente() {
+        var engine = engine();
+        var context = new Context();
+        String titulo = engine.process("index", Set.of("title"), context);
+        String pie = engine.process("index", Set.of("footer"), context);
+        assertTrue(titulo.contains("Natural Time"));
+        assertTrue(pie.contains("Natural Time"));
+    }
     private SpringTemplateEngine engine() {
         var resolver = new ClassLoaderTemplateResolver();
         resolver.setPrefix("templates/");resolver.setSuffix(".html");

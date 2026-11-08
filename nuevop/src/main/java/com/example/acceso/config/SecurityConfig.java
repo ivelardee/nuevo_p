@@ -10,6 +10,12 @@ import java.time.Duration;
 @Configuration
 public class SecurityConfig {
 
+    // La politica se conserva aunque la configuracion local no se distribuya.
+    @Bean
+    public org.springframework.boot.web.servlet.ServletContextInitializer sesionesConCookies() {
+        return context -> context.setSessionTrackingModes(java.util.Set.of(jakarta.servlet.SessionTrackingMode.COOKIE));
+    }
+
     /**
      * Bean de BCryptPasswordEncoder para encriptación de contraseñas
      * Strength: 10 (tiempo de procesamiento moderado para balance entre seguridad y performance)

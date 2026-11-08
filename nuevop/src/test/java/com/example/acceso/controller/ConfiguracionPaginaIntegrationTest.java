@@ -50,6 +50,7 @@ class ConfiguracionPaginaIntegrationTest {
   var session=new MockHttpSession();session.setAttribute("usuarioLogeado",user);
   mvc.perform(get("/configuracion/gestion").session(session)).andExpect(status().isOk());
   mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/configuracion/inicio/textos").session(session)
+    .param("_csrf",(String)session.getAttribute("appCsrf"))
     .param("token",(String)session.getAttribute("inicioToken")).param("texto.heroTitulo","<script>mi título</script>")
     .param("texto.navNosotros","Nuestra historia").param("texto.cierreBoton","Ir a la tienda"))
     .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/configuracion/gestion#pagina-publica"));

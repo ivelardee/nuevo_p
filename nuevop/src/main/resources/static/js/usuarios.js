@@ -166,7 +166,7 @@ function confirmarDesactivarUsuario(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/usuarios/cambiar-estado/' + id;
+            window.enviarOperacion('/usuarios/cambiar-estado/' + id);
         }
     });
     return false;
@@ -198,7 +198,7 @@ function confirmarActivarUsuario(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/usuarios/cambiar-estado/' + id;
+            window.enviarOperacion('/usuarios/cambiar-estado/' + id);
         }
     });
     return false;
@@ -230,7 +230,7 @@ function confirmarEliminarUsuario(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/usuarios/eliminar/' + id;
+            window.enviarOperacion('/usuarios/eliminar/' + id);
         }
     });
     return false;

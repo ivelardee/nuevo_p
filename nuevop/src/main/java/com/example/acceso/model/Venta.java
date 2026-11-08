@@ -109,6 +109,10 @@ public class Venta {
     @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<VentaDetalle> detalles = new ArrayList<>();
 
+    @OneToMany(mappedBy="venta", cascade=CascadeType.ALL, orphanRemoval=true)
+    private List<VentaPago> pagos = new ArrayList<>();
+    public List<VentaPago> getPagos() { return pagos; }
+
     // ========== CONSTRUCTORES ==========
     
     public Venta() {}

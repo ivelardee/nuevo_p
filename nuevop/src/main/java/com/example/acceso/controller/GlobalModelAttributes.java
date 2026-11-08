@@ -12,6 +12,9 @@ public class GlobalModelAttributes {
     @Autowired
     private LogoConfigService logoConfigService;
 
+    @ModelAttribute("appCsrf")
+    public String appCsrf(jakarta.servlet.http.HttpSession session) { return com.example.acceso.config.OperacionSecurityInterceptor.token(session); }
+
     @ModelAttribute("logoConfig")
     public LogoConfig logoConfig() {
         return logoConfigService.obtenerConfig();

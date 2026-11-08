@@ -10,6 +10,7 @@ import java.util.List;
 @Repository
 public interface VentaDetalleRepository extends JpaRepository<VentaDetalle, Long> {
     List<VentaDetalle> findByVenta(Venta venta);
+    List<VentaDetalle> findByVentaIdInOrderByVentaIdAscIdAsc(java.util.Collection<Long> ids);
 
     @Query("""
             select d

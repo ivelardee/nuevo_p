@@ -18,11 +18,11 @@ class ProduccionPaginaIntegrationTest {
  @Autowired UsuarioRepository usuarios;
  @Autowired org.springframework.transaction.support.TransactionTemplate tx;
  @Test void sinSesionRedirigeAlLogin() throws Exception {
-  mvc.perform(get("/produccion")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
+  mvc.perform(get("/produccion").accept(org.springframework.http.MediaType.TEXT_HTML)).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
  }
- @Test void sinPermisoRedirigeAlInicio() throws Exception {
+ @Test void sinPermisoDevuelve403() throws Exception {
   MockHttpSession s=new MockHttpSession();s.setAttribute("usuarioLogeado",new Usuario());
-  mvc.perform(get("/produccion").session(s)).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/?error=sinPermiso"));
+  mvc.perform(get("/produccion").session(s)).andExpect(status().isForbidden());
  }
  @Test void cargaPaginaCompletaConDatosReales() throws Exception {
   Usuario u=tx.execute(status -> { Usuario encontrado=usuarios.findAll().stream().filter(x->x.getPerfil()!=null && "administrador".equalsIgnoreCase(x.getPerfil().getNombre())).findFirst().orElseThrow(); encontrado.getPerfil().getPermisos().size();return encontrado; });

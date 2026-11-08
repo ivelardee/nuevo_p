@@ -224,7 +224,7 @@ public class ConfiguracionController {
         return color != null && color.matches("^#[0-9a-fA-F]{6}$") ? color : fallback;
     }
 
-    @GetMapping("/slider/eliminar/{id}")
+    @PostMapping("/slider/eliminar/{id}")
     public String eliminarSlider(@PathVariable Long id, HttpSession session, RedirectAttributes ra) {
         if (!PermissionUtil.puedeEliminar(session, OPCION_CONFIG)) {
             ra.addFlashAttribute("error", "No tienes permiso para eliminar slides.");
@@ -235,7 +235,7 @@ public class ConfiguracionController {
         return "redirect:/configuracion/gestion";
     }
 
-    @GetMapping("/slider/cambiar-estado/{id}")
+    @PostMapping("/slider/cambiar-estado/{id}")
     public String cambiarEstadoSlider(@PathVariable Long id, HttpSession session, RedirectAttributes ra) {
         if (!PermissionUtil.puedeEditar(session, OPCION_CONFIG)) {
             ra.addFlashAttribute("error", "No tienes permiso para cambiar el estado.");

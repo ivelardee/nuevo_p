@@ -1,4 +1,4 @@
-package com.example.acceso.service;
+package com.example.acceso.dto;
 
 public class DetalleVentaDTO {
     private Long productoId;

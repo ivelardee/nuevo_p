@@ -18,7 +18,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 @Configuration
 public class DataInitializer {
-    private static final String ADMIN_CORREO = "irwinvelarde14@gmail.com";
+    @Value("${app.admin.initial-email:}")
+    private String adminCorreo;
 
     @Bean
     public CommandLineRunner inicializarDatos(
@@ -165,7 +166,7 @@ public class DataInitializer {
             Usuario usuarioAdmin = new Usuario();
             usuarioAdmin.setNombre("Administrador del Sistema");
             usuarioAdmin.setUsuario("admin");
-            usuarioAdmin.setCorreo(ADMIN_CORREO);
+            usuarioAdmin.setCorreo(adminCorreo == null || adminCorreo.isBlank() ? null : adminCorreo.trim());
             usuarioAdmin.setClave(passwordEncoder.encode(initialAdminPassword));
             usuarioAdmin.setPerfil(perfilAdmin);
             usuarioAdmin.setEsSuperAdmin(true);
@@ -179,10 +180,6 @@ public class DataInitializer {
         boolean adminActualizado = false;
         if (adminExistente.getEsSuperAdmin() == null || !adminExistente.getEsSuperAdmin()) {
             adminExistente.setEsSuperAdmin(true);
-            adminActualizado = true;
-        }
-        if (!ADMIN_CORREO.equalsIgnoreCase(adminExistente.getCorreo())) {
-            adminExistente.setCorreo(ADMIN_CORREO);
             adminActualizado = true;
         }
         if (adminActualizado) {

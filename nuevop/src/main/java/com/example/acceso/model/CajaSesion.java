@@ -37,4 +37,14 @@ public class CajaSesion {
     private Boolean abierta;
     public Boolean getAbierta() { return abierta; }
     public void setAbierta(Boolean value) { abierta=value; }
+    @Column(precision=12,scale=2) private BigDecimal efectivoEsperado;
+    @Column(precision=12,scale=2) private BigDecimal efectivoContado;
+    @Column(precision=12,scale=2) private BigDecimal diferencia;
+    private java.time.LocalDateTime fechaCierre;
+    @Column(length=250) private String observacionCierre;
+    public BigDecimal getEfectivoEsperado(){return efectivoEsperado;} public void setEfectivoEsperado(BigDecimal v){efectivoEsperado=v;}
+    public BigDecimal getEfectivoContado(){return efectivoContado;} public void setEfectivoContado(BigDecimal v){efectivoContado=v;}
+    public BigDecimal getDiferencia(){return diferencia;} public void setDiferencia(BigDecimal v){diferencia=v;}
+    public java.time.LocalDateTime getFechaCierre(){return fechaCierre;} public void setFechaCierre(java.time.LocalDateTime v){fechaCierre=v;}
+    public String getObservacionCierre(){return observacionCierre;} public void setObservacionCierre(String v){observacionCierre=v;}
 }

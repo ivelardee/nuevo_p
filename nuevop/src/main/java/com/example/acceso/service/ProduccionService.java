@@ -7,6 +7,10 @@ import java.time.*;
 import java.util.*;
 @Service
 public class ProduccionService {
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
+
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private LoteService lotes;
+
  private final UbicacionInventarioRepository ubicaciones;
  private final InventarioUbicacionRepository inventario;
  private final ProductoRepository productos;
@@ -27,7 +31,9 @@ public class ProduccionService {
   if(!Integer.valueOf(1).equals(p.getEstado()))throw new IllegalArgumentException("Producto inactivo");
   InventarioUbicacion i=inventario.bloquear(productoId,ubicacionId).orElseThrow(()->new IllegalArgumentException("No hay inventario de este producto en la ubicación"));
   int anterior=t.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL?(p.getStock()==null?0:p.getStock()):(i.getStock()==null?0:i.getStock());
+  if(t.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL && reservas!=null && cantidad>reservas.disponible(p))throw new IllegalArgumentException("El stock esta reservado para pedidos");
   if(cantidad>anterior)throw new IllegalArgumentException("Stock insuficiente. Disponible: "+anterior);
+  if(lotes!=null)lotes.salida(p,t,cantidad,null,"PRODUCCION");
   i.setStock(anterior-cantidad);
   if(t.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL)p.setStock(i.getStock());
   MovimientoUbicacion m=new MovimientoUbicacion();m.setProducto(p);m.setUbicacion(t);m.setTipo("SALIDA");m.setMotivo("PRODUCCION");m.setReferencia("USO-PRODUCCION");m.setCantidad(cantidad);m.setStockAnterior(anterior);m.setStockPosterior(i.getStock());m.setUsuario(operador);m.setResponsableProduccion(responsable);m.setObservacion(observacion==null?null:observacion.trim());m.setFecha(LocalDateTime.now(ZoneId.of("America/Lima")));return movimientos.save(m);

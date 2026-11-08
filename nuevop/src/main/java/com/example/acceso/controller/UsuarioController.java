@@ -262,7 +262,7 @@ public String guardar(@ModelAttribute("formUsuario") Usuario usuario,
 
     // Eliminar usuario
 
-    @GetMapping("/eliminar/{id}")
+    @PostMapping("/eliminar/{id}")
 public String eliminar(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
     if (!PermissionUtil.puedeEliminar(session, OPCION_USUARIOS)) {
         redirectAttributes.addFlashAttribute("errorMensaje", "No tienes permiso para eliminar usuarios.");
@@ -283,7 +283,7 @@ public String eliminar(@PathVariable Long id, HttpSession session, RedirectAttri
 }
 
     // Cambiar estado activo/inactivo del usuario
-    @GetMapping("/cambiar-estado/{id}")
+    @PostMapping("/cambiar-estado/{id}")
 public String cambiarEstado(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
     if (!PermissionUtil.puedeEditar(session, OPCION_USUARIOS)) {
         redirectAttributes.addFlashAttribute("errorMensaje", "No tienes permiso para cambiar el estado de usuarios.");

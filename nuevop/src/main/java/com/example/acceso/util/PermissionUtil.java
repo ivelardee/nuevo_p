@@ -16,9 +16,10 @@ public final class PermissionUtil {
     @SuppressWarnings("unchecked")
     // Método para obtener la lista de permisos desde la sesión de manera segura
     private static List<Permiso> obtenerPermisos(HttpSession session) {
+        if (session == null) return List.of();
         Object permisos = session.getAttribute("misPermisos");
         if (permisos instanceof List<?>) {
-            return (List<Permiso>) permisos;
+            return ((List<?>) permisos).stream().filter(Permiso.class::isInstance).map(Permiso.class::cast).toList();
         }
         return List.of();
     }
@@ -28,7 +29,7 @@ public final class PermissionUtil {
             return true;
         }
         for (Permiso permiso : obtenerPermisos(session)) {
-            if (permiso != null && permiso.getOpcion() != null && opcionNombre.equals(permiso.getOpcion().getNombre())) {
+            if (permiso != null && permiso.getOpcion() != null && normalizar(opcionNombre).equals(normalizar(permiso.getOpcion().getNombre()))) {
                 return switch (tipoPermiso) {
                     case "ver" -> permiso.isPuedeVer();
                     case "crear" -> permiso.isPuedeCrear();
@@ -42,11 +43,17 @@ public final class PermissionUtil {
     }
     // Método para verificar si el usuario tiene perfil de administrador
     private static boolean esAdministrador(HttpSession session) {
+        if (session == null) return false;
         Object usuarioObj = session.getAttribute("usuarioLogeado");
         if (usuarioObj instanceof Usuario usuario && usuario.getPerfil() != null) {
             return "administrador".equalsIgnoreCase(usuario.getPerfil().getNombre());
         }
         return false;
+    }
+
+    private static String normalizar(String value) {
+        return value == null ? "" : java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+            .replaceAll("\\p{M}", "").trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     public static boolean puedeVer(HttpSession session, String opcionNombre) {

@@ -1,0 +1,96 @@
+name: Verificacion
+on: [push, pull_request]
+jobs:
+  pruebas:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: nuevop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Java sin dependencia de la base local
+        shell: pwsh
+        run: ./mvnw.cmd '-Dtest=!AccesoApplicationTests,!*Pagina*,!*IntegrationTest,!ModuleDesignReviewTest' test
+      - name: JavaScript
+        run: node --test src/test/js/*.test.cjs
+      - name: Navegador en escritorio y movil con datos aislados
+        shell: pwsh
+        run: |
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx playwright install chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:E2E_PASSWORD = 'E2E-' + [guid]::NewGuid().ToString('N')
+          npx playwright test
+          exit $LASTEXITCODE
+      - name: Paquete de produccion sin configuracion privada
+        shell: pwsh
+        run: |
+          ./mvnw.cmd -Pproduction -DskipTests clean package
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $entries = @(jar tf target/acceso-0.0.1-SNAPSHOT.jar)
+          if ($entries -contains 'BOOT-INF/classes/application.properties' -or $entries -contains 'BOOT-INF/classes/application-secrets.properties') { throw 'El paquete incluye configuracion privada' }
+          if ($entries -notcontains 'BOOT-INF/classes/application-prod.properties') { throw 'Falta el perfil de produccion' }
+          python operacion/verify-production.py target/acceso-0.0.1-SNAPSHOT.jar
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  operacion-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Respaldo, restauracion y sintaxis Linux
+        working-directory: nuevop
+        run: |
+          python -m unittest discover -s deploy/tests -v
+          for script in deploy/linux/*.sh; do bash -n "$script"; done
+  produccion-mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+          MYSQL_DATABASE: natural_time_ensayo
+          MYSQL_USER: natural_time
+          MYSQL_PASSWORD: prueba-local-ci-no-usar-en-produccion
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=30
+    defaults:
+      run:
+        working-directory: nuevop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Construir e inspeccionar el JAR de producción
+        run: |
+          bash mvnw -q -Pproduction -DskipTests clean package
+          python operacion/verify-production.py target/acceso-0.0.1-SNAPSHOT.jar
+      - name: Arranque real con Flyway y MySQL 8.4 aislado
+        env:
+          SMOKE_DB_PASSWORD: prueba-local-ci-no-usar-en-produccion
+        run: python deploy/tests/smoke_prod.py --jar target/acceso-0.0.1-SNAPSHOT.jar --db-url jdbc:mysql://127.0.0.1:3306/natural_time_ensayo --allow-test-database

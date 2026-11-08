@@ -125,7 +125,7 @@ public class LoginController {
         }
     }
 
-    @GetMapping("/logout")
+    @PostMapping("/logout")
     public String logout(HttpSession session) {
         segundoFactorService.limpiar(session.getId());
         session.invalidate();
@@ -278,6 +278,8 @@ public class LoginController {
     }
 
     private String completarLogin(Usuario usuario, HttpSession session) {
+        if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes() instanceof org.springframework.web.context.request.ServletRequestAttributes attrs)
+            attrs.getRequest().changeSessionId();
         session.setAttribute("usuarioLogeado", usuario);
         List<Permiso> misPermisos = permisoService.listarPorPerfil(usuario.getPerfil());
         session.setAttribute("misPermisos", misPermisos);

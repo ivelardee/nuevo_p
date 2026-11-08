@@ -94,7 +94,7 @@ function confirmarAccion(titulo, mensaje, url) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = url;
+            window.enviarOperacion(url);
         }
     });
     return false;
@@ -133,7 +133,7 @@ function confirmarEliminarCategoria(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/categorias/eliminar/' + id;
+            window.enviarOperacion('/categorias/eliminar/' + id);
         }
     });
     return false;
@@ -154,7 +154,7 @@ function confirmarEliminarPerfil(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/perfiles/eliminar/' + id;
+            window.enviarOperacion('/perfiles/eliminar/' + id);
         }
     });
     return false;
@@ -224,7 +224,7 @@ function confirmarDesactivarUsuario(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/usuarios/cambiar-estado/' + id;
+            window.enviarOperacion('/usuarios/cambiar-estado/' + id);
         }
     });
     return false;
@@ -245,7 +245,7 @@ function confirmarActivarUsuario(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/usuarios/cambiar-estado/' + id;
+            window.enviarOperacion('/usuarios/cambiar-estado/' + id);
         }
     });
     return false;
@@ -266,7 +266,7 @@ function confirmarEliminarUsuario(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/usuarios/eliminar/' + id;
+            window.enviarOperacion('/usuarios/eliminar/' + id);
         }
     });
     return false;
@@ -293,7 +293,7 @@ function confirmarDesactivarProducto(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/productos/cambiar-estado/' + id;
+            window.enviarOperacion('/productos/cambiar-estado/' + id);
         }
     });
     return false;
@@ -314,7 +314,7 @@ function confirmarActivarProducto(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/productos/cambiar-estado/' + id;
+            window.enviarOperacion('/productos/cambiar-estado/' + id);
         }
     });
     return false;
@@ -335,7 +335,7 @@ function confirmarEliminarProducto(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/productos/eliminar/' + id;
+            window.enviarOperacion('/productos/eliminar/' + id);
         }
     });
     return false;
@@ -356,7 +356,7 @@ function confirmarEliminarCliente(id) {
         allowEscapeKey: true
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/clientes/eliminar/' + id;
+            window.enviarOperacion('/clientes/eliminar/' + id);
         }
     });
     return false;

@@ -11,6 +11,7 @@
 <link href="/css/module-content.css?v=2" rel="stylesheet">
 <link href="/css/admin-design.css?v=3" rel="stylesheet">
 <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+<meta name="app-csrf" th:content="${appCsrf}"><script src="/js/seguridad-operacion.js"></script>
 </head>
 <body class="module-page bg-light" th:data-flash-success="${success}" th:data-flash-error="${error}"><div class="d-flex app-min-vh">
 <div th:replace="~{index :: navbar}"></div>

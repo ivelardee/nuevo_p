@@ -92,6 +92,6 @@ class ReportesGeneralesPaginaTest {
         assertTrue(html.contains("No hay ventas con los filtros seleccionados."));assertFalse(html.contains("data-report-sale"));
     }
     @Test void visitantesNoAccedenAlReporte() throws Exception {
-        mvc.perform(get("/reportes-spring")).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/reportes-spring").accept(org.springframework.http.MediaType.TEXT_HTML)).andExpect(redirectedUrl("/login"));
     }
 }

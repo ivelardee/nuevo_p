@@ -92,7 +92,7 @@ public class ClienteController {
     }
 
     //eliminar cliente
-    @GetMapping("/eliminar/{id}")
+    @PostMapping("/eliminar/{id}")
     public String eliminarCliente(@PathVariable("id") Long id, HttpSession session, RedirectAttributes redirectAttributes) {
         if (usuarioNoAutenticado(session)) {
             return "redirect:/login";
