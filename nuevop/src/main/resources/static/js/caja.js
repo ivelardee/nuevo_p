@@ -1,7 +1,7 @@
 (() => {
 let cajas=[];
 let cajaSeleccionada='';
-function notificarCaja(){cajaSeleccionada=el('cajaActiva').value;document.dispatchEvent(new Event('caja-actualizada'));}
+function notificarCaja(){cajaSeleccionada=el('cajaActiva').value;el('cerrarCaja').disabled=!cajaSeleccionada;document.dispatchEvent(new Event('caja-actualizada'));}
 const el=id=>document.getElementById(id);
 const uniqueByName=(items=[])=>{const seen=new Set();return items.filter(x=>{const key=String(x.nombre||'').trim().toLocaleLowerCase();if(seen.has(key))return false;seen.add(key);return true;});};
 const options=(select,items,placeholder)=>{ select.replaceChildren(new Option(placeholder,''),...uniqueByName(items).map(x=>new Option(x.nombre,String(x.id)))); };

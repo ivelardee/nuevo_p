@@ -26,37 +26,57 @@ test('un usuario sin permisos no puede consultar APIs administrativas', async ({
 });
 test('jornada: abrir caja, registrar venta y cerrar con arqueo', async ({page}, testInfo) => {
   test.setTimeout(90000);
+  // La venta y el cierre deben funcionar aunque el CDN externo no responda.
+  await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
   await login(page);
   await page.goto('/ventas/nueva', {waitUntil: 'domcontentloaded'});
   if (!(await page.locator('#configurarCaja').evaluate(el => el.open))) await page.locator('#configurarCaja summary').click();
   const tiendas=page.locator('#cajaTienda option[value]:not([value=""])');
   await expect(tiendas.first()).toBeAttached();
-  await page.locator('#cajaTienda').selectOption(await tiendas.first().getAttribute('value'));
+  await page.locator('#cajaTienda').selectOption({label:'Tienda E2E '+testInfo.project.name});
   const responsables=page.locator('#cajaResponsable option[value]:not([value=""])');
   await expect(responsables.first()).toBeAttached();
   await page.locator('#cajaResponsable').selectOption(await responsables.first().getAttribute('value'));
   await page.locator('#cajaTurno').selectOption('AM');
   await page.locator('#cajaMonto').fill('50');
+  const apertura=page.waitForResponse(r=>r.url().endsWith('/ventas/caja')&&r.request().method()==='POST');
   await page.locator('#formCaja button[type="submit"]').click();
+  const cajaAbierta=await (await apertura).json();
   await expect(page.locator('#cajaMensaje')).toContainText('Caja abierta');
+  await page.locator('#cajaActiva').selectOption(String(cajaAbierta.id));
   await expect(page.locator('[data-producto-pos]').first()).toBeEnabled();
   await page.locator('[data-producto-pos]').first().click();
   await page.locator('#continuarVentaPagina').click();
   await expect(page).toHaveURL(/\/ventas\/pago/);
   const vendedores=page.locator('#ventaVendedor option[value]:not([value=""])');
   await expect(vendedores.first()).toBeAttached();
+  await page.locator('#ventaVendedor').selectOption(await vendedores.first().getAttribute('value'));
   await expect(page.locator('#ventaVendedor')).not.toHaveValue('');
   await page.locator('[data-click-action="usarSinCliente"]').click();
   const series=page.locator('#serieComprobante option[value]:not([value=""])');
   await page.locator('#serieComprobante').selectOption(await series.first().getAttribute('value'));
   await page.locator('#metodoPagoVenta').selectOption('EFECTIVO');
   await page.locator('#montoRecibido').fill('10');
+  // Retener la carga al volver a ventas para reproducir una conexión lenta.
+  let liberarCaja;
+  const cargaCaja=new Promise(resolve=>{liberarCaja=resolve;});
+  await page.route('**/ventas/caja',async route=>{
+    if(route.request().method()==='GET') await cargaCaja;
+    await route.continue();
+  });
   const saved=page.waitForResponse(r=>r.url().endsWith('/ventas/guardar')&&r.request().method()==='POST');
   await page.locator('#btnGuardarVenta').click();
   expect((await (await saved).json()).status).toBe('success');
   await page.waitForURL(/\/ventas\/nueva/);
   await noOverflow(page);
+  await expect(page.locator('#cerrarCaja')).toBeDisabled();
+  liberarCaja();
+  await page.locator('#cajaActiva').selectOption(String(cajaAbierta.id));
+  await expect(page.locator('#cajaActiva')).not.toHaveValue('');
+  await expect(page.locator('#cerrarCaja')).toBeEnabled();
+  const arqueo=page.waitForResponse(r=>/\/ventas\/caja\/\d+\/arqueo$/.test(r.url()));
   await page.locator('#cerrarCaja').click();
+  expect((await arqueo).status()).toBe(200);
   await expect(page.locator('.swal2-input')).toBeVisible();
   await page.locator('.swal2-input').fill('60');
   await page.locator('.swal2-confirm').click();

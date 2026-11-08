@@ -33,6 +33,10 @@ public class E2eApplication {
                 Cliente customer=new Cliente();customer.setNombre("Cliente de prueba E2E");customer.setDocumento("12345678");customer.setCorreo("cliente-e2e@example.invalid");customer.setCelular("999888777");customer.setDireccion("Direccion de prueba");customer.setEstado(1);clients.save(customer);
                 Usuario customerUser=user("cliente.e2e",restricted,encoder.encode(password));customerUser.setCliente(customer);users.save(customerUser);
                 Producto product=new Producto();product.setNombre("Producto de prueba E2E");product.setPrecio(10.0);product.setStock(50);product.setEstado(1);product.setCategoria(null);product.setProveedor(null);product.setCodigoBarras("0001234567890");products.save(product);
+                for(String pantalla:java.util.List.of("escritorio","movil")) {
+                    var tienda=new UbicacionInventario();tienda.setCodigo("E2E-"+pantalla.toUpperCase(java.util.Locale.ROOT));
+                    tienda.setNombre("Tienda E2E "+pantalla);tienda.setTipo(UbicacionInventario.Tipo.SUCURSAL);places.save(tienda);
+                }
                 for(UbicacionInventario place:places.findAll()) {
                     InventarioUbicacion stock=new InventarioUbicacion();stock.setProducto(product);stock.setUbicacion(place);stock.setStock(50);stock.setStockMinimo(5);stocks.save(stock);
                 }

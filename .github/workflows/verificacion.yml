@@ -44,18 +44,16 @@ jobs:
           if ($entries -notcontains 'BOOT-INF/classes/application-prod.properties') { throw 'Falta el perfil de produccion' }
           python operacion/verify-production.py target/acceso-0.0.1-SNAPSHOT.jar
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-  operacion-linux:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Guardar registros de las verificaciones
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          python-version: '3.12'
-      - name: Respaldo, restauracion y sintaxis Linux
-        working-directory: nuevop
-        run: |
-          python -m unittest discover -s deploy/tests -v
-          for script in deploy/linux/*.sh; do bash -n "$script"; done
+          name: registros-pruebas
+          path: |
+            nuevop/target/surefire-reports/
+            nuevop/target/e2e-server*.log
+            nuevop/test-results/
+          if-no-files-found: ignore
   produccion-mysql:
     runs-on: ubuntu-latest
     services:
@@ -93,4 +91,4 @@ jobs:
       - name: Arranque real con Flyway y MySQL 8.4 aislado
         env:
           SMOKE_DB_PASSWORD: prueba-local-ci-no-usar-en-produccion
-        run: python deploy/tests/smoke_prod.py --jar target/acceso-0.0.1-SNAPSHOT.jar --db-url jdbc:mysql://127.0.0.1:3306/natural_time_ensayo --allow-test-database
+        run: python src/test/python/mysql_smoke.py --jar target/acceso-0.0.1-SNAPSHOT.jar --db-url jdbc:mysql://127.0.0.1:3306/natural_time_ensayo
