@@ -8,6 +8,10 @@ import java.util.List;
 
 @Service
 public class UbicacionInventarioService {
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
+
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private LoteService lotes;
+
     public static final String CODIGO_ALMACEN_GENERAL = "ALG-001";
     private final UbicacionInventarioRepository ubicacionRepository;
     private final InventarioUbicacionRepository inventarioRepository;
@@ -110,8 +114,11 @@ public class UbicacionInventarioService {
         UbicacionInventario destino = ubicacionRepository.findById(destinoId).orElseThrow(() -> new IllegalArgumentException("Destino no encontrado."));
         Producto producto = productoRepository.findByIdForUpdate(productoId).orElseThrow(() -> new IllegalArgumentException("Producto no encontrado."));
         InventarioUbicacion invOrigen = obtenerOCrear(producto, origen, 0);
+        if(origen.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL)invOrigen.setStock(producto.getStock()==null?0:producto.getStock());
+        if(origen.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL && reservas!=null && cantidad>reservas.disponible(producto))throw new IllegalArgumentException("El stock esta reservado para pedidos");
         if (invOrigen.getStock() < cantidad) throw new IllegalArgumentException("Stock insuficiente en " + origen.getNombre() + ". Disponible: " + invOrigen.getStock());
         InventarioUbicacion invDestino = obtenerOCrear(producto, destino, 0);
+        if(lotes!=null)lotes.transferir(producto,origen,destino,cantidad);
         int stockOrigenAnterior = invOrigen.getStock();
         int stockDestinoAnterior = invDestino.getStock();
         invOrigen.setStock(stockOrigenAnterior - cantidad);
@@ -153,7 +160,9 @@ public class UbicacionInventarioService {
         Producto producto = productoRepository.findByIdForUpdate(productoId).orElseThrow(() -> new IllegalArgumentException("Producto no encontrado."));
         InventarioUbicacion inventario = obtenerOCrear(producto, ubicacion, 0);
         int anterior = ubicacion.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL ? (producto.getStock()==null?0:producto.getStock()) : inventario.getStock();
+        if("SALIDA".equals(tipoNormalizado) && ubicacion.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL && reservas!=null && cantidad>Math.max(0,anterior-reservas.comprometido(producto)))throw new IllegalArgumentException("El stock esta reservado para pedidos");
         if ("SALIDA".equals(tipoNormalizado) && cantidad > anterior) throw new IllegalArgumentException("La salida supera el stock disponible: " + anterior);
+        if("SALIDA".equals(tipoNormalizado) && lotes!=null)lotes.salida(producto,ubicacion,cantidad,null,motivo==null?"AJUSTE_SALIDA":motivo);
         int posterior = "ENTRADA".equals(tipoNormalizado) ? anterior + cantidad : anterior - cantidad;
         inventario.setStock(posterior); inventarioRepository.save(inventario);
         sincronizarLegacySiAlmacenGeneral(producto, ubicacion, posterior);
@@ -169,7 +178,7 @@ public class UbicacionInventarioService {
     public MovimientoUbicacion ajustar(Long ubicacionId,Long productoId,String tipo,String motivo,Integer cantidad,String observacion,Usuario usuario,String lote,java.time.LocalDate vencimiento) {
         if("ENTRADA".equalsIgnoreCase(tipo)) com.example.acceso.util.IngresoValidator.validar(lote,vencimiento);
         MovimientoUbicacion m=ajustar(ubicacionId,productoId,tipo,motivo,cantidad,observacion,usuario);
-        if("ENTRADA".equals(m.getTipo())){m.setLote(lote.trim());m.setFechaVencimiento(vencimiento);}
+        if("ENTRADA".equals(m.getTipo())){m.setLote(lote.trim());m.setFechaVencimiento(vencimiento);if(lotes!=null)lotes.entrada(m.getProducto(),m.getUbicacion(),cantidad,lote,vencimiento);}
         return movimientoRepository.save(m);
     }
     public InventarioUbicacion obtenerOCrear(Producto producto, UbicacionInventario ubicacion, int stockInicial) {

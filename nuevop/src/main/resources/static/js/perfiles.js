@@ -360,7 +360,7 @@ function confirmarEliminarPerfil(id) {
         cancelButtonText: 'Cancelar'
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/perfiles/eliminar/' + id;
+            window.enviarOperacion('/perfiles/eliminar/' + id);
         }
     });
 }

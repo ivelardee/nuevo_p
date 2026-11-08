@@ -11,6 +11,7 @@
     <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
 <link href="/css/customer-design.css?v=5" rel="stylesheet">
 <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+<meta name="app-csrf" th:content="${appCsrf}"><script src="/js/seguridad-operacion.js"></script>
 </head>
 <body class="customer-page" th:data-catalog-primary="${logoConfig.colorPrimario != null ? logoConfig.colorPrimario : '#087a42'}"
       th:data-catalog-accent="${logoConfig.colorSecundario != null ? logoConfig.colorSecundario : '#0ea5a3'}">

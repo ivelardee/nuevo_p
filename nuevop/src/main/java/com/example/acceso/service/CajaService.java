@@ -52,5 +52,5 @@ public class CajaService {
   if(esStand(c.getTienda())) return c.getCajero();
   return personal(c.getTienda().getId()).stream().filter(p -> p.getId().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("Selecciona el vendedor que atendió esta venta"));
  }
- @Transactional public void cerrar(Usuario u, Long id) { validar(u,id).setAbierta(false); }
+ @Transactional public void cerrar(Usuario u, Long id) { throw new IllegalArgumentException("Cierra la caja mediante el arqueo de efectivo"); }
 }

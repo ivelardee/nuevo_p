@@ -1,4 +1,5 @@
 package com.example.acceso.service;
+import com.example.acceso.dto.DetalleVentaDTO;
 
 import com.example.acceso.model.*;
 import com.example.acceso.repository.*;

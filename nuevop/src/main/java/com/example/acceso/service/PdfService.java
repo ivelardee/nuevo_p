@@ -4,6 +4,7 @@ import com.example.acceso.model.LogoConfig;
 import com.example.acceso.model.Cotizacion;
 import com.example.acceso.model.CotizacionDetalle;
 import com.example.acceso.model.Venta;
+import com.example.acceso.model.VentaPago;
 import com.example.acceso.model.VentaDetalle;
 import com.example.acceso.repository.LogoConfigRepository;
 import com.itextpdf.io.image.ImageData;
@@ -67,6 +68,48 @@ public class PdfService {
 
         document.close();
         return outputStream.toByteArray();
+    }
+
+    public byte[] generarTicketVenta(Venta venta, List<VentaDetalle> detalles) {
+        LogoConfig logo = logoConfigRepository.findAll().stream().findFirst().orElse(null);
+        String empresa = logo != null ? valor(logo.getNombreEmpresa(), "Natural Time") : "Natural Time";
+        try (var t = new com.example.acceso.util.TicketPdf(empresa)) {
+            String tipo = valor(venta.getTipoComprobante(), "NOTA DE VENTA").replace('_', ' ');
+            t.seccion(tipo.toUpperCase(java.util.Locale.ROOT));
+            t.dato("Comprobante", venta.getNumeroDocumento()); t.dato("Fecha", venta.getFecha()); t.dato("Hora", venta.getHora());
+            t.dato("Cliente", valor(venta.getNombreCliente(), "CLIENTE GENERAL"));
+            t.dato("Documento", venta.getDocumentoCliente()); t.dato("Estado", venta.getEstado());
+            t.seccion("Productos");
+            var filasProductos = new java.util.ArrayList<List<String>>();
+            double subtotal = 0;
+            if (detalles != null && !detalles.isEmpty()) {
+                for (var d : detalles) {
+                    int cantidad = d.getCantidad() == null ? 0 : d.getCantidad();
+                    double precio = d.getPrecioUnitario() == null ? 0 : d.getPrecioUnitario();
+                    double importe = d.getSubtotal() == null ? cantidad * precio : d.getSubtotal();
+                    filasProductos.add(List.of(d.getProducto() == null ? "Producto" : valor(d.getProducto().getNombre(),"Producto"), String.valueOf(cantidad), moneda(precio), moneda(importe)));
+                    subtotal += importe;
+                }
+            } else {
+                int cantidad = venta.getCantidad() == null ? 0 : venta.getCantidad();
+                double precio = venta.getPrecioVenta() == null ? 0 : venta.getPrecioVenta();
+                subtotal = venta.getSubtotal() == null ? cantidad * precio : venta.getSubtotal();
+                filasProductos.add(List.of(venta.getProducto() == null ? "Venta sin detalle histórico" : valor(venta.getProducto().getNombre(),"Producto"),String.valueOf(cantidad),moneda(precio),moneda(subtotal)));
+            }
+            t.productos(filasProductos);
+            t.seccion("Totales"); t.dinero("Subtotal", subtotal); t.dinero("Descuento", venta.getDescuento());
+            t.dinero("TOTAL", venta.getTotal() == null ? subtotal : venta.getTotal());
+            t.dato("Forma de pago", venta.getFormaPago());
+            if (venta.getPagos().isEmpty()) t.dato("Medio de pago", venta.getMetodoPago());
+            else for (var pago : venta.getPagos()) {
+                t.dinero(pago.getMetodo(), pago.getMonto()); t.dinero("Recibido", pago.getRecibido()); t.dato("Referencia", pago.getReferencia());
+            }
+            t.dinero("Recibido total", venta.getMontoRecibido()); t.dinero("Vuelto", venta.getVuelto());
+            t.dinero("Saldo pendiente", venta.getDeuda());
+            if (venta.getNota() != null && !venta.getNota().isBlank()) t.dato("Observación", venta.getNota());
+            t.texto("Gracias por su compra.");
+            return t.terminar();
+        }
     }
 
     public byte[] generarCotizacion(Cotizacion cotizacion, List<CotizacionDetalle> detalles) throws Exception {
@@ -266,6 +309,14 @@ public class PdfService {
             totals.addCell(blank());
             totals.addCell(totalLabel("Metodo de pago"));
             totals.addCell(totalValue(venta.getMetodoPago(), false));
+            for (VentaPago pago : venta.getPagos()) {
+                totals.addCell(blank()); totals.addCell(totalLabel(pago.getMetodo()));
+                totals.addCell(totalValue(moneda(pago.getMonto().doubleValue()), false));
+            }
+            if (venta.getVuelto() != null && venta.getVuelto() > 0) {
+                totals.addCell(blank()); totals.addCell(totalLabel("Vuelto"));
+                totals.addCell(totalValue(moneda(venta.getVuelto()), false));
+            }
         }
         totals.addCell(blank());
         totals.addCell(totalLabel("TOTAL"));

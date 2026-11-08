@@ -41,6 +41,7 @@ import java.util.stream.Collectors;
 
 @Controller
 public class CatalogoController {
+    @org.springframework.beans.factory.annotation.Value("${file.upload-dir-pagos:imagenes/pagos/}") private String uploadDirPagos;
     private static final Logger logger = LoggerFactory.getLogger(CatalogoController.class);
 
     private final ProductoService productoService;
@@ -219,7 +220,7 @@ public class CatalogoController {
             if (extension.isBlank()) {
                 extension = ".jpg";
             }
-            Path carpeta = Paths.get("imagenes", "pagos").toAbsolutePath().normalize();
+            Path carpeta = Paths.get(uploadDirPagos).toAbsolutePath().normalize();
             Files.createDirectories(carpeta);
             String nombreArchivo = UUID.randomUUID() + extension.toLowerCase();
             Path destino = carpeta.resolve(nombreArchivo).normalize();

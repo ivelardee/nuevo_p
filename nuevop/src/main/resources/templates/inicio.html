@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="/css/catalogo.css?v=3"><link rel="stylesheet" href="/css/customer-design.css?v=5"><link rel="stylesheet" href="/css/inicio.css?v=4">
 <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+<meta name="app-csrf" th:content="${appCsrf}"><script src="/js/seguridad-operacion.js"></script>
 </head>
 <body class="customer-page home-page" th:data-primary="${logoConfig.colorPrimario}" th:data-accent="${logoConfig.colorSecundario}">
 <a class="skip" href="#principal" th:text="${textosInicio['saltarContenido']}"></a>

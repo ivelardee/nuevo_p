@@ -25,11 +25,18 @@ import java.util.List;
 
 @Service
 public class InventarioService {
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
+
+ @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
+
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private LoteService lotes;
+
 
     @Autowired private ProductoRepository productoRepository;
     @Autowired private com.example.acceso.repository.UbicacionInventarioRepository ubicaciones;
     @Autowired private com.example.acceso.repository.InventarioUbicacionRepository existencias;
-    private void sincronizarGeneral(Producto p) {
+    @Transactional
+    public void sincronizarGeneral(Producto p) {
         ubicaciones.findByCodigo(UbicacionInventarioService.CODIGO_ALMACEN_GENERAL).ifPresent(u -> {
             var i=existencias.bloquear(p.getId(),u.getId()).orElseGet(() -> {
                 var nuevo=new com.example.acceso.model.InventarioUbicacion();nuevo.setProducto(p);nuevo.setUbicacion(u);return nuevo;
@@ -56,6 +63,7 @@ public class InventarioService {
         Producto producto = productoRepository.findByIdForUpdate(productoId)
                 .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
 
+        if(entityManager!=null)entityManager.refresh(producto,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
         int stockActual = producto.getStock() != null ? producto.getStock() : 0;
         producto.setStock(stockActual + cantidad);
         productoRepository.save(producto);
@@ -83,10 +91,12 @@ public class InventarioService {
     public void ingresarStock(Long productoId, Integer cantidad, Usuario usuario, String lote, LocalDate vencimiento) {
         com.example.acceso.util.IngresoValidator.validar(lote, vencimiento);
         Producto producto=productoRepository.findByIdForUpdate(productoId).orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+        if(entityManager!=null)entityManager.refresh(producto,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
         if(cantidad==null || cantidad<=0) throw new IllegalArgumentException("Cantidad inválida");
         int anterior=producto.getStock()==null?0:producto.getStock();
         producto.setStock(Math.addExact(anterior,cantidad)); productoRepository.save(producto);
         sincronizarGeneral(producto);
+        if(lotes!=null)lotes.entrada(producto,null,cantidad,lote,vencimiento);
         HistorialIngreso h=new HistorialIngreso();h.setProducto(producto);h.setCantidad(cantidad);h.setUsuario(usuario);
         h.setLote(lote.trim());h.setFechaVencimiento(vencimiento);historialRepository.save(h);
         MovimientoInventario m=new MovimientoInventario();m.setProducto(producto);m.setCantidad(cantidad);m.setUsuario(usuario);
@@ -97,7 +107,7 @@ public class InventarioService {
     public MovimientoInventario registrarMovimiento(Long productoId,String tipo,String motivo,Integer cantidad,String observacion,Usuario usuario,String lote,LocalDate vencimiento) {
         if("ENTRADA".equalsIgnoreCase(tipo)) com.example.acceso.util.IngresoValidator.validar(lote,vencimiento);
         MovimientoInventario m=registrarMovimiento(productoId,tipo,motivo,cantidad,observacion,usuario);
-        if("ENTRADA".equals(m.getTipo())) {m.setLote(lote.trim());m.setFechaVencimiento(vencimiento);}
+        if("ENTRADA".equals(m.getTipo())) {m.setLote(lote.trim());m.setFechaVencimiento(vencimiento);if(lotes!=null)lotes.entrada(m.getProducto(),null,cantidad,lote,vencimiento);}
         return movimientoRepository.save(m);
     }
     public List<HistorialIngreso> obtenerHistorialIngresos() {
@@ -123,11 +133,14 @@ public class InventarioService {
 
         Producto producto = productoRepository.findByIdForUpdate(productoId)
                 .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado."));
+        if(entityManager!=null)entityManager.refresh(producto,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
         int stockAnterior = producto.getStock() != null ? producto.getStock() : 0;
+        if("SALIDA".equals(tipoNormalizado) && reservas!=null && cantidad>Math.max(0,stockAnterior-reservas.comprometido(producto)))throw new IllegalArgumentException("La salida afecta stock reservado para pedidos");
         if ("SALIDA".equals(tipoNormalizado) && cantidad > stockAnterior) {
             throw new IllegalArgumentException("La salida supera el stock disponible.");
         }
 
+        if("SALIDA".equals(tipoNormalizado) && lotes!=null)lotes.salida(producto,null,cantidad,null,motivoNormalizado);
         int stockPosterior = "ENTRADA".equals(tipoNormalizado) ? stockAnterior + cantidad : stockAnterior - cantidad;
         producto.setStock(stockPosterior);
         productoRepository.save(producto);

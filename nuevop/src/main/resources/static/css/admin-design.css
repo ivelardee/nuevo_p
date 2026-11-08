@@ -135,6 +135,10 @@ body.module-page{--nt-primary:#245b46;--nt-primary-soft:#edf4ed;--nt-success:#28
     .module-page .modal .modal-footer { flex-wrap: wrap; gap: 8px; }
 }
 @media (max-width: 575.98px) {
+    .module-page .module-content input,
+    .module-page .module-content select,
+    .module-page .module-content textarea { font-size: 16px; }
+    .module-page .module-content details > summary { min-height: 44px; padding-block: 10px; }
     .module-page .module-content .card-body { padding: 14px !important; }
     .module-page .module-content .module-toolbar { padding: 14px; }
     .module-page .module-content .module-toolbar > .btn { width: 100%; }

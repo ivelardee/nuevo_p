@@ -10,6 +10,7 @@ import java.util.List;
 @Repository
 public interface VentaRepository extends JpaRepository<Venta, Long> {
 
+    List<Venta> findByCajaSesionId(Long cajaId);
     List<Venta> findAllByOrderByFechaDescHoraDescIdDesc();
     List<Venta> findByFechaBetweenOrderByFechaDescHoraDescIdDesc(LocalDate desde, LocalDate hasta);
     List<Venta> findByProductoIdOrderByFechaDescHoraDesc(Long productoId);

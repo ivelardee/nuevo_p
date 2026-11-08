@@ -16,6 +16,7 @@ public class CajaController {
   return inventario.findByUbicacionIdOrderByProductoNombreAsc(caja.getTienda().getId()).stream()
     .map(i -> Map.of("id",i.getProducto().getId(),"stock",i.getStock()==null?0:i.getStock())).toList();
  }
+ @org.springframework.beans.factory.annotation.Autowired private ArqueoCajaService arqueo;
  private final CajaService service;
  public CajaController(CajaService s) { service=s; }
  private Usuario usuario(HttpSession s) {
@@ -33,6 +34,10 @@ public class CajaController {
  }
  public record Apertura(Long tiendaId, Long cajeroId, String turno, BigDecimal montoInicial) {}
  @PostMapping public Object abrir(@RequestBody Apertura a,HttpSession s) { return dto(service.abrir(usuario(s),a.tiendaId(),a.cajeroId(),a.turno(),a.montoInicial())); }
- @PostMapping("/{id}/cerrar") public Object cerrar(@PathVariable Long id,HttpSession s) { service.cerrar(usuario(s),id); return Map.of("ok",true); }
+ public record Cierre(BigDecimal contado,String observacion) {}
+ public record Movimiento(String tipo,BigDecimal monto,String motivo) {}
+ @GetMapping("/{id}/arqueo") public Object arqueo(@PathVariable Long id,HttpSession s){return arqueo.consultar(usuario(s),id);}
+ @PostMapping("/{id}/movimientos") public Object mover(@PathVariable Long id,@RequestBody Movimiento m,HttpSession s){arqueo.mover(usuario(s),id,m.tipo(),m.monto(),m.motivo());return Map.of("ok",true);}
+ @PostMapping("/{id}/cerrar") public Object cerrar(@PathVariable Long id,@RequestBody Cierre cierre,HttpSession s) { arqueo.cerrar(usuario(s),id,cierre.contado(),cierre.observacion()); return Map.of("ok",true); }
  @ExceptionHandler(IllegalArgumentException.class) public ResponseEntity<?> error(IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("message",e.getMessage())); }
 }

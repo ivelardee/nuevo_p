@@ -10,6 +10,7 @@
 <link href="/css/module-content.css?v=2" rel="stylesheet">
 <link href="/css/admin-design.css?v=3" rel="stylesheet">
 <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+<meta name="app-csrf" th:content="${appCsrf}"><script src="/js/seguridad-operacion.js"></script>
 </head>
 <body class="module-page module-sales bg-light"><div class="d-flex"><div th:replace="~{index :: navbar}"></div>
 <main class="module-content flex-grow-1 p-4"><th:block th:with="tituloModulo='Cotizaciones',grupoModulo='Ventas',descripcionModulo='Prepara propuestas y conviértelas en ventas.',iconoModulo='bi-file-earmark-text'"><div th:replace="~{index :: userheader}"></div></th:block>

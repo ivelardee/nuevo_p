@@ -7,6 +7,7 @@ import java.time.Instant;
 @Entity
 @Table(name = "pagos_mercadopago_prueba", indexes = @Index(name="idx_mp_pedido", columnList="pedido_id"))
 public class PagoMercadoPago {
+    @Column(nullable=false,columnDefinition="boolean default false") public boolean produccion=false;
     @Id @Column(length=36) public String id;
     @ManyToOne(optional=false) @JoinColumn(name="pedido_id",nullable=false) public Pedido pedido;
     @Column(nullable=false,precision=14,scale=2) public BigDecimal importe;

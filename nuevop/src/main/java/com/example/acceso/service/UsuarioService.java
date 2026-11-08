@@ -82,6 +82,7 @@ public class UsuarioService {
         return usuarioRepository.findById(id).orElse(null);
     }
 
+    @org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
     public void solicitarRecuperacionClave(String identificador) throws Exception {
         String valor = identificador == null ? "" : identificador.trim();
         if (valor.isBlank()) {

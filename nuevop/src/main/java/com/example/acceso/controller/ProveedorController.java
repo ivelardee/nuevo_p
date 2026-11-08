@@ -1,4 +1,5 @@
 package com.example.acceso.controller;
+import com.example.acceso.dto.CompraDetalleDTO;
 
 import com.example.acceso.model.Compra;
 import com.example.acceso.model.Proveedor;
@@ -111,7 +112,7 @@ public class ProveedorController {
 
     @PostMapping("/compras")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> registrarCompra(@RequestBody CompraRequest request, HttpSession session) {
+    public ResponseEntity<Map<String, Object>> registrarCompra(@jakarta.validation.Valid @RequestBody CompraRequest request, HttpSession session) {
         try {
             if (!PermissionUtil.puedeCrear(session, OPCION_PROVEEDORES)) {
                 throw new IllegalArgumentException("No tienes permiso para registrar compras.");
@@ -126,8 +127,11 @@ public class ProveedorController {
     }
 
     public static class CompraRequest {
+        @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Positive
         private Long proveedorId;
+        @jakarta.validation.constraints.Size(max=100)
         private String numeroComprobante;
+        @jakarta.validation.Valid @jakarta.validation.constraints.NotEmpty @jakarta.validation.constraints.Size(max=1000)
         private List<CompraDetalleDTO> detalles;
         public Long getProveedorId() { return proveedorId; }
         public void setProveedorId(Long proveedorId) { this.proveedorId = proveedorId; }

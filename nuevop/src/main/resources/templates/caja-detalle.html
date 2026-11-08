@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Historial de cajas - Natural Time</title>
+    <link href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/dashboard.css" rel="stylesheet">
+    <link href="/css/html-utilities.css" rel="stylesheet">
+    <link href="/css/module-content.css?v=3" rel="stylesheet">
+    <link href="/css/admin-design.css?v=3" rel="stylesheet">
+    <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+    <meta name="app-csrf" th:content="${appCsrf}">
+    <script src="/js/seguridad-operacion.js"></script>
+</head>
+<body class="module-page module-sales bg-light">
+<div class="d-flex app-min-vh">
+    <div th:replace="~{index :: navbar}"></div>
+    <main class="module-content flex-grow-1 p-4 app-main">
+        <th:block th:with="tituloModulo=${'Caja #' + reporte.caja.id},grupoModulo='Ventas',descripcionModulo='Detalle de ventas, pagos y arqueo de la caja.',iconoModulo='bi-safe'">
+            <div th:replace="~{index :: userheader}"></div>
+        </th:block>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <a class="btn btn-outline-success" href="/ventas/caja/historial"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Volver al historial</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-success" th:href="@{/ventas/caja/historial/{id}/pdf(id=${reporte.caja.id},ticket=true,descargar=false)}" target="_blank" rel="noopener"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Ver ticket (80 mm)</a>
+                <a class="btn btn-outline-success" th:href="@{/ventas/caja/historial/{id}/pdf(id=${reporte.caja.id})}"><i class="bi bi-file-earmark-pdf me-2" aria-hidden="true"></i>Descargar PDF</a>
+                <a class="btn btn-success" th:href="@{/ventas/caja/historial/{id}/excel(id=${reporte.caja.id})}"><i class="bi bi-download me-2" aria-hidden="true"></i>Descargar Excel</a>
+            </div>
+        </div>
+        <p class="text-muted"><strong th:text="${reporte.caja.tienda}"></strong> · <span th:text="${reporte.caja.fecha}"></span> · Turno <span th:text="${reporte.caja.turno}"></span> · <span class="badge" th:classappend="${reporte.caja.abierta ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}" th:text="${reporte.caja.abierta ? 'Abierta' : 'Cerrada'}"></span></p>
+<div class="card p-3 mb-3">
+<p>Responsable: <strong th:text="${reporte.caja.responsable}">
+</strong> · Abierta por: <span th:text="${reporte.caja.operador}">
+</span>
+</p>
+<div class="row g-3">
+<div class="col-md-3">Ventas originales<strong class="d-block" th:text="${'S/ ' + reporte.totalVentas}">
+</strong>
+</div>
+<div class="col-md-3">Notas de crédito<strong class="d-block" th:text="${'S/ ' + reporte.totalNotas}">
+</strong>
+</div>
+<div class="col-md-3">Ventas netas<strong class="d-block" th:text="${'S/ ' + reporte.ventaNeta}">
+</strong>
+</div>
+<div class="col-md-3">Comprobantes<strong class="d-block" th:text="${reporte.ventas.size()}">
+</strong>
+</div>
+</div>
+</div>
+<div class="alert alert-warning" th:each="aviso:${reporte.avisos}" th:text="${aviso}">
+</div>
+<section class="card p-3 mb-3">
+<h3 class="h5 fw-bold mb-3">Arqueo y cobros</h3>
+<p>Inicial: S/ <span th:text="${reporte.caja.inicial}">
+</span> · Efectivo calculado: S/ <span th:text="${reporte.efectivoCalculado}">
+</span>
+</p>
+<p>Esperado guardado al cierre: <span th:text="${reporte.caja.esperado ?: 'Sin arqueo'}">
+</span> · Contado: <span th:text="${reporte.caja.contado ?: 'Sin arqueo'}">
+</span> · Diferencia: <span th:text="${reporte.caja.diferencia ?: 'Sin arqueo'}">
+</span>
+</p>
+<p>Fecha de cierre: <span th:text="${reporte.caja.cierre ?: 'Caja abierta o cierre histórico sin fecha'}">
+</span>
+</p>
+<p th:text="${reporte.caja.observacion}">
+</p>
+<div class="d-flex flex-wrap gap-3">
+<div th:each="medio:${reporte.porMedio}">
+<strong th:text="${medio.key}">
+</strong>: S/ <span th:text="${medio.value}">
+</span>
+</div>
+</div>
+<small>El efectivo incluye solo el aporte aplicado; el vuelto y los pagos digitales no se suman al cajón. Las devoluciones monetarias se reflejan en los egresos registrados.</small>
+</section>
+<section class="card p-3 mb-3">
+<h3 class="h5 fw-bold mb-3">Ventas de esta caja</h3>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Detalle de caja">
+<table class="table table-hover align-middle mb-0">
+<thead>
+<tr>
+<th>Comprobante</th>
+<th>Fecha / hora</th>
+<th>Cliente</th>
+<th>Vendedor</th>
+<th>Estado</th>
+<th>Descuento</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="v:${reporte.ventas}">
+<td>
+<a th:href="@{/ventas/ticket/{id}(id=${v.id})}" th:text="${v.comprobante}" target="_blank" rel="noopener">
+</a>
+</td>
+<td>
+<span th:text="${v.fecha}">
+</span> <span th:text="${v.hora}">
+</span>
+</td>
+<td th:text="${v.cliente}">
+</td>
+<td th:text="${v.vendedor}">
+</td>
+<td th:text="${v.estado}">
+</td>
+<td th:text="${v.descuento}">
+</td>
+<td th:text="${v.total}">
+</td>
+</tr>
+<tr th:if="${reporte.ventas.empty}">
+<td colspan="7">Esta caja no tiene ventas.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card p-3 mb-3">
+<h3 class="h5 fw-bold mb-3">Productos vendidos</h3>
+<p>Los importes distribuyen el descuento del comprobante. Las notas de crédito se muestran por separado.</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Detalle de caja">
+<table class="table table-hover align-middle mb-0">
+<thead>
+<tr>
+<th>Comprobante</th>
+<th>Producto</th>
+<th>Cantidad</th>
+<th>Precio original</th>
+<th>Importe con descuento</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="p:${reporte.productos}">
+<td th:text="${p.comprobante}">
+</td>
+<td th:text="${p.producto}">
+</td>
+<td th:text="${p.cantidad}">
+</td>
+<td th:text="${p.precio}">
+</td>
+<td th:text="${p.importe}">
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card p-3 mb-3">
+<h3 class="h5 fw-bold mb-3">Desglose de pagos</h3>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Detalle de caja">
+<table class="table table-hover align-middle mb-0">
+<thead>
+<tr>
+<th>Comprobante</th>
+<th>Medio</th>
+<th>Aplicado</th>
+<th>Recibido</th>
+<th>Vuelto</th>
+<th>Referencia</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="p:${reporte.pagos}">
+<td th:text="${p.comprobante}">
+</td>
+<td th:text="${p.metodo}">
+</td>
+<td th:text="${p.importe}">
+</td>
+<td th:text="${p.recibido}">
+</td>
+<td th:text="${p.vuelto}">
+</td>
+<td th:text="${p.referencia}">
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card p-3 mb-3">
+<h3 class="h5 fw-bold mb-3">Ingresos y egresos de efectivo</h3>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Detalle de caja">
+<table class="table table-hover align-middle mb-0">
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Tipo</th>
+<th>Monto</th>
+<th>Motivo</th>
+<th>Usuario</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="m:${reporte.movimientos}">
+<td th:text="${m.fecha}">
+</td>
+<td th:text="${m.tipo}">
+</td>
+<td th:text="${m.monto}">
+</td>
+<td th:text="${m.motivo}">
+</td>
+<td th:text="${m.usuario}">
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card p-3">
+<h3 class="h5 fw-bold mb-3">Notas de crédito</h3>
+<p>Una nota de crédito no confirma por sí sola la devolución del dinero.</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Detalle de caja">
+<table class="table table-hover align-middle mb-0">
+<thead>
+<tr>
+<th>Nota</th>
+<th>Comprobante</th>
+<th>Fecha</th>
+<th>Motivo</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="n:${reporte.notas}">
+<td th:text="${n.numero}">
+</td>
+<td th:text="${n.comprobante}">
+</td>
+<td th:text="${n.fecha}">
+</td>
+<td th:text="${n.motivo}">
+</td>
+<td th:text="${n.total}">
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+    </main>
+</div>
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="/js/html-actions.js"></script>
+</body>
+</html>

@@ -146,4 +146,14 @@ class MercadoPagoServiceTest {
         assertEquals(17.75,((java.util.Map<?,?>)items.getFirst()).get("precio"));
         assertEquals("Quinua",((java.util.Map<?,?>)items.getFirst()).get("nombre"));
     }
+    @Test void produccionSoloAceptaRespuestasDelMismoAmbiente() {
+        pago.produccion=true;
+        MercadoPagoService.aplicar(pago,respuesta("processed","accredited"));
+        assertEquals("REVISION",pago.estado);
+    }
+    @Test void produccionAceptaPagoRealValidado() {
+        pago.produccion=true;
+        MercadoPagoService.aplicar(pago,respuesta("processed","accredited").put("live_mode",true));
+        assertEquals("APROBADO",pago.estado);
+    }
 }

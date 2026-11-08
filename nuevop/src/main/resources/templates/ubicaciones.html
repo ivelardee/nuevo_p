@@ -3,6 +3,7 @@
 <title>Almacén y sucursales</title><link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"><link th:href="@{/css/dashboard.css}" rel="stylesheet"><link th:href="@{/css/html-utilities.css}" rel="stylesheet"><link href="/css/module-content.css?v=2" rel="stylesheet">
 <link href="/css/admin-design.css?v=3" rel="stylesheet">
 <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+<meta name="app-csrf" th:content="${appCsrf}"><script src="/js/seguridad-operacion.js"></script>
 </head>
 <body class="module-page bg-light"><div class="d-flex app-min-vh"><div th:replace="~{index :: navbar}"></div>
 <main class="module-content flex-grow-1 p-4 app-main"><th:block th:with="tituloModulo='Almacenes y sucursales',grupoModulo='Inventario',descripcionModulo='Consulta existencias, movimientos y transferencias entre ubicaciones.',iconoModulo='bi-buildings'"><div th:replace="~{index :: userheader}"></div></th:block>

@@ -27,7 +27,8 @@ body.login-screen { margin: 0; }
     box-sizing: border-box;
 }
 .login-screen.customer-page .login-card {
-    padding: 24px !important;
+    padding: 28px !important;
+    max-width: 400px;
     flex-shrink: 0;
 }
 .login-screen.customer-page .login-card > div:first-child {
@@ -45,6 +46,102 @@ body.login-screen { margin: 0; }
     padding-block: 5px;
 }
 .login-screen .login-card form > .btn-outline-dark { margin-top: 8px !important; }
+.login-screen .login-card .input-group {
+    flex-wrap: nowrap;
+    align-items: center;
+    min-height: 44px;
+    border: 1px solid #d2dccb;
+    border-radius: 9px;
+    background: #f8faf6;
+}
+.login-screen .login-card .input-group:focus-within {
+    border-color: #708e60;
+    box-shadow: 0 0 0 3px #dce9d4;
+}
+.login-screen .login-card .input-group-text {
+    background: transparent !important;
+    padding: 0 0 0 13px;
+    flex: 0 0 32px;
+}
+.login-screen .login-card .input-group .form-control {
+    min-width: 0;
+    min-height: 42px;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    padding: 9px 10px;
+    font-size: .9rem;
+    box-shadow: none;
+}
+.login-screen .login-card .input-group .form-control:focus {
+    box-shadow: none;
+    outline: none;
+}
+.login-screen .login-card .login-password-toggle {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: grid;
+    place-items: center;
+}
+.login-screen .login-recovery { text-align: right; margin: -3px 0 17px; }
+.login-screen :is(.login-recovery, .login-register) a {
+    color: #355d40;
+    font-size: .8rem;
+    text-decoration: none;
+}
+.login-screen :is(.login-recovery, .login-register) a:hover { text-decoration: underline; }
+.login-screen .login-card .login-submit {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: .88rem;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+.login-screen .login-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 14px;
+    color: #7a8578;
+    font-size: .72rem;
+}
+.login-screen .login-divider::before, .login-screen .login-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e5eadf;
+}
+.login-screen .login-card .login-catalog {
+    min-height: 40px;
+    margin-top: 0 !important;
+    padding: 8px 12px;
+    border-color: #d2dccb;
+    color: #45604b;
+    font-size: .82rem;
+    line-height: 1.4;
+    font-weight: 500;
+    --bs-btn-hover-bg: #edf3e8;
+    --bs-btn-hover-color: #254c35;
+    --bs-btn-hover-border-color: #bacbb0;
+}
+.login-screen .login-register {
+    margin: 18px 0 0;
+    color: #788173;
+    text-align: center;
+    font-size: .78rem;
+}
+.login-screen .login-register a { margin-left: 3px; font-weight: 600; }
+@media (max-width: 575px) {
+    .login-screen.customer-page .login-card { padding: 24px !important; }
+    .login-screen .login-card .login-catalog { min-height: 44px; }
+    .login-screen .login-card .form-control { font-size: 16px !important; }
+}
 @media (max-height: 650px) {
     .login-screen.customer-page .login-container { padding-block: 10px; }
     .login-screen.customer-page .login-card { padding: 18px 24px !important; }

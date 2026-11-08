@@ -11,6 +11,7 @@
     <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
 <link href="/css/customer-design.css?v=5" rel="stylesheet">
 <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+<meta name="app-csrf" th:content="${appCsrf}"><script src="/js/seguridad-operacion.js"></script>
 </head>
 <body class="customer-page auth-page bg-light" th:data-flash-error="${error}" th:data-flash-success="${mensaje}" data-flash-error-title="No se pudo verificar" data-flash-success-title="Codigo enviado">
 

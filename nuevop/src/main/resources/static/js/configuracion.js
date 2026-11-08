@@ -59,7 +59,7 @@
             event.preventDefault();
             if (!window.Swal) {
                 if (window.confirm(button.title + '?')) {
-                    window.location.href = `/configuracion/slider/eliminar/${button.dataset.id}`;
+                    window.enviarOperacion(`/configuracion/slider/eliminar/${button.dataset.id}`);
                 }
                 return;
             }
@@ -72,7 +72,7 @@
                 confirmButtonText: 'Eliminar',
                 cancelButtonText: 'Cancelar'
             }).then(result => {
-                if (result.isConfirmed) window.location.href = `/configuracion/slider/eliminar/${button.dataset.id}`;
+                if (result.isConfirmed) window.enviarOperacion(`/configuracion/slider/eliminar/${button.dataset.id}`);
             });
         });
     });

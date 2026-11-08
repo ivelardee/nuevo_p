@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="/css/pago-mercadopago.css?v=3">
     <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+<meta name="app-csrf" th:content="${appCsrf}"><script src="/js/seguridad-operacion.js"></script>
 </head>
 <body class="payment-page" th:data-pedido-id="${pedidoId}" th:data-csrf="${mpCsrf}" th:data-payment-primary="${logoConfig != null ? logoConfig.colorPrimario : '#295e42'}">
 <header class="payment-header">
@@ -19,6 +20,7 @@
 <main class="payment-shell">
     <a class="payment-back" th:href="${pedidoId != null ? '/mis-pedidos' : '/catalogo'}"><i class="bi bi-arrow-left" aria-hidden="true"></i> <span th:text="${pedidoId != null ? 'Volver a mis pedidos' : 'Seguir comprando'}">Seguir comprando</span></a>
     <div class="payment-heading"><span class="eyebrow">UN PASO MÁS PARA TU BIENESTAR</span><h1>Finaliza tu compra</h1><p>Todo listo para acompañarte a sentirte mejor.</p></div>
+    <p class="payment-reservation">Al preparar el pedido reservamos tus productos durante 20 minutos. Si el pago ya esta en confirmacion, conservamos la reserva hasta resolverlo.</p>
     <div class="payment-grid">
         <section class="payment-form" aria-labelledby="paymentTitle">
             <ol class="payment-steps" aria-label="Progreso de compra">

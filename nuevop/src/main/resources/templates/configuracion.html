@@ -12,6 +12,7 @@
 <link href="/css/module-content.css?v=2" rel="stylesheet">
 <link href="/css/admin-design.css?v=3" rel="stylesheet">
 <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+<meta name="app-csrf" th:content="${appCsrf}"><script src="/js/seguridad-operacion.js"></script>
 </head>
 <body class="module-page bg-light"><div class="d-flex min-vh-100"><div th:replace="~{index :: navbar}"></div>
 <main class="module-content flex-grow-1 p-4" th:with="pestanaConfig=${param.pestana != null and (param.pestana[0] == 'contacto' or param.pestana[0] == 'slides' or param.pestana[0] == 'pagina-publica') ? param.pestana[0] : 'marca'}"><th:block th:with="tituloModulo='Imagen del negocio',grupoModulo='Configuración',descripcionModulo='Personaliza la presentación de tu negocio.',iconoModulo='bi-images'"><div th:replace="~{index :: userheader}"></div></th:block>

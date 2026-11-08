@@ -72,6 +72,8 @@ document.getElementById('clienteHelp').innerHTML = '';
 document.getElementById('montoRecibido').value = '';
 document.getElementById('vueltoVenta').value = '0.00';
 document.getElementById('pagoEfectivoBox').style.display = 'none';
+document.querySelectorAll?.('[data-mixto], #mixtoRecibido, [id^=ref]').forEach(input=>input.value='');
+const mixtoBox=document.getElementById('pagoMixtoBox');if(mixtoBox)mixtoBox.hidden=true;
 document.getElementById('notaVenta').value = '';
 document.getElementById('cotizacionId').value = '';
 document.getElementById('sinCliente').value = 'false';
@@ -272,6 +274,7 @@ function actualizarPagoEfectivo() {
 const box = document.getElementById('pagoEfectivoBox');
 if (!box) return;
 const esEfectivo = document.getElementById('metodoPagoVenta').value === 'EFECTIVO';
+window.pagoMixtoActualizar?.(obtenerMontoCobrarHoy());
 const montoCobrar = obtenerMontoCobrarHoy();
 box.style.display = esEfectivo && montoCobrar > 0 ? 'flex' : 'none';
 document.getElementById('montoCobrarHelp').textContent = `Monto a cobrar: S/ ${montoCobrar.toFixed(2)}`;
@@ -542,7 +545,11 @@ if (btnGuardarVenta) {
     btnGuardarVenta.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
 }
 
+let pagos;
+try { if (metodoPago === 'MIXTO') pagos = window.pagoMixtoLeer(total); }
+catch (error) { if(btnGuardarVenta) {btnGuardarVenta.disabled=false;btnGuardarVenta.textContent='Guardar Venta';} Swal.fire('Revisa el pago',error.message,'warning'); return; }
 const datos = {
+    pagos: pagos,
     cajaSesionId: document.getElementById("cajaActiva")?.value || null,
     vendedorId: document.getElementById("ventaVendedor")?.value || null,
     documentoCliente: documento,
@@ -675,8 +682,9 @@ try {
                 <div class="app-info-tile">
                     <small class="text-muted text-uppercase">Vendedor</small>
                     <h6 class="fw-bold mb-0">${data.venta.usuario?.nombre || 'Sistema'}</h6>
+                    ${(data.venta.pagos || []).map(p => `<small class="d-block">${escapeHtml(p.metodo)}: S/ ${Number(p.monto).toFixed(2)} ${p.referencia ? '(' + escapeHtml(p.referencia) + ')' : ''}</small>`).join('')}
                     <small class="text-muted">Forma: ${data.venta.formaPago || 'CONTADO'} | Método: ${data.venta.metodoPago || data.credito?.metodoPagoInicial || '-'}</small>
-                    ${data.venta.metodoPago === 'EFECTIVO' && data.venta.montoRecibido != null ? `<small class="d-block text-muted">Recibido: S/ ${data.venta.montoRecibido.toFixed(2)} | Vuelto: S/ ${(data.venta.vuelto || 0).toFixed(2)}</small>` : ''}
+                    ${(data.venta.metodoPago === 'EFECTIVO' || data.venta.metodoPago === 'MIXTO') && data.venta.montoRecibido != null ? `<small class="d-block text-muted">Recibido: S/ ${data.venta.montoRecibido.toFixed(2)} | Vuelto: S/ ${(data.venta.vuelto || 0).toFixed(2)}</small>` : ''}
                 </div>
             </div>
         </div>
@@ -834,7 +842,8 @@ window.location.href = `/ventas/editar/${id}`;
 
 function verPDFDesdeModal() {
 if (ventaIdSeleccionada) {
-    window.open(`/ventas/ticket/${ventaIdSeleccionada}`, '_blank', 'width=800,height=600');
+    const ticket = document.getElementById('formatoPDFDetalle')?.value === 'ticket';
+    window.open(`/ventas/ticket/${ventaIdSeleccionada}?ticket=${ticket}`, '_blank', 'noopener,width=800,height=600');
 }
 }
 

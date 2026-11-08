@@ -7,13 +7,15 @@
     <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link th:href="@{/css/dashboard.css}" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/vendor/sweetalert2/sweetalert2.all.min.js?v=11.26.25"></script>
     <link th:href="@{/css/venta-listar.css(v=5)}" rel="stylesheet">
     <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
 <link href="/css/module-content.css?v=2" rel="stylesheet">
 <link href="/css/venta-pos.css?v=4" rel="stylesheet">
 <link href="/css/admin-design.css?v=3" rel="stylesheet">
 <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
+<script src="/js/pago-mixto.js" defer></script>
+<meta name="app-csrf" th:content="${appCsrf}"><script src="/js/seguridad-operacion.js"></script>
 </head>
 <body class="module-page module-sales bg-light" th:classappend="${modoNuevaVenta} ? 'venta-pos-page' : ''" th:attr="data-paso-pago=${modoPago == true}" th:data-flash-success="${success}" th:data-flash-error="${error}" data-flash-success-title="Exito">
     <div class="d-flex app-min-vh">
@@ -45,7 +47,7 @@
                         </form>
                     </div>
                 </details>
-                <div class="pos-caja-selector"><label for="cajaActiva"><i class="bi bi-shop" aria-hidden="true"></i> Caja para esta venta</label><select id="cajaActiva" class="form-select"></select><button id="cerrarCaja" class="btn btn-outline-secondary mt-2" type="button"><i class="bi bi-lock" aria-hidden="true"></i> Cerrar caja seleccionada</button></div>
+                <div class="pos-caja-selector"><label for="cajaActiva"><i class="bi bi-shop" aria-hidden="true"></i> Caja para esta venta</label><select id="cajaActiva" class="form-select"></select><button id="cerrarCaja" disabled class="btn btn-outline-secondary mt-2" type="button"><i class="bi bi-lock" aria-hidden="true"></i> Cerrar caja seleccionada</button><a class="btn btn-outline-success ms-2" href="/ventas/caja/historial">Historial de cajas</a></div>
             </section>
 <div th:if="${!modoNuevaVenta}">            <div class="mb-3"><a class="btn btn-outline-success" href="/ventas/reportes-tienda">Ventas por vendedor y datos para compras</a></div>
             <a class="btn btn-outline-success mb-3" href="/ventas/reportes-detalle">Reportes detallados y acumulados · Excel</a>
@@ -280,11 +282,12 @@
                                     <option value="TRANSFERENCIA">TRANSFERENCIA BANCARIA</option>
                                     <option value="TARJETA">TARJETA DE CRÉDITO/DÉBITO</option>
                                     <option value="YAPE">YAPE</option>
-                                    <option value="PLIN">PLIN</option>
+                                    <option value="PLIN">PLIN</option><option value="MIXTO">MIXTO (combinar medios)</option>
                                 </select>
                                 <small class="text-muted" id="metodoPagoHelp">Método usado para pagar la venta</small>
                             </div>
                         </div>
+<section id="pagoMixtoBox" hidden class="border rounded p-3 mt-3" aria-label="Desglose del pago mixto"><p>Indica cuanto aporta cada medio. La suma debe coincidir con el total.</p><div class="row g-2 mb-2"><label class="col-4" for="mixtoEFECTIVO">EFECTIVO</label><div class="col-4"><input id="mixtoEFECTIVO" data-mixto="EFECTIVO" type="number" min="0" step="0.01" class="form-control" placeholder="S/ 0.00" aria-label="Importe EFECTIVO"></div><div class="col-4"><input id="refEFECTIVO" class="form-control" maxlength="100" placeholder="Referencia opcional" aria-label="Referencia EFECTIVO" hidden></div></div><div class="row g-2 mb-2"><label class="col-4" for="mixtoYAPE">YAPE</label><div class="col-4"><input id="mixtoYAPE" data-mixto="YAPE" type="number" min="0" step="0.01" class="form-control" placeholder="S/ 0.00" aria-label="Importe YAPE"></div><div class="col-4"><input id="refYAPE" class="form-control" maxlength="100" placeholder="Referencia opcional" aria-label="Referencia YAPE" ></div></div><div class="row g-2 mb-2"><label class="col-4" for="mixtoPLIN">PLIN</label><div class="col-4"><input id="mixtoPLIN" data-mixto="PLIN" type="number" min="0" step="0.01" class="form-control" placeholder="S/ 0.00" aria-label="Importe PLIN"></div><div class="col-4"><input id="refPLIN" class="form-control" maxlength="100" placeholder="Referencia opcional" aria-label="Referencia PLIN" ></div></div><div class="row g-2 mb-2"><label class="col-4" for="mixtoTARJETA">TARJETA</label><div class="col-4"><input id="mixtoTARJETA" data-mixto="TARJETA" type="number" min="0" step="0.01" class="form-control" placeholder="S/ 0.00" aria-label="Importe TARJETA"></div><div class="col-4"><input id="refTARJETA" class="form-control" maxlength="100" placeholder="Referencia opcional" aria-label="Referencia TARJETA" ></div></div><div class="row g-2 mb-2"><label class="col-4" for="mixtoTRANSFERENCIA">TRANSFERENCIA</label><div class="col-4"><input id="mixtoTRANSFERENCIA" data-mixto="TRANSFERENCIA" type="number" min="0" step="0.01" class="form-control" placeholder="S/ 0.00" aria-label="Importe TRANSFERENCIA"></div><div class="col-4"><input id="refTRANSFERENCIA" class="form-control" maxlength="100" placeholder="Referencia opcional" aria-label="Referencia TRANSFERENCIA" ></div></div><label for="mixtoRecibido">Efectivo recibido (si requiere vuelto)</label><input id="mixtoRecibido" type="number" min="0" step="0.01" class="form-control" placeholder="Igual al aporte en efectivo"><p id="mixtoResumen" class="mt-2" role="status" aria-live="polite"></p></section>
                         <div id="pagoEfectivoBox" class="row g-3 mt-1" data-hidden-initial="true">
                             <div class="col-md-6">
                                 <label class="form-label fw-bold small">¿Con cuánto está pagando?</label>
@@ -372,6 +375,10 @@
                     <button type="button" class="btn btn-outline-primary rounded-0" id="btnEnviarCorreoDetalle" data-hidden-initial="true" data-click-action="enviarCorreoDesdeModal">
                         <i class="bi bi-envelope me-1"></i> Enviar por correo
                     </button>
+                    <select id="formatoPDFDetalle" class="form-select w-auto" aria-label="Formato del comprobante PDF">
+                        <option value="a4">PDF A4</option>
+                        <option value="ticket">Ticket (80 mm)</option>
+                    </select>
                     <button type="button" class="btn btn-outline-danger rounded-0" id="btnVerPDFDetalle" data-hidden-initial="true" data-click-action="verPDFDesdeModal">
                         <i class="bi bi-file-pdf me-1"></i> Visualizar PDF
                     </button>
@@ -416,10 +423,10 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
     <script th:src="@{/js/dashboard.js}"></script>
-    <script th:src="@{/js/caja.js}"></script>
-    <script th:src="@{/js/venta-listar.js(v=2)}"></script>
+    <script th:src="@{/js/caja.js(v=2)}"></script>
+    <script th:src="@{/js/venta-listar.js(v=3)}"></script>
 <script th:src="@{/js/flash-messages.js}"></script>
 <script th:src="@{/js/html-actions.js}"></script>
 </body>

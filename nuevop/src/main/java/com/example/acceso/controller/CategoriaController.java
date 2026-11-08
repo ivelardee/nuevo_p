@@ -69,7 +69,7 @@ public class CategoriaController {
         return "categorias";
     }
 
-    @GetMapping("/cambiar-estado/{id}")
+    @PostMapping("/cambiar-estado/{id}")
     public String cambiarEstado(@PathVariable("id") Long id, HttpSession session, RedirectAttributes ra) {
         if (!PermissionUtil.puedeEditar(session, OPCION_CATEGORIAS)) {
             ra.addFlashAttribute("error", "No tienes permiso para cambiar el estado de categorías.");
@@ -88,7 +88,7 @@ public class CategoriaController {
         return "redirect:/categorias/listar";
     }
 
-    @GetMapping("/eliminar/{id}")
+    @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable("id") Long id, HttpSession session, RedirectAttributes ra) {
         if (!PermissionUtil.puedeEliminar(session, OPCION_CATEGORIAS)) {
             ra.addFlashAttribute("error", "No tienes permiso para eliminar categorías.");

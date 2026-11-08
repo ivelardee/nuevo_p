@@ -11,28 +11,39 @@ import java.time.Duration;
 @Component
 public class MercadoPagoClient {
     private final String accessToken;
+    private final boolean produccion;
+    public boolean produccion(){return produccion;}
     private final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final ObjectMapper json=new ObjectMapper();
-    public MercadoPagoClient(@Value("${app.mercadopago.test-access-token:}") String accessToken) { this.accessToken=accessToken; }
+    public MercadoPagoClient(@Value("${app.mercadopago.ambiente:TEST}") String ambiente,
+        @Value("${app.mercadopago.test-access-token:}") String prueba,
+        @Value("${app.mercadopago.access-token:}") String real) {
+        if(!java.util.Set.of("TEST","PRODUCCION").contains(ambiente))throw new IllegalArgumentException("Ambiente Mercado Pago invalido");
+        this.produccion="PRODUCCION".equals(ambiente);this.accessToken=produccion?real:prueba;
+    }
     public static class Fallo extends RuntimeException {
         public final boolean definitivo;
         public Fallo(String mensaje,boolean definitivo) { super(mensaje); this.definitivo=definitivo; }
     }
     public void validarConfiguracion() {
-        if(!configurado()) throw new Fallo("Falta configurar MP_TEST_ACCESS_TOKEN en el servidor",true);
+        if(!configurado()) throw new Fallo("Falta configurar el Access Token del ambiente seleccionado",true);
     }
     public boolean configurado() { return accessToken != null && !accessToken.isBlank(); }
     public String verificarVendedor() {
         JsonNode user=peticion("/users/me",null,null);
         boolean test=false;
         for(JsonNode tag:user.path("tags")) if("test_user".equals(tag.asText())) test=true;
-        if(!test || !"MPE".equals(user.path("site_id").asText()))
+        if(test==produccion || !"MPE".equals(user.path("site_id").asText()))
             throw new Fallo("La cuenta configurada no es compatible con esta integración. Revisa las credenciales de Mercado Pago.",true);
         String id=user.path("id").asText();
         if(id.isBlank()) throw new Fallo("No se pudo verificar la cuenta de Mercado Pago",true);
         return id;
     }
     public JsonNode crear(String id,String solicitud) { return peticion("/v1/orders",id,solicitud); }
+    public JsonNode reembolsar(String orden,String clave,String solicitud) {
+        if(!orden.matches("[A-Za-z0-9_-]{1,80}"))throw new Fallo("Orden invalida",true);
+        return peticion("/v1/orders/"+orden+"/refund",clave,solicitud);
+    }
     public JsonNode consultar(String id) {
         if(!id.matches("[A-Za-z0-9_-]{1,80}")) throw new Fallo("Identificador de orden inválido",false);
         return peticion("/v1/orders/"+id,null,null);

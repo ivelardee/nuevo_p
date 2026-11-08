@@ -22,10 +22,17 @@
 
 	<properties>
 		<java.version>21</java.version>
+        <config.local.exclude>__no_excluir_config__</config.local.exclude>
 	</properties>
 
 	<!-- Aquí se declaran todas las librerías externas que tu proyecto necesita. -->
 	<dependencies>
+        <dependency>
+            <groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId><artifactId>flyway-mysql</artifactId>
+        </dependency>
 		<!-- Starter para construir aplicaciones web, incluye Tomcat como servidor y Spring MVC. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -105,6 +112,11 @@
 			<type>pom</type>
 		</dependency>
 
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
 	</dependencies>
 
 	<!-- Sección que define cómo se construye el proyecto. -->
@@ -112,6 +124,11 @@
 		<resources>
 			<resource>
 				<directory>src/main/resources</directory>
+                <excludes>
+                    <exclude>${config.local.exclude}</exclude>
+                    <exclude>application-secrets.properties</exclude>
+                    <exclude>application-test*.properties</exclude>
+                </excludes>
 			</resource>
 			<resource>
 				<directory>contenido-inicio</directory>
@@ -121,6 +138,10 @@
 			</resource>
 		</resources>
 		<plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>
+                <configuration><systemPropertyVariables><spring.flyway.enabled>false</spring.flyway.enabled></systemPropertyVariables></configuration>
+            </plugin>
 			<!-- Plugin principal que empaqueta la aplicación en un archivo .jar ejecutable con todas sus dependencias. -->
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
@@ -129,4 +150,10 @@
 		</plugins>
 	</build>
 
+    <profiles>
+        <profile>
+            <id>production</id>
+            <properties><config.local.exclude>application.properties</config.local.exclude></properties>
+        </profile>
+    </profiles>
 </project>

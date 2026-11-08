@@ -262,7 +262,7 @@ public String guardar(@ModelAttribute("formPerfil") Perfil perfil,
     /**
      * Eliminar perfil
      */
-    @GetMapping("/eliminar/{id}")
+    @PostMapping("/eliminar/{id}")
 public String eliminar(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
     if (!PermissionUtil.puedeEliminar(session, OPCION_PERFILES)) {
         redirectAttributes.addFlashAttribute("errorMensaje", "No tienes permiso para eliminar perfiles.");
@@ -369,7 +369,7 @@ public ResponseEntity<Map<String, Object>> toggleEstado(@PathVariable Long id, H
     }
 
     // Eliminar un permiso específico de un perfil
-    @GetMapping("/permisos/eliminar/{id}")
+    @PostMapping("/permisos/eliminar/{id}")
     public String eliminarPermiso(@PathVariable Long id, @RequestParam Long perfilId) {
         try {
             permisoService.eliminarPermiso(id);

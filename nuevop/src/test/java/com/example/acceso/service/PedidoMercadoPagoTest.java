@@ -16,14 +16,14 @@ class PedidoMercadoPagoTest {
     VentaDetalleRepository ventaDetalles=mock(VentaDetalleRepository.class);
     SerieComprobanteRepository series=mock(SerieComprobanteRepository.class);
     PedidoService service=new PedidoService(pedidos,detalles,productos,ventas,ventaDetalles,series,
-        mock(PromocionService.class),mock(CorreoService.class));
+        mock(PromocionService.class),mock(CorreoService.class),mock(InventarioService.class));
     Pedido pedido;
 
     @BeforeEach void preparar() {
         pedido=new Pedido();pedido.setId(10L);pedido.setMetodoPago(MercadoPagoService.METODO);
         pedido.setEstado("PENDIENTE");pedido.setEstadoPago("VERIFICADO");
         pedido.setCliente(new Cliente());pedido.setSubtotal(20.0);pedido.setTotal(20.0);
-        when(pedidos.findById(10L)).thenReturn(Optional.of(pedido));
+        when(pedidos.bloquear(10L)).thenReturn(Optional.of(pedido));
     }
 
     @Test void guardaPedidoListoConPagoAprobado() {
@@ -34,7 +34,7 @@ class PedidoMercadoPagoTest {
     @Test void pedidoDelCatalogoAplicaOfertaYConservaCantidadFisica() {
         Producto p=new Producto();p.setId(5L);p.setNombre("Quinua");p.setEstado(1);p.setStock(10);p.setPrecio(12.0);
         p.setOfertaCantidad(3);p.setOfertaPrecio(32.0);
-        when(productos.findById(5L)).thenReturn(Optional.of(p));
+        when(productos.findByIdForUpdate(5L)).thenReturn(Optional.of(p));
         PromocionService promociones=(PromocionService)org.springframework.test.util.ReflectionTestUtils.getField(service,"promocionService");
         when(promociones.precioPromocional(p)).thenReturn(12.0);
         when(pedidos.save(any(Pedido.class))).thenAnswer(i->i.getArgument(0));
@@ -76,5 +76,8 @@ class PedidoMercadoPagoTest {
         service.cambiarEstado(10L,"ENTREGADO");
         verify(ventas,times(1)).save(any(Venta.class));verify(productos,times(1)).save(producto);
         assertEquals(1,serie.getCorrelativoActual());
+        verify(pedidos,times(2)).bloquear(10L);
+        InventarioService inventario=(InventarioService)org.springframework.test.util.ReflectionTestUtils.getField(service,"inventarioService");
+        verify(inventario,times(1)).sincronizarGeneral(producto);
     }
 }

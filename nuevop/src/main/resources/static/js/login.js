@@ -10,4 +10,10 @@ function togglePassword() {
         input.type = 'password';
         icono.classList.replace('bi-eye', 'bi-eye-slash');
     }
+    const boton = document.getElementById('toggleClave');
+    if (boton) {
+        const visible = input.type === 'text';
+        boton.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        boton.setAttribute('aria-pressed', String(visible));
+    }
 }

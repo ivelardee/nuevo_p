@@ -1,4 +1,5 @@
 package com.example.acceso.controller;
+import com.example.acceso.dto.DetalleVentaDTO;
 
 import com.example.acceso.model.*;
 import com.example.acceso.service.*;
@@ -25,6 +26,7 @@ import java.util.*;
 @RequestMapping("/ventas")
 public class VentaController {
     
+    @Autowired private PagoPresencialService pagoPresencialService;
     @Autowired private CajaService cajaService;
     @Autowired private ProductoService productoService;
     @Autowired private ClienteService clienteService;
@@ -286,33 +288,6 @@ public class VentaController {
             if (sinCliente && "CREDITO".equals(formaPago)) {
                 throw new IllegalArgumentException("Las ventas a credito requieren un cliente identificado");
             }
-            Double pagoInicial = data.get("pagoInicial") != null ? Double.valueOf(data.get("pagoInicial").toString()) : 0.0;
-            String metodoPago = data.get("metodoPago") != null ? data.get("metodoPago").toString() : null;
-            Double montoRecibido = data.get("montoRecibido") != null ? Double.valueOf(data.get("montoRecibido").toString()) : null;
-            Double totalSolicitado = data.get("total") != null ? Double.valueOf(data.get("total").toString()) : 0.0;
-            Integer numeroCuotas = null;
-            String intervaloPago = null;
-            if ("CONTADO".equals(formaPago) || pagoInicial > 0) {
-                metodoPago = MetodoPagoUtil.validar(metodoPago);
-            }
-            double montoCobrar = "CREDITO".equals(formaPago) ? pagoInicial : totalSolicitado;
-            if ("EFECTIVO".equals(metodoPago) && montoCobrar > 0
-                    && (montoRecibido == null || !Double.isFinite(montoRecibido) || montoRecibido < montoCobrar)) {
-                throw new IllegalArgumentException("El monto recibido en efectivo es insuficiente");
-            }
-            if ("CREDITO".equals(formaPago)) {
-                numeroCuotas = Integer.valueOf(data.get("numeroCuotas").toString());
-                intervaloPago = data.get("intervaloPago").toString();
-                if (numeroCuotas < 1 || numeroCuotas > 24) {
-                    throw new IllegalArgumentException("Numero de cuotas invalido");
-                }
-                if (!Set.of("SEMANAL", "QUINCENAL", "MENSUAL").contains(intervaloPago)) {
-                    throw new IllegalArgumentException("Intervalo de pago invalido");
-                }
-                if (pagoInicial < 0) {
-                    throw new IllegalArgumentException("Pago inicial invalido");
-                }
-            }
             String tipoDescuento = data.get("tipoDescuento") != null ? data.get("tipoDescuento").toString() : "NINGUNO";
             Double valorDescuento = data.get("valorDescuento") != null ? Double.valueOf(data.get("valorDescuento").toString()) : 0.0;
             if (!"NINGUNO".equalsIgnoreCase(tipoDescuento) && valorDescuento > 0
@@ -353,29 +328,13 @@ public class VentaController {
             if (cuponUsado != null) cuponConvenioService.registrarUso(cuponUsado);
             venta.setCajaSesion(caja);
             venta.setVendedor(vendedor);
-            if (metodoPago != null && !metodoPago.isBlank()) {
-                venta.setMetodoPago(metodoPago);
-            }
-            if ("EFECTIVO".equals(metodoPago) && montoRecibido != null) {
-                double montoPagadoHoy = "CREDITO".equals(formaPago) ? pagoInicial : venta.getTotal();
-                if (montoRecibido < montoPagadoHoy) {
-                    throw new IllegalArgumentException("El monto recibido en efectivo es insuficiente");
-                }
-                venta.setMontoRecibido(montoRecibido);
-                venta.setVuelto(Math.round((montoRecibido - montoPagadoHoy) * 100.0) / 100.0);
-            }
+            pagoPresencialService.aplicar(venta, pagoPresencialService.desdeSolicitud(data, venta.getTotal()));
             venta.setNota(data.get("nota") != null ? data.get("nota").toString() : null);
             if (cotizacionId != null) {
                 venta.setCotizacionId(cotizacionId);
                 cotizacionService.marcarConvertida(cotizacionId);
             }
             ventaService.actualizarVenta(venta);
-            
-            // Si es crédito, registrar el crédito
-            if ("CREDITO".equals(formaPago)) {
-                if (pagoInicial < 0 || pagoInicial > venta.getTotal()) throw new IllegalArgumentException("Pago inicial invalido");
-                ventaCreditoService.registrarCredito(venta, pagoInicial, metodoPago, numeroCuotas, intervaloPago, venta.getTotal());
-            }
             
             respuesta.put("status", "success");
             respuesta.put("ventaId", venta.getId());
@@ -433,6 +392,7 @@ public class VentaController {
             ventaMap.put("deuda", venta.getDeuda());
             ventaMap.put("formaPago", venta.getFormaPago());
             ventaMap.put("metodoPago", venta.getMetodoPago());
+            ventaMap.put("pagos", venta.getPagos());
             ventaMap.put("montoRecibido", venta.getMontoRecibido());
             ventaMap.put("vuelto", venta.getVuelto());
             ventaMap.put("nota", venta.getNota());
@@ -496,7 +456,9 @@ public class VentaController {
     // ========== API PARA OBTENER CUOTAS ==========
     
     @GetMapping("/ticket/{id}")
-    public ResponseEntity<byte[]> generarTicket(@PathVariable Long id) {
+    public ResponseEntity<byte[]> generarTicket(@PathVariable Long id,
+            @RequestParam(defaultValue="false") boolean ticket,
+            @RequestParam(defaultValue="false") boolean descargar) {
         try {
             System.out.println("=== GENERANDO TICKET PARA VENTA ID: " + id + " ===");
             
@@ -509,12 +471,12 @@ public class VentaController {
             List<VentaDetalle> detalles = ventaService.obtenerDetallesPorVenta(venta);
             System.out.println("Detalles encontrados: " + (detalles != null ? detalles.size() : 0));
             
-            byte[] pdfBytes = pdfService.generarFacturaVenta(venta, detalles);
+            byte[] pdfBytes = ticket ? pdfService.generarTicketVenta(venta, detalles) : pdfService.generarFacturaVenta(venta, detalles);
             
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_PDF);
-            String filename = "ticket_venta_" + venta.getNumeroDocumento() + ".pdf";
-            headers.setContentDisposition(ContentDisposition.inline().filename(filename).build());
+            String filename = "comprobante_" + venta.getNumeroDocumento() + (ticket ? "_ticket" : "") + ".pdf";
+            headers.setContentDisposition((descargar ? ContentDisposition.attachment() : ContentDisposition.inline()).filename(filename).build());
             headers.setCacheControl("no-store, no-cache, must-revalidate, max-age=0");
             
             System.out.println("PDF generado exitosamente: " + filename);

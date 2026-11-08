@@ -11,6 +11,11 @@ import java.util.stream.Collectors;
 
 @Service
 public class ProductoService {
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private InventarioService inventarioGeneral;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private org.springframework.jdbc.core.JdbcTemplate jdbc;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private AuditoriaService auditoria;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private LoteService lotes;
     private final ProductoRepository productoRepository;
 
     public ProductoService(ProductoRepository productoRepository) {
@@ -28,8 +33,22 @@ public class ProductoService {
         return productoRepository.countByEstadoNot(2);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public void guardar(Producto producto) {
+        String antes = null;
+        Integer stockAnterior = null;
+        if (jdbc != null && producto.getId() != null) {
+            var filas = jdbc.queryForList("select precio, stock, estado from producto where id = ? for update", producto.getId());
+            if (!filas.isEmpty()) { antes = filas.getFirst().toString(); if(filas.getFirst().get("stock") instanceof Number n)stockAnterior=n.intValue(); }
+        }
+        if(lotes != null && lotes.activo() && !java.util.Objects.equals(producto.getStock(),stockAnterior==null?0:stockAnterior))
+            throw new IllegalArgumentException("Modifica las existencias mediante conteo por lote");
         normalizarProducto(producto);
+        if(reservas!=null && producto.getId()!=null) {
+            int comprometido=reservas.comprometido(producto);
+            if(producto.getStock()<comprometido || comprometido>0 && !Integer.valueOf(1).equals(producto.getEstado()))
+                throw new IllegalArgumentException("El producto tiene unidades reservadas. Regulariza sus pedidos antes de cambiar esas existencias o desactivarlo");
+        }
         validarOferta(producto);
         if(producto.getCodigoBarras()==null) {
             if(producto.getId()!=null) productoRepository.findById(producto.getId())
@@ -45,6 +64,8 @@ public class ProductoService {
             if(otro.isPresent() && !java.util.Objects.equals(otro.get().getId(),producto.getId())) throw new IllegalArgumentException("Este código de barras ya pertenece a otro producto");
         }
         productoRepository.save(producto);
+        if(inventarioGeneral!=null && !java.util.Objects.equals(stockAnterior,producto.getStock()))inventarioGeneral.sincronizarGeneral(producto);
+        if(auditoria!=null) auditoria.registrar(auditoria.actual(),"GUARDAR_PRODUCTO","producto/"+producto.getId(),antes,"precio="+producto.getPrecio()+" stock="+producto.getStock()+" estado="+producto.getEstado());
     }
 
     public Producto buscarPorId(Long id) {
