@@ -59,9 +59,13 @@
                     <i class="bi bi-check2-circle me-2"></i> Guardar y continuar
                 </button>
 
-                <a th:href="@{/logout}" class="btn btn-outline-secondary rounded-0 fw-bold w-100 py-2 mt-3">
-                    <i class="bi bi-arrow-left me-2"></i> Cancelar
-                </a>
+                <button type="submit"
+                        th:formaction="@{/login/cancelar}"
+                        formnovalidate
+                        class="btn btn-outline-secondary rounded-0 fw-bold w-100 py-2 mt-3">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Cancelar
+                </button>
             </form>
         </div>
     </div>

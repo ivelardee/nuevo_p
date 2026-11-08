@@ -239,6 +239,13 @@ public class LoginController {
         return completarLogin(usuario, session);
     }
 
+    @PostMapping("/login/cancelar")
+    public String cancelarLogin(HttpSession session) {
+        segundoFactorService.limpiar(session.getId());
+        session.invalidate();
+        return "redirect:/login";
+    }
+
     private String obtenerIpCliente(HttpServletRequest request) {
         String forwardedFor = request.getHeader("X-Forwarded-For");
         if (forwardedFor != null && !forwardedFor.isBlank()) {
