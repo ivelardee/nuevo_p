@@ -30,10 +30,17 @@ test('jornada: abrir caja, registrar venta y cerrar con arqueo', async ({page}, 
   await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
   await login(page);
   await page.goto('/ventas/nueva', {waitUntil: 'domcontentloaded'});
-  if (!(await page.locator('#configurarCaja').evaluate(el => el.open))) await page.locator('#configurarCaja summary').click();
-  const tiendas=page.locator('#cajaTienda option[value]:not([value=""])');
+  const tiendas = page.locator('#cajaTienda option[value]:not([value=""])');
+
   await expect(tiendas.first()).toBeAttached();
-  await page.locator('#cajaTienda').selectOption({label:'Tienda E2E '+testInfo.project.name});
+
+  await expect(page.locator('#cajaTienda')).toBeVisible({
+      timeout: 10000
+  });
+
+  await page.locator('#cajaTienda').selectOption({
+      label: 'Tienda E2E ' + testInfo.project.name
+  });
   const responsables=page.locator('#cajaResponsable option[value]:not([value=""])');
   await expect(responsables.first()).toBeAttached();
   await page.locator('#cajaResponsable').selectOption(await responsables.first().getAttribute('value'));

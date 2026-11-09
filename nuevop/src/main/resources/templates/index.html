@@ -10,7 +10,7 @@
     <link th:href="@{/css/dashboard.css}" rel="stylesheet">
     <link th:href="@{/css/html-utilities.css}" rel="stylesheet">
 <link href="/css/module-content.css?v=2" rel="stylesheet">
-<link href="/css/admin-design.css?v=3" rel="stylesheet">
+<link href="/css/admin-design.css?v=4" rel="stylesheet">
 <link href="/css/dashboard-home.css?v=1" rel="stylesheet">
 <th:block th:replace="~{marca-fragmentos :: iconos}"></th:block>
 <meta name="app-csrf" th:content="${appCsrf}"><script src="/js/seguridad-operacion.js"></script>
@@ -19,6 +19,12 @@
     <div class="d-flex app-shell-reset">
         
         <nav id="appNavigation" aria-label="Menú principal" class="sidebar d-flex flex-column justify-content-between sidebar-shell" th:fragment="navbar">
+            <button type="button" class="module-menu-toggle" aria-controls="moduleNavigationContent" aria-expanded="false">
+                <i class="bi bi-list" aria-hidden="true"></i>
+                <span class="module-menu-heading"><strong>Menú de módulos</strong><span class="module-menu-current">Inicio</span></span>
+                <i class="bi bi-chevron-down module-menu-chevron" aria-hidden="true"></i>
+            </button>
+            <div id="moduleNavigationContent" class="module-navigation-content">
             <div>
                 <div class="p-3 border-bottom border-light-subtle text-center bg-light">
                     <span class="fw-bold tracking-wider text-success d-inline-flex align-items-center justify-content-center gap-2 text-115">
@@ -32,7 +38,7 @@
                     </span>
                 </div>
                 
-<button class="module-navigation-close" type="button" aria-label="Cerrar menú de módulos">Cerrar ×</button>
+
 <div class="sidebar-search"><label for="moduleSearch">Espacio de trabajo</label><input id="moduleSearch" type="search" placeholder="Buscar módulo…" autocomplete="off" aria-controls="moduleMenu"></div>
 <p class="sidebar-search-empty" id="moduleSearchEmpty" hidden role="status">No se encontraron módulos.</p>
 <ul class="nav flex-column module-menu" id="moduleMenu">
@@ -52,8 +58,9 @@
             </div>
             
             <div class="sidebar-footer"><a href="/inicio"><span><i class="bi bi-globe2 me-2" aria-hidden="true"></i>Ver sitio web</span><span aria-hidden="true">↗</span></a></div>
-            <script src="/js/submodulos.js?v=2" defer></script>
-<script src="/js/admin-design.js?v=1" defer></script>
+            <script src="/js/submodulos.js?v=3" defer></script>
+<script src="/js/admin-design.js?v=2" defer></script>
+            </div>
         </nav>
 
         <main class="module-content flex-grow-1 p-4 app-main" th:with="
@@ -72,7 +79,7 @@
             
             <div class="module-page-header d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom w-100" th:fragment="userheader">
                 <div>
-                    <button type="button" class="module-menu-toggle btn btn-outline-success btn-sm mb-2" aria-controls="appNavigation" aria-expanded="false">Menú de módulos</button><span class="module-eyebrow" th:if="${grupoModulo}" th:text="${grupoModulo}"></span><h2 class="fw-bold m-0 text-dark"><i th:if="${iconoModulo}" th:class="${'bi ' + iconoModulo + ' me-2'}" aria-hidden="true"></i><span th:text="${tituloModulo ?: 'Panel de Control'}">Panel de Control</span></h2>
+                    <span class="module-eyebrow" th:if="${grupoModulo}" th:text="${grupoModulo}"></span><h2 class="fw-bold m-0 text-dark"><i th:if="${iconoModulo}" th:class="${'bi ' + iconoModulo + ' me-2'}" aria-hidden="true"></i><span th:text="${tituloModulo ?: 'Panel de Control'}">Panel de Control</span></h2>
                     <p class="text-muted m-0 small" th:text="${descripcionModulo ?: 'Bienvenido al sistema de gestión de Natural Time'}">Bienvenido al sistema de gestión de Natural Time</p>
                 </div>
                 
