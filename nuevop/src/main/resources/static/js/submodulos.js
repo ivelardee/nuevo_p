@@ -29,6 +29,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (link === active) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
         });
+        const label = navigation.querySelector('.module-menu-current');
+        if (label) label.textContent = active?.textContent.trim()
+            || document.querySelector('.module-page-header h2')?.textContent.trim() || 'Inicio';
         if (active) {
             const details = active.closest('details');
             if (details) details.open = true;
@@ -59,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     navigation.addEventListener('click', event => {
         if (!event.target.closest('a')) return;
+        if (navigation.classList.contains('module-menu-open')) navigation.querySelector('.module-menu-toggle')?.focus();
         navigation.classList.remove('module-menu-open');
         document.querySelectorAll('.module-menu-toggle').forEach(button => button.setAttribute('aria-expanded', 'false'));
     });
