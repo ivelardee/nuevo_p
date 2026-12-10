@@ -1,0 +1,1 @@
+ALTER TABLE evento_auditoria ADD COLUMN ip VARCHAR(45) NULL;

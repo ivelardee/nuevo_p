@@ -35,15 +35,17 @@ public class ProductoService {
 
     @org.springframework.transaction.annotation.Transactional
     public void guardar(Producto producto) {
+        boolean nuevo = producto.getId() == null;
         String antes = null;
         Integer stockAnterior = null;
         if (jdbc != null && producto.getId() != null) {
-            var filas = jdbc.queryForList("select precio, stock, estado from producto where id = ? for update", producto.getId());
-            if (!filas.isEmpty()) { antes = filas.getFirst().toString(); if(filas.getFirst().get("stock") instanceof Number n)stockAnterior=n.intValue(); }
+            var filas = jdbc.queryForList("select nombre, precio, stock, estado from producto where id = ? for update", producto.getId());
+            if (!filas.isEmpty()) { antes = com.example.acceso.util.ActividadPresentacion.serializar(filas.getFirst()); if(filas.getFirst().get("stock") instanceof Number n)stockAnterior=n.intValue(); }
         }
         if(lotes != null && lotes.activo() && !java.util.Objects.equals(producto.getStock(),stockAnterior==null?0:stockAnterior))
             throw new IllegalArgumentException("Modifica las existencias mediante conteo por lote");
         normalizarProducto(producto);
+        validarPrecio(producto);
         if(reservas!=null && producto.getId()!=null) {
             int comprometido=reservas.comprometido(producto);
             if(producto.getStock()<comprometido || comprometido>0 && !Integer.valueOf(1).equals(producto.getEstado()))
@@ -65,7 +67,7 @@ public class ProductoService {
         }
         productoRepository.save(producto);
         if(inventarioGeneral!=null && !java.util.Objects.equals(stockAnterior,producto.getStock()))inventarioGeneral.sincronizarGeneral(producto);
-        if(auditoria!=null) auditoria.registrar(auditoria.actual(),"GUARDAR_PRODUCTO","producto/"+producto.getId(),antes,"precio="+producto.getPrecio()+" stock="+producto.getStock()+" estado="+producto.getEstado());
+        if(auditoria!=null) auditoria.registrar(auditoria.actual(),nuevo ? "Producto creado" : Integer.valueOf(2).equals(producto.getEstado()) ? "Producto eliminado" : "Producto modificado","producto/"+producto.getId(),antes,com.example.acceso.util.ActividadPresentacion.serializar(java.util.Map.of("nombre",producto.getNombre(),"precio",producto.getPrecio(),"stock",producto.getStock(),"estado",producto.getEstado())));
     }
 
     public Producto buscarPorId(Long id) {
@@ -96,13 +98,19 @@ public class ProductoService {
         Producto p = buscarPorId(id);
         if (p != null && cantidad != null) {
             int stockActual = p.getStock() != null ? p.getStock() : 0;
-            p.setStock(stockActual + cantidad);
+            p.setStock(com.example.acceso.util.CantidadStock.sumar(stockActual,cantidad));
             productoRepository.save(p);
         }
     }
 
+    private void validarPrecio(Producto producto) {
+        if(producto.getPrecio()==null || !Double.isFinite(producto.getPrecio()) || producto.getPrecio()<=0 || producto.getPrecio()>999999.99)
+            throw new IllegalArgumentException("El precio de venta debe ser un numero valido mayor a cero y no superar 999999.99.");
+    }
+
     public void validarProducto(Producto producto) {
         normalizarProducto(producto);
+        validarPrecio(producto);
         validarOferta(producto);
         if (producto.getUnidadMaster()!=null && producto.getUnidadMaster()<1) throw new IllegalArgumentException("La unidad master debe ser una cantidad entera mayor a cero");
         if (producto.getCostoFicha()!=null && (!Double.isFinite(producto.getCostoFicha()) || producto.getCostoFicha()<0 || producto.getCostoFicha()>999999.99)) throw new IllegalArgumentException("Costo de ficha inválido");

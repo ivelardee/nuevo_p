@@ -67,7 +67,7 @@ public class ConciliacionLotesService {
         int fisico=ubicacion.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL ? Objects.requireNonNullElse(producto.getStock(),0):inventarios.bloquear(productoId,ubicacionId).map(InventarioUbicacion::getStock).orElse(0);
         if(otros+cantidad>fisico)throw new IllegalArgumentException("La suma de lotes supera el stock físico de esta sede. Corrige primero el inventario o los lotes.");
         lote.setCantidad(cantidad);lotes.saveAndFlush(lote);
-        auditoria.registrar(usuario,"PREPARACION_LOTE","lote/"+lote.getId(),String.valueOf(anterior),String.valueOf(cantidad));
+        auditoria.registrar(usuario,"Lote preparado","lote/"+lote.getId(),String.valueOf(anterior),String.valueOf(cantidad));
     }
     @Transactional
     public void asignarHistorico(Usuario usuario,Long historicoId,Long ubicacionId,int cantidad) {

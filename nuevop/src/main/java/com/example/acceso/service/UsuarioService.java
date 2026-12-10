@@ -14,6 +14,7 @@ import java.util.Optional;
 
 @Service
 public class UsuarioService {
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private com.example.acceso.service.AuditoriaService auditoria;
 
     private final UsuarioRepository usuarioRepository;
     private final BCryptPasswordEncoder passwordEncoder;
@@ -131,7 +132,17 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public Usuario guardarUsuario(Usuario usuario) {
+        boolean nuevo = usuario.getId() == null;
+        Usuario existente = nuevo ? null : usuarioRepository.findById(usuario.getId()).orElseThrow(()->new IllegalArgumentException("Usuario no encontrado."));
+        boolean protegido=existente!=null && Boolean.TRUE.equals(existente.getEsSuperAdmin());
+        usuario.setEsSuperAdmin(protegido);
+        if(nuevo && "admin".equalsIgnoreCase(usuario.getUsuario()))throw new IllegalArgumentException("El usuario admin esta reservado para el sistema.");
+        if(protegido || usuario.getPerfil()!=null && Boolean.TRUE.equals(usuario.getPerfil().getEsSuperAdmin())) {
+            Usuario actor=auditoria==null?null:auditoria.actual();
+            if(!com.example.acceso.util.PermissionUtil.esAdministrador(actor))throw new IllegalArgumentException("Solo un administrador puede modificar cuentas o asignar perfiles protegidos.");
+        }
         usuario.setNombre(NombreValidator.validarNombre(usuario.getNombre(), "nombre del usuario"));
         usuario.setUsuario(NombreValidator.validarUsuario(usuario.getUsuario()));
         usuario.setCelular(normalizarCelular(usuario.getCelular()));
@@ -147,12 +158,16 @@ public class UsuarioService {
                 usuario.setDebeCambiarClave(existingUser.getDebeCambiarClave());
             }
         }
-        return usuarioRepository.save(usuario);
+        Usuario guardado = usuarioRepository.save(usuario);
+        if (auditoria != null) auditoria.registrar(auditoria.actual(), nuevo ? "Usuario creado" : "Usuario modificado", "usuario/"+guardado.getId(), null, "Cuenta="+guardado.getUsuario()+" perfil="+(guardado.getPerfil()==null ? "Sin perfil" : guardado.getPerfil().getNombre())+" activo="+guardado.getActivo());
+        return guardado;
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public void eliminarUsuario(Long id) {
         Usuario usuario = buscarPorId(id);
         if (usuario != null) {
+            if (auditoria != null) auditoria.registrar(auditoria.actual(), "Usuario eliminado", "usuario/"+id, "activo="+usuario.getActivo(), "Cuenta="+usuario.getUsuario()+" activo=false");
             usuario.setEstado(2);
             usuario.setActivo(false);
             usuarioRepository.save(usuario);

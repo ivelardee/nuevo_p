@@ -5,6 +5,8 @@ $project = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $temporaryRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\','/') + [IO.Path]::DirectorySeparatorChar
 $stage = Join-Path $temporaryRoot ('natural-time-build-' + [guid]::NewGuid().ToString('N'))
 $output = Join-Path $project 'dist-production'
+& python (Join-Path $PSScriptRoot 'package-release.py') $project $output --check
+if ($LASTEXITCODE -ne 0) { throw 'Faltan archivos de entrega. No se modifico el paquete anterior.' }
 New-Item -ItemType Directory -Path $stage | Out-Null
 try {
     foreach ($name in @('pom.xml','mvnw','mvnw.cmd','.mvn')) {
@@ -12,9 +14,11 @@ try {
     }
     New-Item -ItemType Directory -Path (Join-Path $stage 'src') | Out-Null
     Copy-Item -LiteralPath (Join-Path $project 'src/main') -Destination (Join-Path $stage 'src') -Recurse
-    # No copiar la configuración local al árbol temporal.
-    $localConfig = Join-Path $stage 'src/main/resources/application.properties'
-    if (Test-Path -LiteralPath $localConfig) { Remove-Item -LiteralPath $localConfig }
+    # Retirar la configuración privada antes de compilar.
+    foreach ($name in @('application.properties','application-secrets.properties')) {
+        $localConfig = Join-Path $stage ('src/main/resources/' + $name)
+        if (Test-Path -LiteralPath $localConfig) { Remove-Item -LiteralPath $localConfig }
+    }
     New-Item -ItemType Directory -Path (Join-Path $stage 'contenido-inicio') | Out-Null
     $content = Join-Path $project 'contenido-inicio/contenido-inicio-campos.json'
     if (Test-Path -LiteralPath $content) { Copy-Item -LiteralPath $content -Destination (Join-Path $stage 'contenido-inicio') }

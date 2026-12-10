@@ -49,6 +49,8 @@ public class PermisosModuloInterceptor implements HandlerInterceptor {
             permitido = PermissionUtil.puedeVer(session, modulo) || PermissionUtil.puedeVer(session, "Nueva Venta");
         } else if (lectura && controller.equals("ReporteVentasController") && "movimientos".equals(request.getParameter("vista"))) {
             permitido = PermissionUtil.puedeVer(session, "Gestión de Productos");
+        } else if (lectura && controller.equals("ClienteController") && operation.equals("buscarDocumento")) {
+            permitido = PermissionUtil.puedeCrear(session, modulo) || PermissionUtil.puedeEditar(session, modulo);
         } else if (lectura) {
             permitido = PermissionUtil.puedeVer(session, modulo);
         } else if (operation.toLowerCase(Locale.ROOT).contains("eliminar")) {

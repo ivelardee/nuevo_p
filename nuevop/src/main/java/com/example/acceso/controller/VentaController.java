@@ -177,44 +177,37 @@ public class VentaController {
     @GetMapping("/buscar-cliente/{documento}")
     @ResponseBody
     public Map<String, Object> buscarCliente(@PathVariable String documento) {
-        return apiService.consultarDocumento(documento);
-    }
-    
-    @GetMapping("/cliente/{documento}")
-    @ResponseBody
-    public Map<String, Object> buscarClienteBD(@PathVariable String documento) {
-        Map<String, Object> respuesta = new HashMap<>();
-        try {
-            Cliente cliente = clienteService.buscarPorDocumento(documento);
-            if (cliente != null) {
-                Map<String, Object> datosApi = apiService.consultarDocumento(documento);
-                String nombreCompleto = obtenerNombreCompleto(datosApi);
-                if (nombreCompleto != null && !nombreCompleto.equalsIgnoreCase(cliente.getNombre())) {
-                    cliente.setNombre(nombreCompleto);
-                    clienteService.guardar(cliente);
-                }
-                respuesta.put("existe", true);
-                respuesta.put("nombre", cliente.getNombre());
-                respuesta.put("documento", cliente.getDocumento());
-            } else {
-                respuesta.put("existe", false);
-            }
-        } catch (Exception e) {
-            respuesta.put("existe", false);
-            respuesta.put("error", e.getMessage());
-        }
+        if (documento == null || !documento.matches("[0-9]{8}|[0-9]{11}"))
+            return Map.of("error", true, "mensaje", "Ingresa un DNI de 8 digitos o RUC de 11 digitos.");
+        Cliente cliente = clienteService.buscarPorDocumento(documento);
+        if (cliente != null) return datosClienteLocal(cliente);
+        Map<String, Object> respuesta = new HashMap<>(apiService.consultarDocumento(documento));
+        respuesta.put("origen", "API");
         return respuesta;
     }
 
-    private String obtenerNombreCompleto(Map<String, Object> datos) {
-        if (datos == null || Boolean.TRUE.equals(datos.get("error"))) return null;
-        for (String clave : List.of("nombre_completo", "nombreCompleto", "razon_social", "nombre_o_razon_social")) {
-            Object valor = datos.get(clave);
-            if (valor != null && !valor.toString().isBlank()) return valor.toString().trim();
-        }
-        return null;
+    // Consulta exclusivamente local: un cliente registrado nunca consume la API.
+    @GetMapping("/cliente/{documento}")
+    @ResponseBody
+    public Map<String, Object> buscarClienteBD(@PathVariable String documento) {
+        if (documento == null || !documento.matches("[0-9]{8}|[0-9]{11}"))
+            return Map.of("error", true, "mensaje", "Ingresa un DNI de 8 digitos o RUC de 11 digitos.");
+        Cliente cliente = clienteService.buscarPorDocumento(documento);
+        return cliente == null ? Map.of("existe", false) : datosClienteLocal(cliente);
     }
-    
+
+    private Map<String, Object> datosClienteLocal(Cliente cliente) {
+        Map<String, Object> respuesta = new HashMap<>();
+        respuesta.put("existe", true);
+        respuesta.put("origen", "BD");
+        respuesta.put("nombre", cliente.getNombre());
+        respuesta.put("nombre_completo", cliente.getNombre());
+        respuesta.put("nombreCompleto", cliente.getNombre());
+        respuesta.put("razon_social", cliente.getNombre());
+        respuesta.put("documento", cliente.getDocumento());
+        return respuesta;
+    }
+
     // ========== API PARA VALIDAR STOCK ==========
     
     @GetMapping("/validar-stock/{productoId}/{cantidad}")

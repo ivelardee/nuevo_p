@@ -12,7 +12,7 @@ def verificar(ruta):
             archivo=PurePosixPath(nombre).name
             if archivo in prohibidos or archivo.endswith(('.pem','.key','.p12','.pfx','.jks')) or archivo.startswith('.env'):
                 raise ValueError('El paquete incluye configuración local o una clave privada: '+nombre)
-        for nombre in ('application-prod.properties','db/migration/V1__esquema_inicial.sql','db/migration/V2__conciliacion_lotes.sql','com/example/acceso/config/ProductionSafetyChecks.class'):
+        for nombre in ('application-prod.properties','db/migration/V1__esquema_inicial.sql','db/migration/V2__conciliacion_lotes.sql','db/migration/V3__ip_eventos_auditoria.sql','com/example/acceso/config/ProductionSafetyChecks.class','com/example/acceso/controller/ActividadController.class','com/example/acceso/service/RegistroClienteService.class'):
             if 'BOOT-INF/classes/'+nombre not in nombres:
                 raise ValueError('Falta un recurso de producción: '+nombre)
         if any('/com/example/acceso/e2e/' in nombre for nombre in nombres):

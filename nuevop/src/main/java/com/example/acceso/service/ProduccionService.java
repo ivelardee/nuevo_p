@@ -7,6 +7,7 @@ import java.time.*;
 import java.util.*;
 @Service
 public class ProduccionService {
+ @org.springframework.beans.factory.annotation.Autowired private AuditoriaService auditoria;
  @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
 
  @org.springframework.beans.factory.annotation.Autowired(required=false) private LoteService lotes;
@@ -36,6 +37,8 @@ public class ProduccionService {
   if(lotes!=null)lotes.salida(p,t,cantidad,null,"PRODUCCION");
   i.setStock(anterior-cantidad);
   if(t.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL)p.setStock(i.getStock());
-  MovimientoUbicacion m=new MovimientoUbicacion();m.setProducto(p);m.setUbicacion(t);m.setTipo("SALIDA");m.setMotivo("PRODUCCION");m.setReferencia("USO-PRODUCCION");m.setCantidad(cantidad);m.setStockAnterior(anterior);m.setStockPosterior(i.getStock());m.setUsuario(operador);m.setResponsableProduccion(responsable);m.setObservacion(observacion==null?null:observacion.trim());m.setFecha(LocalDateTime.now(ZoneId.of("America/Lima")));return movimientos.save(m);
+  MovimientoUbicacion m=new MovimientoUbicacion();m.setProducto(p);m.setUbicacion(t);m.setTipo("SALIDA");m.setMotivo("PRODUCCION");m.setReferencia("USO-PRODUCCION");m.setCantidad(cantidad);m.setStockAnterior(anterior);m.setStockPosterior(i.getStock());m.setUsuario(operador);m.setResponsableProduccion(responsable);m.setObservacion(observacion==null?null:observacion.trim());m.setFecha(LocalDateTime.now(ZoneId.of("America/Lima")));MovimientoUbicacion guardado=movimientos.save(m);
+  if(auditoria!=null)auditoria.registrar(operador,"Consumo de produccion registrado","producto/"+productoId+"/ubicacion/"+ubicacionId,AuditoriaService.datos("nombre",p.getNombre(),"stock",anterior),AuditoriaService.datos("nombre",p.getNombre(),"stock",i.getStock(),"cantidad",cantidad,"responsable",responsable.getNombre(),"observacion",observacion));
+  return guardado;
  }
 }

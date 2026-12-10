@@ -1,3 +1,20 @@
+## Proyecto para compartir
+
+El repositorio contiene el codigo fuente y las pruebas. Las compilaciones,
+dependencias descargadas, configuraciones privadas, documentos academicos y
+evidencias locales quedan fuera de Git. La carpeta `deploy/` se retiro de esta
+version; las migraciones de `src/main/resources/db/` se conservan porque forman
+parte del programa.
+
+Si se necesita un paquete ejecutable, `./operacion/Build-Production.ps1` genera
+`dist-production/natural-time-entrega.zip` junto a su `.sha256`. Incluye el JAR,
+configuracion de ejemplo, iniciador y herramientas de respaldo. No incluye
+las guias ni los servicios de instalacion de la antigua carpeta `deploy/`.
+
+El SMS ahora falla explicitamente si falta configuracion o el proveedor rechaza
+la solicitud. No registra codigos y descarta retos cuyo envio fallo. Configurar
+`SMS_BASE_URL`, `SMS_API_KEY` y `SMS_SENDER` en el archivo privado si se usara SMS.
+
 ## Operacion, pagos mixtos y preparacion para internet
 
 El proyecto incluye pagos mixtos, arqueo e historial de cajas. Los cobros reales y la publicacion requieren configurar y verificar los servicios del negocio.
@@ -190,9 +207,9 @@ La trazabilidad no se reconstruye a partir del historial viejo. La modificacion 
 
 ## Configuracion para internet
 
-La guía de despliegue para la VPS Ubuntu y `naturaltime-vps.duckdns.org` está en [deploy/linux/README.md](deploy/linux/README.md). Incluye servicio systemd, Nginx, configuración privada, respaldos programados y restauración en destinos vacíos. Construir el paquete aislado con `operacion/Build-Production.ps1` para no alterar una aplicación local que esté ejecutándose.
+La guía para un servidor Linux está en [deploy/linux/README.md](deploy/linux/README.md); para un equipo Windows, en [deploy/windows/README.md](deploy/windows/README.md). El dominio y equipo se definirán con la empresa. Incluye configuración privada, respaldo programado y restauración en destinos vacíos. Construir el paquete aislado con `operacion/Build-Production.ps1` para no alterar una aplicación local que esté ejecutándose.
 
-Copiar `prod.env.example` a un archivo privado fuera de Git o configurar esas variables en el servicio del servidor. Los archivos de ejemplo no contienen credenciales reales. Configurar base, directorios persistentes y correo antes del arranque. El ejemplo no se carga automaticamente como archivo `.env`: las variables deben exportarse en el proceso o en su gestor de servicio.
+Copiar `prod.env.example` a un archivo privado fuera de Git y usar `operacion/start-production.py --env RUTA_PRIVADA --jar RUTA_JAR`, o configurar esas variables en el servicio del servidor. Los archivos de ejemplo no contienen credenciales reales. Configurar base, directorios persistentes y correo antes del arranque. Spring no carga el ejemplo automaticamente; el iniciador incluido lo lee explicitamente sin ejecutar comandos del archivo.
 
 Compilar desde `nuevop`:
 
@@ -520,7 +537,7 @@ Permisos centralizados de módulos y APIs; normalización de nombres de permisos
 
 ## Pendientes externos y operativos
 
-- Envío SMTP real: pendiente por decisión del usuario tras rechazo de credenciales. No se volvió a intentar.
+- Envío SMTP real: la comprobación autorizada del 2 de diciembre de 2026 fue rechazada por Gmail. Se quitaron los espacios separadores de la clave privada y se verificó nuevamente, sin enviar mensajes. Hace falta una contraseña de aplicación válida y confirmar la recepción antes de la entrega operativa.
 - Mercado Pago: comprobación de cuenta sandbox realizada, sin cobros. La compra completa con el proveedor no está verificada de extremo a extremo.
 - Lotes: la herramienta está disponible, pero falta asignar cantidades y sedes reales y conciliar antes de activar LOTES_ENABLED. No se inventaron asignaciones.
-- Respaldo programado: requiere equipo y Codex disponibles; conservar copias fuera del equipo y comprobar periódicamente su restauración.
+- Respaldo programado: las herramientas de entrega permiten usar systemd o el Programador de tareas sin Codex. Instalar y verificar el horario en el equipo definitivo, conservar copias fuera del equipo y comprobar periódicamente su restauración.

@@ -15,7 +15,7 @@ import org.thymeleaf.context.Context;
 class ReporteTiendaTest {
  @Test void devuelveResumenNetoConCajeroYVendedorSeparadosYRenderiza() throws Exception {
   ProductoRepository p=mock(ProductoRepository.class);VentaRepository v=mock(VentaRepository.class);CompraRepository c=mock(CompraRepository.class);InventarioUbicacionRepository i=mock(InventarioUbicacionRepository.class);NotaCreditoRepository n=mock(NotaCreditoRepository.class);ProduccionService s=mock(ProduccionService.class);
-  Usuario admin=new Usuario();admin.setId(1L);admin.setNombre("Cajero");Perfil perfil=new Perfil();perfil.setNombre("administrador");admin.setPerfil(perfil);
+  Usuario admin=new Usuario();admin.setId(1L);admin.setNombre("Cajero");Perfil perfil=new Perfil();perfil.setNombre("administrador");perfil.setEsSuperAdmin(true);admin.setPerfil(perfil);
   Usuario vendedor=new Usuario();vendedor.setId(2L);vendedor.setNombre("Vendedora");
   UbicacionInventario tienda=new UbicacionInventario();tienda.setId(1L);tienda.setNombre("Musas");when(s.ubicaciones(admin)).thenReturn(List.of(tienda));
   CajaSesion caja=new CajaSesion();caja.setTienda(tienda);caja.setCajero(admin);caja.setTurno("AM");

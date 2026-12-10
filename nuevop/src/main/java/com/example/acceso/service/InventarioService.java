@@ -25,6 +25,7 @@ import java.util.List;
 
 @Service
 public class InventarioService {
+ @Autowired private AuditoriaService auditoria;
  @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
 
  @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
@@ -65,7 +66,7 @@ public class InventarioService {
 
         if(entityManager!=null)entityManager.refresh(producto,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
         int stockActual = producto.getStock() != null ? producto.getStock() : 0;
-        producto.setStock(stockActual + cantidad);
+        producto.setStock(com.example.acceso.util.CantidadStock.sumar(stockActual,cantidad));
         productoRepository.save(producto);
         sincronizarGeneral(producto);
 
@@ -81,10 +82,11 @@ public class InventarioService {
         movimiento.setMotivo("COMPRA");
         movimiento.setCantidad(cantidad);
         movimiento.setStockAnterior(stockActual);
-        movimiento.setStockPosterior(stockActual + cantidad);
+        movimiento.setStockPosterior(com.example.acceso.util.CantidadStock.sumar(stockActual,cantidad));
         movimiento.setUsuario(usuario);
         movimiento.setObservacion("Ingreso registrado desde compra.");
         movimientoRepository.save(movimiento);
+        auditar(movimiento);
     }
 
     @Transactional
@@ -94,14 +96,14 @@ public class InventarioService {
         if(entityManager!=null)entityManager.refresh(producto,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
         if(cantidad==null || cantidad<=0) throw new IllegalArgumentException("Cantidad inválida");
         int anterior=producto.getStock()==null?0:producto.getStock();
-        producto.setStock(Math.addExact(anterior,cantidad)); productoRepository.save(producto);
+        producto.setStock(com.example.acceso.util.CantidadStock.sumar(anterior,cantidad)); productoRepository.save(producto);
         sincronizarGeneral(producto);
         if(lotes!=null)lotes.entrada(producto,null,cantidad,lote,vencimiento);
         HistorialIngreso h=new HistorialIngreso();h.setProducto(producto);h.setCantidad(cantidad);h.setUsuario(usuario);
         h.setLote(lote.trim());h.setFechaVencimiento(vencimiento);historialRepository.save(h);
         MovimientoInventario m=new MovimientoInventario();m.setProducto(producto);m.setCantidad(cantidad);m.setUsuario(usuario);
         m.setTipo("ENTRADA");m.setMotivo("COMPRA");m.setStockAnterior(anterior);m.setStockPosterior(producto.getStock());
-        m.setLote(lote.trim());m.setFechaVencimiento(vencimiento);m.setObservacion("Ingreso por compra");movimientoRepository.save(m);
+        m.setLote(lote.trim());m.setFechaVencimiento(vencimiento);m.setObservacion("Ingreso por compra");movimientoRepository.save(m);auditar(m);
     }
     @Transactional
     public MovimientoInventario registrarMovimiento(Long productoId,String tipo,String motivo,Integer cantidad,String observacion,Usuario usuario,String lote,LocalDate vencimiento) {
@@ -141,7 +143,7 @@ public class InventarioService {
         }
 
         if("SALIDA".equals(tipoNormalizado) && lotes!=null)lotes.salida(producto,null,cantidad,null,motivoNormalizado);
-        int stockPosterior = "ENTRADA".equals(tipoNormalizado) ? stockAnterior + cantidad : stockAnterior - cantidad;
+        int stockPosterior = "ENTRADA".equals(tipoNormalizado) ? com.example.acceso.util.CantidadStock.sumar(stockAnterior,cantidad) : stockAnterior - cantidad;
         producto.setStock(stockPosterior);
         productoRepository.save(producto);
         sincronizarGeneral(producto);
@@ -155,7 +157,13 @@ public class InventarioService {
         movimiento.setStockPosterior(stockPosterior);
         movimiento.setUsuario(usuario);
         movimiento.setObservacion(observacion != null ? observacion.trim() : null);
-        return movimientoRepository.save(movimiento);
+        MovimientoInventario guardado=movimientoRepository.save(movimiento);
+        auditar(movimiento);
+        return guardado;
+    }
+
+    private void auditar(MovimientoInventario m) {
+        if(auditoria!=null)auditoria.registrar(m.getUsuario(),"Movimiento de inventario registrado","producto/"+m.getProducto().getId(),AuditoriaService.datos("nombre",m.getProducto().getNombre(),"stock",m.getStockAnterior()),AuditoriaService.datos("nombre",m.getProducto().getNombre(),"stock",m.getStockPosterior(),"cantidad",m.getCantidad(),"tipo",m.getTipo(),"motivo",m.getMotivo(),"observacion",m.getObservacion()));
     }
 
     public List<MovimientoInventario> obtenerMovimientos(Long productoId) {
@@ -208,7 +216,7 @@ public class InventarioService {
         movimiento.setTipo("SALIDA");
         movimiento.setMotivo("VENTA");
         movimiento.setCantidad(cantidad);
-        movimiento.setStockAnterior(stockActual + cantidad);
+        movimiento.setStockAnterior(com.example.acceso.util.CantidadStock.sumar(stockActual,cantidad));
         movimiento.setStockPosterior(stockActual);
         movimiento.setUsuario(venta.getUsuario());
         movimiento.setVenta(venta);

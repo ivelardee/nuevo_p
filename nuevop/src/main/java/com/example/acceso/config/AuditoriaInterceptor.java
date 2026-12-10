@@ -12,9 +12,10 @@ public class AuditoriaInterceptor implements HandlerInterceptor {
   if(java.util.Set.of("GET","HEAD","OPTIONS").contains(r.getMethod()))return;
   var s=r.getSession(false);
   if(s==null || !(s.getAttribute("usuarioLogeado") instanceof Usuario u))return;
+  if(ex==null && response.getStatus()<400 && Boolean.TRUE.equals(r.getAttribute(AuditoriaService.ACTIVIDAD_CONFIRMADA)))return;
   String ruta=r.getRequestURI();
   // Solo metadatos: nunca cuerpos, claves, tokens o parametros de consulta.
-  try{auditoria.registrar(u,"SOLICITUD_"+r.getMethod(),ruta,null,"HTTP "+response.getStatus()+(ex==null?"":" ERROR"));}
+  try{auditoria.registrar(u,(ex!=null || response.getStatus()>=400 ? "Solicitud HTTP fallida: " : "Solicitud HTTP: ")+r.getMethod(),ruta,null,"HTTP "+response.getStatus()+(ex==null?"":" ERROR"));}
   catch(RuntimeException error){org.slf4j.LoggerFactory.getLogger(getClass()).error("No se pudo registrar auditoria de {}",ruta);}
  }
 }

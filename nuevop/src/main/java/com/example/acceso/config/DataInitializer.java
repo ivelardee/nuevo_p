@@ -63,7 +63,7 @@ public class DataInitializer {
 
                 Perfil perfilAdmin = perfilRepo.findAll()
                         .stream()
-                        .filter(p -> "Administrador".equals(p.getNombre()))
+                        .filter(p -> Boolean.TRUE.equals(p.getEsSuperAdmin()))
                         .findFirst()
                         .orElse(null);
 
@@ -73,10 +73,6 @@ public class DataInitializer {
                     nuevoPerfilAdmin.setEsSuperAdmin(true);
                     perfilAdmin = perfilRepo.save(nuevoPerfilAdmin);
                     System.out.println("Perfil Administrador creado (protegido)");
-                } else if (perfilAdmin.getEsSuperAdmin() == null || !perfilAdmin.getEsSuperAdmin()) {
-                    perfilAdmin.setEsSuperAdmin(true);
-                    perfilRepo.save(perfilAdmin);
-                    System.out.println("Perfil Administrador actualizado como protegido");
                 }
 
                 final Perfil perfilParaPermiso = perfilAdmin;
@@ -177,14 +173,8 @@ public class DataInitializer {
         }
 
         Usuario adminExistente = usuarioRepo.findByUsuario("admin").get();
-        boolean adminActualizado = false;
-        if (adminExistente.getEsSuperAdmin() == null || !adminExistente.getEsSuperAdmin()) {
-            adminExistente.setEsSuperAdmin(true);
-            adminActualizado = true;
-        }
-        if (adminActualizado) {
-            usuarioRepo.save(adminExistente);
-            System.out.println("Usuario admin actualizado como super admin");
+        if (!Boolean.TRUE.equals(adminExistente.getEsSuperAdmin())) {
+            System.err.println("La cuenta admin existente no tiene la marca protegida; no se eleva por su nombre.");
         }
     }
 }

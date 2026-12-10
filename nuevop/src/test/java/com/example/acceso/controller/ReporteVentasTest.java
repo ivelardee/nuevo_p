@@ -52,7 +52,7 @@ class ReporteVentasTest {
   var repo=org.mockito.Mockito.mock(com.example.acceso.repository.VentaRepository.class);
   var prod=org.mockito.Mockito.mock(com.example.acceso.service.ProduccionService.class);
   var ctl=new ReporteVentasController(repo,prod,org.mockito.Mockito.mock(com.example.acceso.repository.MovimientoUbicacionRepository.class),org.mockito.Mockito.mock(com.example.acceso.repository.MovimientoInventarioRepository.class));
-  var sesion=new org.springframework.mock.web.MockHttpSession();Usuario u=new Usuario();Perfil perfil=new Perfil();perfil.setNombre("administrador");u.setPerfil(perfil);sesion.setAttribute("usuarioLogeado",u);
+  var sesion=new org.springframework.mock.web.MockHttpSession();Usuario u=new Usuario();Perfil perfil=new Perfil();perfil.setNombre("administrador");perfil.setEsSuperAdmin(true);u.setPerfil(perfil);sesion.setAttribute("usuarioLogeado",u);
   var model=new org.springframework.ui.ExtendedModelMap();
   var e=assertThrows(org.springframework.web.server.ResponseStatusException.class,()->ctl.ver(null,null,"","",99L,"detalle",true,sesion,model));assertEquals(403,e.getStatusCode().value());
   var hoy=java.time.LocalDate.now();e=assertThrows(org.springframework.web.server.ResponseStatusException.class,()->ctl.ver(hoy,hoy.minusDays(1),"","",null,"detalle",true,sesion,model));assertEquals(400,e.getStatusCode().value());

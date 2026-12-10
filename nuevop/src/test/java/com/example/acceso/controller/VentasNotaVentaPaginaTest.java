@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class VentasNotaVentaPaginaTest {
     @Autowired MockMvc mvc;
     @Test void productosMuestraOfertaYEtiquetasSinDuplicarCodigoEnFormulario() throws Exception {
-        Usuario usuario=new Usuario();usuario.setNombre("Revisión");Perfil perfil=new Perfil();perfil.setNombre("administrador");usuario.setPerfil(perfil);
+        Usuario usuario=new Usuario();usuario.setNombre("Revisión");Perfil perfil=new Perfil();perfil.setNombre("administrador");perfil.setEsSuperAdmin(true);usuario.setPerfil(perfil);
         MockHttpSession session=new MockHttpSession();session.setAttribute("usuarioLogeado",usuario);
         var result=mvc.perform(get("/productos/listar").session(session)).andExpect(status().isOk()).andReturn();
         assertNull(result.getResolvedException());String html=result.getResponse().getContentAsString(StandardCharsets.UTF_8);
@@ -28,7 +28,7 @@ class VentasNotaVentaPaginaTest {
     }
     @Test void pantallasOfrecenSoloNotasDeVenta() throws Exception {
         Usuario usuario=new Usuario();usuario.setNombre("Revisión");
-        Perfil perfil=new Perfil();perfil.setNombre("administrador");usuario.setPerfil(perfil);
+        Perfil perfil=new Perfil();perfil.setNombre("administrador");perfil.setEsSuperAdmin(true);usuario.setPerfil(perfil);
         MockHttpSession session=new MockHttpSession();session.setAttribute("usuarioLogeado",usuario);
         for(String url:new String[]{"/ventas/listar","/ventas/nueva","/ventas/pago"}) {
             var result=mvc.perform(get(url).session(session)).andExpect(status().isOk()).andReturn();

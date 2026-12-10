@@ -42,13 +42,14 @@ public final class PermissionUtil {
         return false;
     }
     // Método para verificar si el usuario tiene perfil de administrador
-    private static boolean esAdministrador(HttpSession session) {
-        if (session == null) return false;
-        Object usuarioObj = session.getAttribute("usuarioLogeado");
-        if (usuarioObj instanceof Usuario usuario && usuario.getPerfil() != null) {
-            return "administrador".equalsIgnoreCase(usuario.getPerfil().getNombre());
-        }
-        return false;
+    public static boolean esAdministrador(HttpSession session) {
+        return session != null && session.getAttribute("usuarioLogeado") instanceof Usuario u && esAdministrador(u);
+    }
+
+    public static boolean esAdministrador(Usuario usuario) {
+        return usuario != null && usuario.getCliente() == null && !Boolean.TRUE.equals(usuario.getCuentaSucursal())
+                && (Boolean.TRUE.equals(usuario.getEsSuperAdmin())
+                    || usuario.getPerfil() != null && Boolean.TRUE.equals(usuario.getPerfil().getEsSuperAdmin()));
     }
 
     private static String normalizar(String value) {

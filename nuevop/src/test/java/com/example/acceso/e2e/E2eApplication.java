@@ -24,7 +24,7 @@ public class E2eApplication {
             UbicacionInventarioRepository places, InventarioUbicacionRepository stocks, ClienteRepository clients,
             BCryptPasswordEncoder encoder) {
             return args -> {
-                Perfil admin=roles.findAll().stream().filter(p->"Administrador".equals(p.getNombre())).findFirst().orElseGet(()->{Perfil p=new Perfil();p.setNombre("Administrador");return roles.save(p);});
+                Perfil admin=roles.findAll().stream().filter(p->"Administrador".equals(p.getNombre())).findFirst().orElseGet(()->{Perfil p=new Perfil();p.setNombre("Administrador");p.setEsSuperAdmin(true);return roles.save(p);});
                 Perfil restricted=new Perfil();restricted.setNombre("Sin permisos E2E");restricted=roles.save(restricted);
                 String password=System.getenv("E2E_PASSWORD");
                 if(password==null || password.length()<12)throw new IllegalStateException("Define E2E_PASSWORD con al menos 12 caracteres.");
@@ -36,6 +36,7 @@ public class E2eApplication {
                 for(String pantalla:java.util.List.of("escritorio","movil")) {
                     var tienda=new UbicacionInventario();tienda.setCodigo("E2E-"+pantalla.toUpperCase(java.util.Locale.ROOT));
                     tienda.setNombre("Tienda E2E "+pantalla);tienda.setTipo(UbicacionInventario.Tipo.SUCURSAL);places.save(tienda);
+                    Usuario sucursal=user("sucursal."+pantalla+".e2e",admin,encoder.encode(password));sucursal.setCuentaSucursal(true);sucursal.setUbicacionInventario(tienda);users.save(sucursal);
                 }
                 for(UbicacionInventario place:places.findAll()) {
                     InventarioUbicacion stock=new InventarioUbicacion();stock.setProducto(product);stock.setUbicacion(place);stock.setStock(50);stock.setStockMinimo(5);stocks.save(stock);

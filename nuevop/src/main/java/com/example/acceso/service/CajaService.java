@@ -10,6 +10,7 @@ import java.time.*;
 import java.util.*;
 @Service
 public class CajaService {
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private com.example.acceso.service.AuditoriaService auditoria;
  private final CajaSesionRepository cajas;
  private final UsuarioRepository usuarios;
  private final UbicacionInventarioRepository tiendas;
@@ -17,7 +18,7 @@ public class CajaService {
  public CajaService(CajaSesionRepository c, UsuarioRepository u, UbicacionInventarioRepository t, EntityManager e) { cajas=c; usuarios=u; tiendas=t; em=e; }
  public static boolean esStand(UbicacionInventario t) { return t != null && (Set.of("STAND-03","STAND-33","STAND-37").contains(t.getCodigo() == null ? "" : t.getCodigo()) || Set.of("STAND 3","STAND 33","STAND 37").contains(com.example.acceso.util.IdentidadUbicacion.nombre(t.getNombre()))); }
  public boolean permitida(Usuario u, UbicacionInventario t) {
-  return Boolean.TRUE.equals(u.getEsSuperAdmin()) || (u.getPerfil()!=null && "administrador".equalsIgnoreCase(u.getPerfil().getNombre()))
+  return com.example.acceso.util.PermissionUtil.esAdministrador(u)
     || (u.getUbicacionInventario()!=null && Objects.equals(u.getUbicacionInventario().getId(),t.getId()));
  }
  public List<UbicacionInventario> tiendas(Usuario u) {
@@ -39,7 +40,7 @@ public class CajaService {
   if(!Set.of("AM","PM").contains(turno) || monto==null || monto.signum()<0 || monto.scale()>2 || monto.compareTo(new BigDecimal("9999999999.99"))>0) throw new IllegalArgumentException("Turno o monto inicial inválido");
   if(cajas.existsByTiendaIdAndAbiertaTrue(tiendaId)) throw new IllegalArgumentException("La tienda ya tiene una caja abierta. Debe cerrarse antes de abrir otro turno.");
   Usuario cajero=personal(tiendaId).stream().filter(p -> p.getId().equals(cajeroId)).findFirst().orElseThrow(() -> new IllegalArgumentException("Selecciona un trabajador activo como responsable de caja"));
-  CajaSesion c=new CajaSesion(); c.setTienda(t); c.setCajero(cajero); c.setOperador(u); c.setFecha(LocalDate.now(ZoneId.of("America/Lima"))); c.setTurno(turno); c.setMontoInicial(monto); c.setAbierta(true); return cajas.save(c);
+  CajaSesion c=new CajaSesion(); c.setTienda(t); c.setCajero(cajero); c.setOperador(u); c.setFecha(LocalDate.now(ZoneId.of("America/Lima"))); c.setTurno(turno); c.setMontoInicial(monto); c.setAbierta(true); c=cajas.save(c); if(auditoria!=null) auditoria.registrar(u,"Caja abierta","caja/"+c.getId(),null,"Tienda="+t.getNombre()+" turno="+turno+" monto inicial="+monto+" responsable="+cajero.getId()); return c;
  }
  @Transactional
  public CajaSesion validar(Usuario u, Long id) {

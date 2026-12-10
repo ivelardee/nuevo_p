@@ -214,50 +214,31 @@ function sincronizarPreciosCarrito() {
 async function buscarCliente() {
 const documento = document.getElementById('clienteDocumento').value.trim();
 document.getElementById('sinCliente').value = 'false';
-if (!documento) {
-    Swal.fire('Advertencia', 'Ingrese un número de documento', 'warning');
+if (!/^(?:[0-9]{8}|[0-9]{11})$/.test(documento)) {
+    Swal.fire('Advertencia', 'Ingrese un DNI de 8 digitos o RUC de 11 digitos', 'warning');
     return;
 }
-
 const helpElement = document.getElementById('clienteHelp');
 const nombreElement = document.getElementById('nombreCliente');
-
+nombreElement.value = '';
+nombreElement.title = '';
+helpElement.textContent = 'Buscando cliente...';
 try {
-    let response = await fetch(`/ventas/cliente/${documento}`);
-    let data = await response.json();
-
-    if (data.existe) {
-        nombreElement.value = data.nombre;
-        nombreElement.title = data.nombre || '';
-        helpElement.innerHTML = '<span class="text-success">✓ Cliente encontrado en el sistema</span>';
+    const response = await fetch(`/ventas/buscar-cliente/${encodeURIComponent(documento)}`);
+    const data = await response.json();
+    if (document.getElementById('clienteDocumento').value.trim() !== documento) return;
+    if (!response.ok || data.error) throw new Error(data.mensaje || 'No se pudo buscar el cliente.');
+    const nombre = data.nombre_completo || data.nombreCompleto || data.razon_social;
+    if (nombre) {
+        nombreElement.value = nombre.replace(/\s+/g, ' ').trim();
+        nombreElement.title = nombreElement.value;
+        helpElement.textContent = data.origen === 'BD' ? 'Cliente encontrado en el sistema' : 'Cliente consultado en la API';
     } else {
-        response = await fetch(`/ventas/buscar-cliente/${documento}`);
-        data = await response.json();
-        
-        let nombre = null;
-        if (data.nombre_completo) nombre = data.nombre_completo;
-        else if (data.razon_social) nombre = data.razon_social;
-        else if (data.nombres) nombre = [
-            data.nombres,
-            data.apellidos,
-            data.apellido_paterno || data.apellidoPaterno,
-            data.apellido_materno || data.apellidoMaterno
-        ].filter(Boolean).join(' ');
-        
-        if (nombre) {
-            nombre = nombre.replace(/\s+/g, ' ').trim();
-            nombreElement.value = nombre;
-            nombreElement.title = nombre;
-            helpElement.innerHTML = '<span class="text-success">✓ Cliente consultado en RENIEC</span>';
-        } else {
-            nombreElement.value = '';
-            nombreElement.title = '';
-            helpElement.innerHTML = '<span class="text-danger">✗ Cliente no encontrado</span>';
-        }
+        helpElement.textContent = 'Cliente no encontrado';
     }
 } catch (error) {
-    console.error('Error:', error);
-    helpElement.innerHTML = '<span class="text-danger">✗ Error en la búsqueda</span>';
+    if (document.getElementById('clienteDocumento').value.trim() !== documento) return;
+    helpElement.textContent = error.message || 'Error en la busqueda';
 }
 }
 

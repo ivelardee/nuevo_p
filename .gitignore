@@ -92,6 +92,10 @@ Thumbs.db
 /nuevop/playwright-report/
 /nuevop/test-results/
 
+# Entregables academicos y evidencias locales; conservar fuera del repositorio publico
+/nuevop/output/
+/nuevop/revision/
+
 # Contenido multimedia administrado localmente
 /nuevop/contenido-inicio/*
 !/nuevop/contenido-inicio/contenido-inicio-campos.json

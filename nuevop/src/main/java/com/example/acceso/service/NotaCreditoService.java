@@ -138,18 +138,18 @@ public class NotaCreditoService {
         if(venta.getCajaSesion()!=null && Boolean.TRUE.equals(venta.getStockSucursal())) {
             var tienda=venta.getCajaSesion().getTienda();
             var inv=inventarioSucursal.bloquear(producto.getId(),tienda.getId()).orElseThrow(() -> new IllegalArgumentException("Inventario de sucursal no encontrado"));
-            int anterior=inv.getStock();inv.setStock(Math.addExact(anterior,cantidad));inventarioSucursal.save(inv);
+            int anterior=inv.getStock();inv.setStock(com.example.acceso.util.CantidadStock.sumar(anterior,cantidad));inventarioSucursal.save(inv);
             MovimientoUbicacion m=new MovimientoUbicacion();m.setUbicacion(tienda);m.setProducto(producto);
             m.setTipo("ENTRADA");m.setMotivo("DEVOLUCION_CLIENTE");m.setCantidad(cantidad);m.setStockAnterior(anterior);m.setStockPosterior(inv.getStock());m.setUsuario(usuario);m.setReferencia(referencia);movimientosSucursal.save(m);return;
         }
         int anterior = producto.getStock() == null ? 0 : producto.getStock();
-        producto.setStock(anterior + cantidad);
+        producto.setStock(com.example.acceso.util.CantidadStock.sumar(anterior,cantidad));
         productos.save(producto);
         inventarioService.sincronizarGeneral(producto);
         MovimientoInventario movimiento = new MovimientoInventario();
         movimiento.setProducto(producto); movimiento.setTipo("ENTRADA");
         movimiento.setMotivo("DEVOLUCION_VENTA"); movimiento.setCantidad(cantidad);
-        movimiento.setStockAnterior(anterior); movimiento.setStockPosterior(anterior + cantidad);
+        movimiento.setStockAnterior(anterior); movimiento.setStockPosterior(com.example.acceso.util.CantidadStock.sumar(anterior,cantidad));
         movimiento.setUsuario(usuario); movimiento.setVenta(venta);
         movimiento.setObservacion("Reposición por nota de crédito " + referencia);
         movimiento.setFechaMovimiento(LocalDateTime.now()); movimientos.save(movimiento);

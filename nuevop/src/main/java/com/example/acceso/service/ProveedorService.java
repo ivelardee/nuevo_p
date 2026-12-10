@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 @Service
 public class ProveedorService {
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    @org.springframework.beans.factory.annotation.Autowired private AuditoriaService auditoria;
     private final ProveedorRepository repository;
     private final CompraRepository compraRepository;
 
@@ -23,7 +24,10 @@ public class ProveedorService {
     }
     public Proveedor buscar(Long id) { return repository.findById(id).orElse(null); }
 
+    @org.springframework.transaction.annotation.Transactional
     public Proveedor guardar(Proveedor proveedor) {
+        boolean nuevo=proveedor.getId()==null;
+        String antes=auditoria==null?null:auditoria.anterior("proveedor",proveedor.getId());
         proveedor.setDocumento(limpiar(proveedor.getDocumento()));
         proveedor.setRazonSocial(limpiar(proveedor.getRazonSocial()));
         proveedor.setTelefono(limpiar(proveedor.getTelefono()));
@@ -45,25 +49,34 @@ public class ProveedorService {
                 .filter(actual -> !actual.getId().equals(proveedor.getId()))
                 .ifPresent(actual -> { throw new IllegalArgumentException("Ya existe un proveedor con ese documento."); });
         if (proveedor.getActivo() == null) proveedor.setActivo(true);
-        return repository.save(proveedor);
+        Proveedor guardado=repository.save(proveedor);
+        if(auditoria!=null)auditoria.registrar(auditoria.actual(),nuevo?"Proveedor creado":"Proveedor modificado","proveedor/"+proveedor.getId(),antes,datos(proveedor));
+        return guardado;
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public void cambiarEstado(Long id) {
         Proveedor proveedor = repository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proveedor no encontrado."));
+        String antes=datos(proveedor);
         proveedor.setActivo(!Boolean.TRUE.equals(proveedor.getActivo()));
         repository.save(proveedor);
+        if(auditoria!=null)auditoria.registrar(auditoria.actual(),"Estado de proveedor modificado","proveedor/"+id,antes,datos(proveedor));
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public void eliminar(Long id) {
         Proveedor proveedor = buscar(id);
         if (proveedor != null) {
+            String antes=datos(proveedor);
             proveedor.setEstado(2);
             proveedor.setActivo(false);
             repository.save(proveedor);
+            if(auditoria!=null)auditoria.registrar(auditoria.actual(),"Proveedor eliminado","proveedor/"+id,antes,datos(proveedor));
         }
     }
 
+    private String datos(Proveedor p){return AuditoriaService.datos("nombre",p.getRazonSocial(),"documento",p.getDocumento(),"telefono",p.getTelefono(),"correo",p.getCorreo(),"direccion",p.getDireccion(),"activo",p.getActivo(),"estado",p.getEstado());}
     private String limpiar(String valor) {
         return valor == null || valor.isBlank() ? null : valor.trim().replaceAll("\\s+", " ");
     }

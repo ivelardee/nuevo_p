@@ -78,8 +78,7 @@ public class ProductoController {
     private boolean tienePermiso(HttpSession session, String tipoPermiso) {
         Object usuarioObj = session.getAttribute("usuarioLogeado");
         if (usuarioObj instanceof Usuario usuario
-                && usuario.getPerfil() != null
-                && "administrador".equalsIgnoreCase(usuario.getPerfil().getNombre())) {
+                && com.example.acceso.util.PermissionUtil.esAdministrador(usuario)) {
             return true;
         }
         Object permisosObj = session.getAttribute("misPermisos");

@@ -16,6 +16,7 @@ import java.util.Map;
 
 @Service
 public class VentaService {
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private com.example.acceso.service.AuditoriaService auditoria;
  @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
 
  @Autowired(required=false) private InventarioService inventarioGeneral;
@@ -112,10 +113,9 @@ public class VentaService {
                 cliente.setDocumento(documentoCliente);
                 cliente.setNombre(nombreCliente != null && !nombreCliente.isEmpty() ? nombreCliente : "CLIENTE GENERAL");
                 clienteRepository.save(cliente);
-            } else if (nombreCliente != null && !nombreCliente.isBlank()
-                    && !nombreCliente.trim().equalsIgnoreCase(cliente.getNombre())) {
-                cliente.setNombre(nombreCliente.trim());
-                clienteRepository.save(cliente);
+            } else {
+                // La venta utiliza la identidad local; no modifica datos maestros del cliente.
+                nombreCliente = cliente.getNombre();
             }
         }
         
@@ -211,6 +211,7 @@ public class VentaService {
             }
         }
         
+        if(auditoria!=null) auditoria.registrar(auditoria.actual(),"Venta registrada","venta/"+venta.getId(),null,"Documento="+venta.getNumeroDocumento()+" total="+venta.getTotal()+" estado="+venta.getEstado());
         return venta;
     }
 
@@ -321,6 +322,7 @@ public class VentaService {
     @Transactional
     public void actualizarVenta(Venta venta) {
         ventaRepository.save(venta);
+        if(auditoria!=null) auditoria.registrar(auditoria.actual(),"Venta actualizada","venta/"+venta.getId(),null,"Estado="+venta.getEstado()+" total="+venta.getTotal());
     }
     
     /**

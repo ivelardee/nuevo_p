@@ -75,8 +75,7 @@ public class DashboardController {
         if (session.getAttribute("usuarioLogeado") == null) return "redirect:/login";
 
         Usuario usuarioActual = (Usuario) session.getAttribute("usuarioLogeado");
-        boolean esAdmin = usuarioActual.getPerfil() != null
-                && "administrador".equalsIgnoreCase(usuarioActual.getPerfil().getNombre());
+        boolean esAdmin = com.example.acceso.util.PermissionUtil.esAdministrador(usuarioActual);
         Long vendedorFiltro = esAdmin ? usuarioId : usuarioActual.getId();
 
         Set<Long> ventasWeb = pedidoService.listarTodos().stream()

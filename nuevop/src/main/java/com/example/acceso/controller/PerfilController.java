@@ -73,47 +73,13 @@ public String guardar(@ModelAttribute("formPerfil") Perfil perfil,
         return "redirect:/perfiles/listar";
     }
     try {
-        Perfil perfilGuardado = perfilService.guardarPerfil(perfil);
-        
-        if (opcionesIds != null && !opcionesIds.isEmpty()) {
-            asignarOpcionesAlPerfil(perfilGuardado, opcionesIds);
-        }
-        
+        perfilService.guardarConOpciones(perfil,opcionesIds);
+
         redirectAttributes.addFlashAttribute("successMensaje", "Perfil guardado correctamente");
         return "redirect:/perfiles/listar";
     } catch (Exception e) {
         redirectAttributes.addFlashAttribute("errorMensaje", "Error al guardar el perfil: " + e.getMessage());
         return "redirect:/perfiles/listar";
-    }
-}
-
-    // Método auxiliar para asignar opciones a un perfil, eliminando primero los permisos anteriores
-    private void asignarOpcionesAlPerfil(Perfil perfil, List<Long> opcionesIds) {
-    // 1. Eliminar permisos anteriores físicamente
-    List<Permiso> permisosActuales = permisoService.listarPorPerfil(perfil);
-    for (Permiso p : permisosActuales) {
-        permisoService.eliminarPermiso(p.getId());
-    }
-    
-    // 2. Limpiar la lista en el objeto perfil para evitar datos huerfanos en memoria
-    perfil.getPermisos().clear(); 
-
-    // 3. Crear nuevos permisos
-    for (Long opcionId : opcionesIds) {
-        // Es mejor obtener la opción real del sistema
-        Opcion opcion = perfilService.listarTodosOpciones().stream()
-                .filter(o -> o.getId().equals(opcionId))
-                .findFirst()
-                .orElse(null);
-
-        if (opcion != null) {
-            Permiso permiso = new Permiso();
-            permiso.setPerfil(perfil);
-            permiso.setOpcion(opcion);
-            permiso.setPuedeVer(true); // Valor por defecto
-            
-            permisoService.guardarPermiso(permiso);
-        }
     }
 }
 
@@ -188,56 +154,7 @@ public String guardar(@ModelAttribute("formPerfil") Perfil perfil,
         }
         try {
             Long perfilId = parseLong(datos.get("perfilId"));
-            List<Map<String, Object>> permisos = (List<Map<String, Object>>) datos.get("permisos");
-
-            Perfil perfil = perfilService.buscarPorId(perfilId);
-            if (perfil == null) {
-                return ResponseEntity.ok(Map.of("success", false, "mensaje", "Perfil no encontrado"));
-            }
-
-            // Eliminar permisos antiguos
-            List<Permiso> permisosActuales = permisoService.listarPorPerfil(perfil);
-            for (Permiso p : permisosActuales) {
-                permisoService.eliminarPermiso(p.getId());
-            }
-
-            // Agrupar permisos por opción
-            Map<Long, Map<String, Boolean>> permisosAgrupados = new java.util.HashMap<>();
-            
-            if (permisos != null) {
-                for (Map<String, Object> perm : permisos) {
-                    Long opcionId = parseLong(perm.get("opcionId"));
-                    String tipoPermiso = (String) perm.get("permiso");
-                    
-                    permisosAgrupados.putIfAbsent(opcionId, new java.util.HashMap<>());
-                    permisosAgrupados.get(opcionId).put(tipoPermiso, true);
-                }
-
-                // Crear permisos consolidados
-                for (Map.Entry<Long, Map<String, Boolean>> entry : permisosAgrupados.entrySet()) {
-                    Long opcionId = entry.getKey();
-                    Map<String, Boolean> perfsDeOp = entry.getValue();
-
-                    // CORRECCIÓN: Obtener la Opcion real de la base de datos
-                    Opcion opcion = perfilService.buscarOpcionPorId(opcionId);
-                    if (opcion == null) {
-                        System.err.println("OPCIÓN NO ENCONTRADA: " + opcionId);
-                        continue; // Saltar si la opción no existe
-                    }
-
-                    Permiso permiso = new Permiso();
-                    permiso.setPerfil(perfil);
-                    permiso.setOpcion(opcion);
-                    permiso.setPuedeVer(perfsDeOp.getOrDefault("ver", false));
-                    permiso.setPuedeCrear(perfsDeOp.getOrDefault("crear", false));
-                    permiso.setPuedeEditar(perfsDeOp.getOrDefault("editar", false));
-                    permiso.setPuedeEliminar(perfsDeOp.getOrDefault("eliminar", false));
-
-                    permisoService.guardarPermiso(permiso);
-                }
-            }
-
-            System.out.println("PERMISOS GUARDADOS PARA PERFIL: " + perfil.getNombre());
+            permisoService.reemplazar(perfilId, datos.get("permisos"));
             return ResponseEntity.ok(Map.of("success", true, "mensaje", "Permisos guardados correctamente"));
         } catch (Exception e) {
             System.err.println("ERROR AL GUARDAR PERMISOS: " + e.getMessage());
@@ -342,16 +259,13 @@ public ResponseEntity<Map<String, Object>> toggleEstado(@PathVariable Long id, H
 
         try {
             Perfil perfil = perfilService.buscarPorId(perfilId);
-            Opcion opcion = new Opcion();
-            opcion.setId(opcionId);
+            Opcion opcion = perfilService.buscarOpcionPorId(opcionId);
+            if(perfil==null || opcion==null)throw new IllegalArgumentException("Perfil u opcion no encontrados.");
 
-            var permiso = permisoService.buscarPorPerfilYOpcion(perfil, opcion)
-                    .orElseGet(() -> {
-                        Permiso nuevo = new Permiso();
-                        nuevo.setPerfil(perfil);
-                        nuevo.setOpcion(opcion);
-                        return nuevo;
-                    });
+            var existente=permisoService.buscarPorPerfilYOpcion(perfil,opcion).orElse(null);
+            Permiso permiso=new Permiso();
+            if(existente!=null)permiso.setId(existente.getId());
+            permiso.setPerfil(perfil);permiso.setOpcion(opcion);
 
             permiso.setPuedeVer(puedeVer != null && puedeVer);
             permiso.setPuedeCrear(puedeCrear != null && puedeCrear);
@@ -372,7 +286,7 @@ public ResponseEntity<Map<String, Object>> toggleEstado(@PathVariable Long id, H
     @PostMapping("/permisos/eliminar/{id}")
     public String eliminarPermiso(@PathVariable Long id, @RequestParam Long perfilId) {
         try {
-            permisoService.eliminarPermiso(id);
+            permisoService.eliminarPermiso(id,perfilId);
             System.out.println("PERMISO ELIMINADO: ID " + id);
         } catch (Exception e) {
             System.err.println("ERROR AL ELIMINAR PERMISO: " + e.getMessage());

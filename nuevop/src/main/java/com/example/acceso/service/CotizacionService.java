@@ -11,6 +11,7 @@ import java.util.List;
 
 @Service
 public class CotizacionService {
+    @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
     private final CotizacionRepository cotizacionRepository;
     private final CotizacionDetalleRepository detalleRepository;
     private final ProductoRepository productoRepository;
@@ -64,15 +65,17 @@ public class CotizacionService {
                               String observacion, List<DetalleVentaDTO> detalles) {
         if (detalles == null || detalles.isEmpty()) throw new IllegalArgumentException("Agrega al menos un producto");
         if (documento != null && !documento.isBlank()) {
-            Cliente cliente = clienteRepository.findByDocumento(documento).orElseGet(Cliente::new);
-            cliente.setDocumento(documento.trim());
-            if (nombre != null && !nombre.isBlank()) {
-                cliente.setNombre(nombre.trim());
-            } else if (cliente.getNombre() == null || cliente.getNombre().isBlank()) {
-                cliente.setNombre("CLIENTE GENERAL");
+            documento=documento.trim();
+            Cliente cliente=clienteRepository.findByDocumento(documento).orElse(null);
+            if(cliente!=null) {
+                nombre=cliente.getNombre();
+            } else {
+                cliente=new Cliente();cliente.setDocumento(documento);
+                cliente.setNombre(nombre==null||nombre.isBlank()?"CLIENTE GENERAL":nombre.trim());
+                clienteRepository.save(cliente);
             }
-            clienteRepository.save(cliente);
         }
+
         LocalDate hoy = LocalDate.now();
         Cotizacion cotizacion = new Cotizacion();
         cotizacion.setUsuario(usuario);
@@ -106,9 +109,10 @@ public class CotizacionService {
 
     @Transactional
     public void marcarConvertida(Long id) {
-        Cotizacion cotizacion = buscarActivaVigente(id);
-        cotizacion.setEstado("CONVERTIDA");
-        cotizacionRepository.save(cotizacion);
+        // La condicion se evalua en la base, incluso si la sesion JPA conserva una lectura anterior.
+        if(cotizacionRepository.convertirSiActiva(id,LocalDate.now())!=1)
+            throw new IllegalArgumentException("La cotizacion ya fue convertida, esta vencida o no esta disponible.");
+        if(entityManager!=null)cotizacionRepository.findById(id).ifPresent(entityManager::refresh);
     }
 
     public void eliminar(Long id) {

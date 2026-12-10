@@ -18,7 +18,7 @@ public class OperacionController {
  public OperacionController(OperacionService servicio){this.servicio=servicio;}
  private Usuario admin(HttpSession s){
   if(!(s.getAttribute("usuarioLogeado") instanceof Usuario u))throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-  if(u.getCliente()!=null || Boolean.TRUE.equals(u.getCuentaSucursal()) || !(Boolean.TRUE.equals(u.getEsSuperAdmin()) || u.getPerfil()!=null && "administrador".equalsIgnoreCase(u.getPerfil().getNombre())))throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+  if(u.getCliente()!=null || Boolean.TRUE.equals(u.getCuentaSucursal()) || !(com.example.acceso.util.PermissionUtil.esAdministrador(u)))throw new ResponseStatusException(HttpStatus.FORBIDDEN);
   return u;
  }
  @PostMapping("/pedidos/{id}/reembolsar") public String reembolsar(@PathVariable Long id,@RequestParam String motivo,HttpSession s,RedirectAttributes r){Usuario u=admin(s);try{reembolsos.solicitar(id,u,motivo);r.addFlashAttribute("mensaje","Reembolso solicitado. Comprueba su confirmacion en el pedido antes de considerar el dinero devuelto");}catch(IllegalArgumentException e){r.addFlashAttribute("mensaje",e.getMessage());}return "redirect:/operacion";}

@@ -28,6 +28,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class InventarioServiceTest {
 
+    @Mock private AuditoriaService auditoria;
     @Mock private ProductoRepository productoRepository;
     @Mock private HistorialIngresoRepository historialRepository;
     @Mock private MovimientoInventarioRepository movimientoRepository;
@@ -57,6 +58,7 @@ class InventarioServiceTest {
                 1L, "ENTRADA", "DEVOLUCION_CLIENTE", 2, "Producto sin abrir", usuario);
 
         assertEquals(12, producto.getStock());
+        verify(auditoria).registrar(eq(usuario),eq("Movimiento de inventario registrado"),eq("producto/1"),contains("10"),contains("12"));
         assertEquals(10, movimiento.getStockAnterior());
         assertEquals(12, movimiento.getStockPosterior());
         assertEquals("ENTRADA", movimiento.getTipo());

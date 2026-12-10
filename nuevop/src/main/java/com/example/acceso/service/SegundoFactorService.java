@@ -57,8 +57,13 @@ public class SegundoFactorService {
             return new ResultadoEnvio("Codigo enviado a " + enmascararCorreo(usuario.getCorreo()) + ".", null);
         }
 
-        codigoCelularService.enviarCodigo(usuario.getCelular(), codigo);
-        return new ResultadoEnvio("Codigo enviado por SMS a " + enmascararCelular(usuario.getCelular()) + ".", null);
+        try {
+            codigoCelularService.enviarCodigo(usuario.getCelular(), codigo);
+        } catch (RuntimeException e) {
+            retos.remove(sessionId);
+            throw e;
+        }
+        return new ResultadoEnvio("Solicitud de SMS aceptada para " + enmascararCelular(usuario.getCelular()) + ". Espera a recibir el codigo.", null);
     }
 
     public boolean verificarCodigo(String sessionId, Long usuarioId, String codigoIngresado) {

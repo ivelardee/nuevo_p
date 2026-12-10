@@ -5,6 +5,8 @@ import java.time.*;
 @Entity @Table(name="evento_auditoria")
 public class EventoAuditoria {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
+ @Column(length=45) private String ip;
+ public String getIp(){return ip;} public void setIp(String v){ip=v;}
  public Long getId(){return id;}
   private Long usuarioId;
  public Long getUsuarioId(){return usuarioId;} public void setUsuarioId(Long v){usuarioId=v;}

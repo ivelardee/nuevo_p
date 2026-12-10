@@ -27,6 +27,7 @@ import java.util.Base64;
 public class UsuarioController {
 
     @Autowired private UsuarioService usuarioService;
+    @Autowired private com.example.acceso.service.UsuarioImagenService usuarioImagenService;
     @Autowired private PerfilService perfilService;
     @Autowired private UbicacionInventarioService ubicacionInventarioService;
 
@@ -93,28 +94,6 @@ public String guardar(@ModelAttribute("formUsuario") Usuario usuario,
     }
 
     try {
-        // Si se sube una nueva imagen, eliminar todas las fotos anteriores de la carpeta
-        if (fotoBase64 != null && !fotoBase64.isEmpty() && usuario.getId() != null) {
-            try {
-                Path carpetaUsuario = Paths.get(uploadDirUsuarios, "ID_" + usuario.getId());
-                if (Files.exists(carpetaUsuario)) {
-                    Files.walk(carpetaUsuario, 1)
-                        .filter(Files::isRegularFile)
-                        .forEach(archivo -> {
-                            try {
-                                Files.delete(archivo);
-                                System.out.println("DEBUG - Archivo eliminado: " + archivo);
-                            } catch (IOException e) {
-                                System.err.println("ERROR al eliminar archivo: " + e.getMessage());
-                            }
-                        });
-                }
-            } catch (Exception e) {
-                System.err.println("ERROR al limpiar carpeta de usuario: " + e.getMessage());
-                e.printStackTrace();
-            }
-        }
-
         // Recuperar datos existentes si es edición
         Usuario usuarioExistente = null;
         if (usuario.getId() != null) {
@@ -159,33 +138,7 @@ public String guardar(@ModelAttribute("formUsuario") Usuario usuario,
             usuario.setFoto(usuarioExistente.getFoto());
         }
 
-        // 4. Guardar usuario primero para obtener su ID
-        usuarioService.guardarUsuario(usuario);
-
-        // 5. Procesar la foto si existe
-        if (fotoBase64 != null && !fotoBase64.isEmpty()) {
-            try {
-                String directorio = uploadDirUsuarios + "ID_" + usuario.getId();
-                Path rutaDirectorio = Paths.get(directorio);
-                if (!Files.exists(rutaDirectorio)) {
-                    Files.createDirectories(rutaDirectorio);
-                }
-                String base64Image = fotoBase64.split(",")[1];
-                byte[] imageBytes = Base64.getDecoder().decode(base64Image);
-                String nombreArchivo = "usuario_" + System.currentTimeMillis() + ".png";
-                Path rutaArchivo = Paths.get(directorio + "/" + nombreArchivo);
-                Files.write(rutaArchivo, imageBytes);
-                usuario.setFoto(nombreArchivo);
-                usuarioService.guardarUsuario(usuario);
-            } catch (Exception e) {
-                e.printStackTrace();
-                model.addAttribute("errorMensaje", "Error al procesar la imagen.");
-                model.addAttribute("usuarios", usuarioService.listarUsuarios());
-                model.addAttribute("perfiles", perfilService.listarTodos());
-                agregarPermisosUsuario(model, session);
-                return "usuarios";
-            }
-        }
+        usuarioImagenService.guardar(usuario, fotoBase64);
 
         redirectAttributes.addFlashAttribute("success", "Usuario guardado correctamente.");
         return "redirect:/usuarios/listar";

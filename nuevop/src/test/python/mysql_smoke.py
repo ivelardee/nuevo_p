@@ -15,6 +15,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jar',required=True)
     parser.add_argument('--db-url',required=True)
+    parser.add_argument('--db-user',default='natural_time')
     args=parser.parse_args()
     if not urlsplit(args.db_url.removeprefix('jdbc:')).path.endswith('_ensayo'):
         parser.error('Usar exclusivamente una base aislada terminada en _ensayo.')
@@ -28,7 +29,7 @@ def main():
         for key in list(env):
             if key.startswith(('SPRING_DATASOURCE_','SPRING_JPA_','SPRING_FLYWAY_','SPRING_APPLICATION_JSON','JAVA_TOOL_OPTIONS','JDK_JAVA_OPTIONS')):
                 del env[key]
-        env.update(SPRING_PROFILES_ACTIVE='prod', DB_URL=args.db_url, DB_USER='natural_time', DB_PASSWORD=password,
+        env.update(SPRING_PROFILES_ACTIVE='prod', DB_URL=args.db_url, DB_USER=args.db_user, DB_PASSWORD=password,
                    APP_DATA_DIR=str(base/'data'), APP_LOG_DIR=str(base/'logs'), PORT=str(port),
                    MAIL_HOST='smtp.example.invalid',MAIL_USERNAME='test@example.invalid',MAIL_PASSWORD=secrets.token_hex(20),
                    ADMIN_INITIAL_EMAIL='admin@example.invalid',ADMIN_INITIAL_PASSWORD=secrets.token_urlsafe(30),MP_ENABLED='false')

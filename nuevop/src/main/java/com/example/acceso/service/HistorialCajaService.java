@@ -22,7 +22,7 @@ public class HistorialCajaService {
  private final MovimientoCajaRepository movimientos;
  private final NotaCreditoRepository notas;
  public HistorialCajaService(CajaSesionRepository c,VentaRepository v,VentaDetalleRepository d,MovimientoCajaRepository m,NotaCreditoRepository n){cajas=c;ventas=v;detalles=d;movimientos=m;notas=n;}
- public static boolean administrador(Usuario u){return u!=null && u.getCliente()==null && !Boolean.TRUE.equals(u.getCuentaSucursal()) && (Boolean.TRUE.equals(u.getEsSuperAdmin()) || u.getPerfil()!=null && "administrador".equalsIgnoreCase(u.getPerfil().getNombre()));}
+ public static boolean administrador(Usuario u){return u!=null && u.getCliente()==null && !Boolean.TRUE.equals(u.getCuentaSucursal()) && (com.example.acceso.util.PermissionUtil.esAdministrador(u));}
  private boolean permitida(Usuario u,CajaSesion c){
   if(u==null || u.getCliente()!=null)return false;
   if(administrador(u))return true;

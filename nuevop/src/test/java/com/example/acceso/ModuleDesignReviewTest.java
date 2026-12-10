@@ -15,7 +15,7 @@ class ModuleDesignReviewTest {
  @Autowired MockMvc mvc;
  @Test void renderModules() throws Exception {
   Usuario user=new Usuario();user.setId(-1L);user.setNombre("Revisión visual");
-  Perfil perfil=new Perfil();perfil.setId(-1L);perfil.setNombre("administrador");user.setPerfil(perfil);
+  Perfil perfil=new Perfil();perfil.setId(-1L);perfil.setNombre("administrador");perfil.setEsSuperAdmin(true);user.setPerfil(perfil);
   var session=new MockHttpSession();session.setAttribute("usuarioLogeado",user);
   List<Permiso> permisos=new ArrayList<>();
   for(String name: List.of("Gestión de Productos","Gestión de Categorías","Gestión de Clientes","Gestión de Usuarios","Gestión de Perfiles","Gestion de Proveedores","Pedidos","Verificacion de Pagos","Descuentos y Promociones","Gestión Slider y Logo","Historial de Ventas")) {

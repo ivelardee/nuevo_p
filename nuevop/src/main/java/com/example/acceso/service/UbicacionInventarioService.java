@@ -8,6 +8,7 @@ import java.util.List;
 
 @Service
 public class UbicacionInventarioService {
+    @org.springframework.beans.factory.annotation.Autowired private AuditoriaService auditoria;
  @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
 
  @org.springframework.beans.factory.annotation.Autowired(required=false) private LoteService lotes;
@@ -65,7 +66,10 @@ public class UbicacionInventarioService {
         });
     }
 
+    @Transactional
     public UbicacionInventario guardar(UbicacionInventario ubicacion) {
+        boolean nueva=ubicacion.getId()==null;
+        String antes=auditoria==null?null:auditoria.anterior("ubicacion",ubicacion.getId());
         if (ubicacion.getNombre() == null || ubicacion.getNombre().trim().length() < 3) throw new IllegalArgumentException("Ingrese un nombre válido.");
         if (ubicacion.getCodigo() == null || !ubicacion.getCodigo().trim().toUpperCase().matches("[A-Z0-9-]{3,20}")) throw new IllegalArgumentException("El código debe tener entre 3 y 20 caracteres.");
         if (ubicacion.getId() != null) {
@@ -92,17 +96,22 @@ public class UbicacionInventarioService {
                 .findFirst().ifPresent(u -> {
                     throw new IllegalArgumentException("Ya existe esta ubicación con el código " + u.getCodigo() + ". Edita el registro existente.");
                 });
-        return ubicacionRepository.save(ubicacion);
+        UbicacionInventario guardada=ubicacionRepository.save(ubicacion);
+        if(auditoria!=null)auditoria.registrar(auditoria.actual(),nueva?"Ubicacion creada":"Ubicacion modificada","ubicacion/"+ubicacion.getId(),antes,datos(ubicacion));
+        return guardada;
     }
 
+    @Transactional
     public void cambiarEstado(Long id) {
         UbicacionInventario ubicacion = ubicacionRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Sucursal no encontrada."));
         if (ubicacion.getTipo() == UbicacionInventario.Tipo.ALMACEN_GENERAL) {
             throw new IllegalArgumentException("El Almacén General no puede desactivarse.");
         }
+        String antes=datos(ubicacion);
         ubicacion.setActivo(!Boolean.TRUE.equals(ubicacion.getActivo()));
         ubicacionRepository.save(ubicacion);
+        if(auditoria!=null)auditoria.registrar(auditoria.actual(),"Estado de ubicacion modificado","ubicacion/"+id,antes,datos(ubicacion));
     }
 
     @Transactional
@@ -118,11 +127,12 @@ public class UbicacionInventarioService {
         if(origen.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL && reservas!=null && cantidad>reservas.disponible(producto))throw new IllegalArgumentException("El stock esta reservado para pedidos");
         if (invOrigen.getStock() < cantidad) throw new IllegalArgumentException("Stock insuficiente en " + origen.getNombre() + ". Disponible: " + invOrigen.getStock());
         InventarioUbicacion invDestino = obtenerOCrear(producto, destino, 0);
-        if(lotes!=null)lotes.transferir(producto,origen,destino,cantidad);
         int stockOrigenAnterior = invOrigen.getStock();
         int stockDestinoAnterior = invDestino.getStock();
+        int stockDestinoPosterior=com.example.acceso.util.CantidadStock.sumar(stockDestinoAnterior,cantidad);
+        if(lotes!=null)lotes.transferir(producto,origen,destino,cantidad);
         invOrigen.setStock(stockOrigenAnterior - cantidad);
-        invDestino.setStock(stockDestinoAnterior + cantidad);
+        invDestino.setStock(stockDestinoPosterior);
         inventarioRepository.save(invOrigen);
         inventarioRepository.save(invDestino);
         sincronizarLegacySiAlmacenGeneral(producto, origen, invOrigen.getStock());
@@ -137,6 +147,7 @@ public class UbicacionInventarioService {
                 invOrigen.getStock(), referencia, observacion, usuario);
         registrarMovimiento(destino, producto, "ENTRADA", "TRANSFERENCIA", cantidad, stockDestinoAnterior,
                 invDestino.getStock(), referencia, observacion, usuario);
+        if(auditoria!=null)auditoria.registrar(usuario,"Inventario transferido","transferencia/"+transferencia.getId(),AuditoriaService.datos("nombre",producto.getNombre(),"existencias origen",stockOrigenAnterior,"existencias destino",stockDestinoAnterior),AuditoriaService.datos("nombre",producto.getNombre(),"existencias origen",invOrigen.getStock(),"existencias destino",invDestino.getStock(),"origen",origen.getNombre(),"destino",destino.getNombre(),"cantidad",cantidad));
         return transferencia;
     }
 
@@ -145,7 +156,7 @@ public class UbicacionInventarioService {
         UbicacionInventario ubicacion = ubicacionRepository.findById(ubicacionId).orElseThrow();
         Producto producto = productoRepository.findByIdForUpdate(productoId).orElseThrow();
         InventarioUbicacion inventario = obtenerOCrear(producto, ubicacion, 0);
-        inventario.setStock(inventario.getStock() + cantidad);
+        inventario.setStock(com.example.acceso.util.CantidadStock.sumar(inventario.getStock(),cantidad));
         inventarioRepository.save(inventario);
         sincronizarLegacySiAlmacenGeneral(producto, ubicacion, inventario.getStock());
     }
@@ -163,7 +174,7 @@ public class UbicacionInventarioService {
         if("SALIDA".equals(tipoNormalizado) && ubicacion.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL && reservas!=null && cantidad>Math.max(0,anterior-reservas.comprometido(producto)))throw new IllegalArgumentException("El stock esta reservado para pedidos");
         if ("SALIDA".equals(tipoNormalizado) && cantidad > anterior) throw new IllegalArgumentException("La salida supera el stock disponible: " + anterior);
         if("SALIDA".equals(tipoNormalizado) && lotes!=null)lotes.salida(producto,ubicacion,cantidad,null,motivo==null?"AJUSTE_SALIDA":motivo);
-        int posterior = "ENTRADA".equals(tipoNormalizado) ? anterior + cantidad : anterior - cantidad;
+        int posterior = "ENTRADA".equals(tipoNormalizado) ? com.example.acceso.util.CantidadStock.sumar(anterior,cantidad) : anterior - cantidad;
         inventario.setStock(posterior); inventarioRepository.save(inventario);
         sincronizarLegacySiAlmacenGeneral(producto, ubicacion, posterior);
         MovimientoUbicacion movimiento = new MovimientoUbicacion();
@@ -171,7 +182,9 @@ public class UbicacionInventarioService {
         movimiento.setMotivo(motivo == null || motivo.isBlank() ? "AJUSTE" : motivo.trim().toUpperCase());
         movimiento.setCantidad(cantidad); movimiento.setStockAnterior(anterior); movimiento.setStockPosterior(posterior);
         movimiento.setReferencia("AJUSTE-MANUAL"); movimiento.setObservacion(observacion == null ? null : observacion.trim());
-        movimiento.setUsuario(usuario); return movimientoRepository.save(movimiento);
+        movimiento.setUsuario(usuario); MovimientoUbicacion guardado=movimientoRepository.save(movimiento);
+        if(auditoria!=null)auditoria.registrar(usuario,"Inventario de sede ajustado","producto/"+productoId+"/ubicacion/"+ubicacionId,AuditoriaService.datos("nombre",producto.getNombre(),"stock",anterior),AuditoriaService.datos("nombre",producto.getNombre(),"stock",posterior,"tipo",tipoNormalizado,"motivo",motivo,"observacion",observacion));
+        return guardado;
     }
 
     @Transactional
@@ -181,6 +194,8 @@ public class UbicacionInventarioService {
         if("ENTRADA".equals(m.getTipo())){m.setLote(lote.trim());m.setFechaVencimiento(vencimiento);if(lotes!=null)lotes.entrada(m.getProducto(),m.getUbicacion(),cantidad,lote,vencimiento);}
         return movimientoRepository.save(m);
     }
+    private String datos(UbicacionInventario u){return AuditoriaService.datos("nombre",u.getNombre(),"codigo",u.getCodigo(),"direccion",u.getDireccion(),"telefono",u.getTelefono(),"tipo",u.getTipo(),"activo",u.getActivo());}
+
     public InventarioUbicacion obtenerOCrear(Producto producto, UbicacionInventario ubicacion, int stockInicial) {
         return inventarioRepository.findByProductoIdAndUbicacionId(producto.getId(), ubicacion.getId()).orElseGet(() -> {
             InventarioUbicacion inv = new InventarioUbicacion(); inv.setProducto(producto); inv.setUbicacion(ubicacion);

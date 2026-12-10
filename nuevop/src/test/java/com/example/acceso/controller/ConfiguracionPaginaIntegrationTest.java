@@ -25,7 +25,7 @@ class ConfiguracionPaginaIntegrationTest {
  @Autowired MockMvc mvc;
  @Test void renderizaNavegacionYContenidoPublico() throws Exception {
   Usuario user=new Usuario();user.setId(-1L);user.setNombre("Revision");
-  Perfil perfil=new Perfil();perfil.setNombre("administrador");user.setPerfil(perfil);
+  Perfil perfil=new Perfil();perfil.setNombre("administrador");perfil.setEsSuperAdmin(true);user.setPerfil(perfil);
   var session=new MockHttpSession();session.setAttribute("usuarioLogeado",user);
   var response=mvc.perform(get("/configuracion/gestion").session(session))
     .andExpect(status().isOk()).andReturn().getResponse();
@@ -46,7 +46,7 @@ class ConfiguracionPaginaIntegrationTest {
   Files.writeString(Path.of("target/ui-review/configuracion-gestion.html"),html);
  }
  @Test void publicaTextosEscapadosYConservaElCatalogo() throws Exception {
-  Usuario user=new Usuario();user.setNombre("Revision");Perfil perfil=new Perfil();perfil.setNombre("administrador");user.setPerfil(perfil);
+  Usuario user=new Usuario();user.setNombre("Revision");Perfil perfil=new Perfil();perfil.setNombre("administrador");perfil.setEsSuperAdmin(true);user.setPerfil(perfil);
   var session=new MockHttpSession();session.setAttribute("usuarioLogeado",user);
   mvc.perform(get("/configuracion/gestion").session(session)).andExpect(status().isOk());
   mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/configuracion/inicio/textos").session(session)

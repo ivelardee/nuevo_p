@@ -18,7 +18,7 @@ class ProductoEtiquetaControllerTest {
         var mvc=MockMvcBuilders.standaloneSetup(controller).build();
         mvc.perform(get("/productos/1/etiqueta")).andExpect(status().isForbidden());
         mvc.perform(post("/productos/1/etiqueta")).andExpect(status().isForbidden());verifyNoInteractions(productos,etiquetas);
-        Usuario user=new Usuario();Perfil perfil=new Perfil();perfil.setNombre("administrador");user.setPerfil(perfil);
+        Usuario user=new Usuario();Perfil perfil=new Perfil();perfil.setNombre("administrador");perfil.setEsSuperAdmin(true);user.setPerfil(perfil);
         MockHttpSession session=new MockHttpSession();session.setAttribute("usuarioLogeado",user);
         Producto p=new Producto();p.setId(1L);when(productos.buscarPorId(1L)).thenReturn(p);
         when(productos.asegurarCodigo(1L)).thenReturn(p);when(etiquetas.generar(p)).thenReturn("%PDF".getBytes());

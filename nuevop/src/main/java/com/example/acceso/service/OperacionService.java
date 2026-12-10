@@ -40,6 +40,6 @@ public class OperacionService {
   inv.setStock(contado);inventarios.save(inv);
   if(ubicacion.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL){producto.setStock(contado);productos.save(producto);}
   if(anterior!=contado){MovimientoUbicacion m=new MovimientoUbicacion();m.setUbicacion(ubicacion);m.setProducto(producto);m.setUsuario(usuario);m.setTipo(contado>anterior?"ENTRADA":"SALIDA");m.setCantidad(Math.abs(contado-anterior));m.setStockAnterior(anterior);m.setStockPosterior(contado);m.setMotivo("CONTEO_FISICO");m.setReferencia("CONCILIACION");m.setObservacion(motivo.trim());movimientos.save(m);}
-  auditoria.registrar(usuario,"CONTEO_FISICO","producto/"+productoId+"/ubicacion/"+ubicacionId,String.valueOf(anterior),contado+" "+motivo.trim());
+  auditoria.registrar(usuario,"Stock ajustado por conteo","producto/"+productoId+"/ubicacion/"+ubicacionId,String.valueOf(anterior),contado+" "+motivo.trim());
  }
 }

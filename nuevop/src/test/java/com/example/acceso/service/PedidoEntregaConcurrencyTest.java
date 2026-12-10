@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest(showSql = false, properties = {"spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
         "spring.jpa.hibernate.ddl-auto=create-drop", "spring.jpa.show-sql=false"})
-@Import({PedidoService.class, InventarioService.class})
+@Import({PedidoService.class, InventarioService.class, AuditoriaService.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class PedidoEntregaConcurrencyTest {
     @Autowired PedidoService servicio;

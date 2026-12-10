@@ -11,6 +11,7 @@ public class MvcConfig implements WebMvcConfigurer {
     @org.springframework.beans.factory.annotation.Autowired private OperacionSecurityInterceptor operacionSecurity;
     @org.springframework.beans.factory.annotation.Autowired private AuditoriaInterceptor auditoriaInterceptor;
     @org.springframework.beans.factory.annotation.Autowired private PermisosModuloInterceptor permisosModulo;
+    @org.springframework.beans.factory.annotation.Autowired private SesionVigenteInterceptor sesionVigente;
     private final ClienteAccessInterceptor clienteAccessInterceptor;
     private final SucursalAccessInterceptor sucursalAccessInterceptor;
 
@@ -48,6 +49,7 @@ public class MvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(sesionVigente);
         registry.addInterceptor(operacionSecurity);
         registry.addInterceptor(clienteAccessInterceptor);
         registry.addInterceptor(sucursalAccessInterceptor);

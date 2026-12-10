@@ -20,7 +20,7 @@ public class SucursalAccessInterceptor implements HandlerInterceptor {
    response.sendError(403,"Venta de otra sede o no disponible");return false;
   }
   boolean lectura="GET".equals(r.getMethod());
-  if(lectura && (Set.of("/ventas/nueva","/ventas/listar","/ventas/api/series-comprobante","/productos/api/listar","/ventas/reportes-tienda","/ventas/reportes-tienda/excel","/ventas/reportes-detalle").contains(p)||p.startsWith("/ventas/cliente/")||p.startsWith("/ventas/buscar-cliente/")||p.startsWith("/ventas/validar-stock/")))return true;
+  if(lectura && (Set.of("/ventas/nueva","/ventas/pago","/ventas/listar","/ventas/api/series-comprobante","/productos/api/listar","/ventas/reportes-tienda","/ventas/reportes-tienda/excel","/ventas/reportes-detalle").contains(p)||p.startsWith("/ventas/cliente/")||p.startsWith("/ventas/buscar-cliente/")||p.startsWith("/ventas/validar-stock/")))return true;
   if(p.equals("/ventas/caja")||p.startsWith("/ventas/caja/"))return true;
   if("POST".equals(r.getMethod()) && Set.of("/ventas/guardar","/promociones/validar-clave").contains(p))return true;
   response.sendError(403,"El acceso de sucursal solo permite operar su punto de venta");return false;

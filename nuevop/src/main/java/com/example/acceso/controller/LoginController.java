@@ -21,6 +21,7 @@ import java.util.List;
 
 @Controller
 public class LoginController {
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private com.example.acceso.service.AuditoriaService auditoria;
 
     private static final Logger logger = LoggerFactory.getLogger(LoginController.class);
 
@@ -128,6 +129,7 @@ public class LoginController {
     @PostMapping("/logout")
     public String logout(HttpSession session) {
         segundoFactorService.limpiar(session.getId());
+        if(auditoria!=null && session.getAttribute("usuarioLogeado") instanceof Usuario u) auditoria.registrar(u,"Sesion cerrada","usuario/"+u.getId(),null,"Cierre de sesion");
         session.invalidate();
         return "redirect:/login";
     }
@@ -290,6 +292,7 @@ public class LoginController {
         session.setAttribute("usuarioLogeado", usuario);
         List<Permiso> misPermisos = permisoService.listarPorPerfil(usuario.getPerfil());
         session.setAttribute("misPermisos", misPermisos);
+        if(auditoria!=null) auditoria.registrar(usuario,"Sesion iniciada","usuario/"+usuario.getId(),null,"Autenticacion completada");
 
         String login = (String) session.getAttribute("usuarioPendiente2faLogin");
         String ip = (String) session.getAttribute("usuarioPendiente2faIp");

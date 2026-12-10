@@ -16,6 +16,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class CompraServiceTest {
+    @Mock AuditoriaService auditoria;
     @Mock CompraRepository compraRepository;
     @Mock ProveedorRepository proveedorRepository;
     @Mock ProductoRepository productoRepository;
@@ -28,6 +29,7 @@ class CompraServiceTest {
 
     @BeforeEach
     void preparar() {
+        org.springframework.test.util.ReflectionTestUtils.setField(compraService,"auditoria",auditoria);
         proveedor = new Proveedor();
         proveedor.setId(1L);
         proveedor.setActivo(true);
@@ -53,6 +55,7 @@ class CompraServiceTest {
 
         assertEquals(10, producto.getStock());
         assertEquals(11.0, compra.getTotal());
+        verify(auditoria).registrar(eq(usuario),eq("Compra registrada"),anyString(),isNull(),contains("Linaza"));
         assertEquals(1, compra.getDetalles().size());
         verify(inventarioService).ingresarStock(2L, 2, usuario, "LOTE-1", java.time.LocalDate.now().plusYears(1));
         verify(productoRepository, never()).save(any());

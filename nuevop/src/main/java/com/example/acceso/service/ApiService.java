@@ -12,10 +12,20 @@ public class ApiService {
 
     @Value("${app.apiinti.token:}")
     private String token;
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate = crearClienteHttp();
+
+    private static RestTemplate crearClienteHttp() {
+        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(10000);
+        return new RestTemplate(factory);
+    }
     private final String BASE_URL = "https://app.apiinti.dev/api/v1/";
 
     public Map<String, Object> consultarDocumento(String documento) {
+        if (documento == null || !documento.matches("[0-9]{8}|[0-9]{11}")) {
+            return Map.of("error", true, "mensaje", "Ingresa un DNI de 8 digitos o RUC de 11 digitos.");
+        }
         String endpoint = (documento.length() == 8) ? "dni/" : "ruc/";
         String url = BASE_URL + endpoint + documento;
 

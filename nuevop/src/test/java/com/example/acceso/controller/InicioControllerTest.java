@@ -30,7 +30,7 @@ class InicioControllerTest {
   var service=mock(ContenidoInicioService.class);
   var mvc=MockMvcBuilders.standaloneSetup(new InicioController(service,mock(LogoConfigService.class),mock(SliderService.class))).build();
   var session=new MockHttpSession(); var u=mock(Usuario.class); var perfil=mock(Perfil.class);
-  when(u.getPerfil()).thenReturn(perfil); when(perfil.getNombre()).thenReturn("administrador");
+  when(u.getPerfil()).thenReturn(perfil); when(perfil.getNombre()).thenReturn("administrador");when(perfil.getEsSuperAdmin()).thenReturn(true);
   session.setAttribute("usuarioLogeado",u);session.setAttribute("inicioToken","token-real");
   mvc.perform(post("/configuracion/inicio/empresa").session(session).param("token","otro")).andExpect(status().isForbidden());
   verifyNoInteractions(service);
@@ -47,7 +47,7 @@ class InicioControllerTest {
   org.springframework.test.util.ReflectionTestUtils.setField(controller,"logoConfigService",marca);
   when(marca.obtenerConfig()).thenReturn(new LogoConfig());
   var session=new MockHttpSession(); var u=mock(Usuario.class); var perfil=mock(Perfil.class);
-  when(u.getPerfil()).thenReturn(perfil); when(perfil.getNombre()).thenReturn("administrador");
+  when(u.getPerfil()).thenReturn(perfil); when(perfil.getNombre()).thenReturn("administrador");when(perfil.getEsSuperAdmin()).thenReturn(true);
   session.setAttribute("usuarioLogeado",u);
   var model=new org.springframework.ui.ExtendedModelMap();
   org.junit.jupiter.api.Assertions.assertEquals("configuracion",controller.gestion(session,model));
@@ -63,7 +63,7 @@ class InicioControllerTest {
   var mvc=MockMvcBuilders.standaloneSetup(new InicioController(service,mock(LogoConfigService.class),mock(SliderService.class))).build();
   mvc.perform(post("/configuracion/inicio/textos").param("token","x").param("texto.heroTitulo","Otro título")).andExpect(status().isForbidden());
   var session=new MockHttpSession(); var u=mock(Usuario.class); var perfil=mock(Perfil.class);
-  when(u.getPerfil()).thenReturn(perfil);when(perfil.getNombre()).thenReturn("administrador");
+  when(u.getPerfil()).thenReturn(perfil);when(perfil.getNombre()).thenReturn("administrador");when(perfil.getEsSuperAdmin()).thenReturn(true);
   session.setAttribute("usuarioLogeado",u);session.setAttribute("inicioToken","real");
   mvc.perform(post("/configuracion/inicio/textos").session(session).param("token","otro").param("texto.heroTitulo","Otro título")).andExpect(status().isForbidden());
   verifyNoInteractions(service);
@@ -77,7 +77,7 @@ class InicioControllerTest {
   var config=new LogoConfig();config.setRutaLogo("/imagenes/logo/actual.png");config.setRutaLogoCatalogo("/imagenes/logo/publico.png");
   when(marca.obtenerConfig()).thenReturn(config);
   var session=new MockHttpSession();var u=mock(Usuario.class);var perfil=mock(Perfil.class);
-  when(u.getPerfil()).thenReturn(perfil);when(perfil.getNombre()).thenReturn("administrador");session.setAttribute("usuarioLogeado",u);
+  when(u.getPerfil()).thenReturn(perfil);when(perfil.getNombre()).thenReturn("administrador");when(perfil.getEsSuperAdmin()).thenReturn(true);session.setAttribute("usuarioLogeado",u);
   var mvc=MockMvcBuilders.standaloneSetup(controller).build();
   mvc.perform(post("/configuracion/logo/guardar").session(session).param("paginaPublica","true")
    .param("nombreEmpresa","Empresa renovada").param("colorPrimario","#123456").param("colorSecundario","#abcdef"))

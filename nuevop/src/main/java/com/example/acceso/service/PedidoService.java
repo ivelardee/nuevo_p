@@ -28,6 +28,7 @@ import java.util.Map;
 
 @Service
 public class PedidoService {
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private com.example.acceso.service.AuditoriaService auditoria;
  @org.springframework.beans.factory.annotation.Autowired(required=false) private ReservaService reservas;
 
  @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
@@ -131,6 +132,7 @@ public class PedidoService {
         pedido.setTotal(total);
         pedido=pedidoRepository.save(pedido);
         if(reservas!=null)reservas.asegurar(pedido,false);
+        if(auditoria!=null) auditoria.registrar(auditoria.actual(),"Pedido creado","pedido/"+pedido.getId(),null,"Total="+pedido.getTotal()+" estado="+pedido.getEstado());
         return pedido;
     }
 
@@ -146,9 +148,11 @@ public class PedidoService {
             throw new IllegalArgumentException("Estado de pago invalido.");
         }
         if(reservas!=null && "VERIFICADO".equals(normalizado))reservas.asegurar(pedido,true);
+        String estadoPagoAnterior = pedido.getEstadoPago();
         pedido.setEstadoPago(normalizado);
         pedido.setFechaVerificacionPago("VERIFICADO".equals(normalizado) ? LocalDate.now() : null);
         pedidoRepository.save(pedido);
+        if(auditoria!=null) auditoria.registrar(auditoria.actual(),"Pago de pedido revisado","pedido/"+pedidoId,estadoPagoAnterior,normalizado);
     }
 
     public List<Pedido> listarTodos() {
@@ -187,8 +191,10 @@ public class PedidoService {
             normalizado = ESTADO_ENTREGADO;
         }
         if(reservas!=null && ESTADO_CANCELADO.equals(normalizado))reservas.liberar(pedido);
+        String estadoAnterior = pedido.getEstado();
         pedido.setEstado(normalizado);
         pedidoRepository.save(pedido);
+        if(auditoria!=null) auditoria.registrar(auditoria.actual(),ESTADO_CANCELADO.equals(normalizado) ? "Pedido cancelado" : "Estado de pedido modificado","pedido/"+pedidoId,estadoAnterior,normalizado);
     }
 
     @Transactional
@@ -203,8 +209,10 @@ public class PedidoService {
         }
         validarCancelacionPago(pedido);
         if(reservas!=null)reservas.liberar(pedido);
+        String estadoAnterior = pedido.getEstado();
         pedido.setEstado(ESTADO_CANCELADO);
         pedidoRepository.save(pedido);
+        if(auditoria!=null) auditoria.registrar(usuario,"Pedido cancelado por cliente","pedido/"+pedidoId,estadoAnterior,ESTADO_CANCELADO);
     }
 
     @Transactional

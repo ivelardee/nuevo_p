@@ -37,7 +37,7 @@ public class ArqueoCajaService {
   if(monto.signum()<=0 || motivo==null || motivo.trim().length()<5 || motivo.length()>250)throw new IllegalArgumentException("Ingresa un monto positivo y un motivo de 5 a 250 caracteres");
   if("EGRESO".equals(tipo) && resumen(caja).esperado().compareTo(monto)<0)throw new IllegalArgumentException("El egreso supera el efectivo disponible");
   MovimientoCaja m=new MovimientoCaja();m.setCaja(caja);m.setUsuario(usuario);m.setTipo(tipo);m.setMonto(monto);m.setMotivo(motivo.trim());
-  movimientos.save(m);auditoria.registrar(usuario,"MOVIMIENTO_CAJA","caja/"+id,null,tipo+" "+monto+" "+motivo);return m;
+  movimientos.save(m);auditoria.registrar(usuario,"Movimiento de caja registrado","caja/"+id,null,tipo+" "+monto+" "+motivo);return m;
  }
  @Transactional public Resumen cerrar(Usuario usuario,Long id,BigDecimal contado,String observacion) {
   CajaSesion caja=cajas.validar(usuario,id); contado=PagoPresencialService.dinero(contado);
@@ -46,7 +46,7 @@ public class ArqueoCajaService {
   if(diferencia.signum()!=0 && (observacion==null || observacion.trim().length()<5))throw new IllegalArgumentException("Explica la diferencia de caja (minimo 5 caracteres)");
   caja.setEfectivoEsperado(r.esperado());caja.setEfectivoContado(contado);caja.setDiferencia(diferencia);
   caja.setObservacionCierre(observacion);caja.setFechaCierre(LocalDateTime.now());caja.setAbierta(false);
-  auditoria.registrar(usuario,"CIERRE_CAJA","caja/"+id,r.esperado().toPlainString(),"contado="+contado+" diferencia="+diferencia);
+  auditoria.registrar(usuario,"Caja cerrada","caja/"+id,r.esperado().toPlainString(),"contado="+contado+" diferencia="+diferencia);
   return r;
  }
 }

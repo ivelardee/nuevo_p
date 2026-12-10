@@ -67,7 +67,7 @@ public class LoteService {
   inv.setStock((int)total);inventarios.save(inv);
   if(saldoAnterior!=(int)total){MovimientoUbicacion m=new MovimientoUbicacion();m.setProducto(p);m.setUbicacion(u);m.setUsuario(usuario);m.setTipo(total>saldoAnterior?"ENTRADA":"SALIDA");m.setMotivo("CONTEO_LOTE");m.setCantidad(Math.abs((int)total-saldoAnterior));m.setStockAnterior(saldoAnterior);m.setStockPosterior((int)total);m.setLote(codigo);m.setFechaVencimiento(vencimiento);m.setObservacion(motivo);kardex.save(m);}
   if(u.getTipo()==UbicacionInventario.Tipo.ALMACEN_GENERAL){p.setStock((int)total);productos.save(p);}
-  traza(l,Math.abs(cantidad-anterior),"CONTEO",null);auditoria.registrar(usuario,"CONTEO_LOTE","lote/"+l.getId(),String.valueOf(anterior),cantidad+" "+motivo);
+  traza(l,Math.abs(cantidad-anterior),"CONTEO",null);auditoria.registrar(usuario,"Stock de lote ajustado","lote/"+l.getId(),String.valueOf(anterior),cantidad+" "+motivo);
  }
  public List<LoteStock> disponibles(){return activo?lotes.findByCantidadGreaterThanOrderByVencimientoAsc(0):List.of();}
 }

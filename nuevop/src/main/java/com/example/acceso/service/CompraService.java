@@ -15,6 +15,7 @@ import java.util.Set;
 
 @Service
 public class CompraService {
+    @org.springframework.beans.factory.annotation.Autowired private AuditoriaService auditoria;
     private final CompraRepository compraRepository;
     private final ProveedorRepository proveedorRepository;
     private final ProductoRepository productoRepository;
@@ -110,6 +111,8 @@ public class CompraService {
             inventarioService.ingresarStock(producto.getId(), item.getCantidad(), usuario, item.getLote(), item.getFechaVencimiento());
         }
         compra.setTotal(total.setScale(2, RoundingMode.HALF_UP).doubleValue());
-        return compraRepository.save(compra);
+        Compra guardada=compraRepository.save(compra);
+        if(auditoria!=null)auditoria.registrar(usuario,"Compra registrada","compra/"+compra.getId(),null,AuditoriaService.datos("comprobante",compra.getNumeroComprobante(),"proveedor",proveedor.getRazonSocial(),"total",compra.getTotal(),"productos",compra.getDetalles().stream().map(d->d.getProducto().getNombre()+": "+d.getCantidad()+" unidades").toList()));
+        return guardada;
     }
 }
